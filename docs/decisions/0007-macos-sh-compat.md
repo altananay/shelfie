@@ -21,8 +21,11 @@ değişmez.
 ## Consequences
 - `./scripts/doctor`, `./scripts/check` ve `./scripts/residue` stock macOS'ta çalışır; tek komut
   sözleşmesi korunur, CI (ubuntu/dash) etkilenmez.
-- ANEW core'undan yerel bir sapma oluşur: v1.24.1 güncellemesi bu iki dosyayı üzerine yazar;
-  yama yeniden uygulanmalı ya da upstream düzeltmesi beklenmelidir. Sapma bu ADR'de kayıtlıdır.
+- Yama `anew-template` deposuna taşındı (düzeltme `6541c86`, taban sürümü `b427a8e` ile
+  **v1.24.2**); şablondan üretilen projeler yamayı doğuştan taşır. Bu proje de v1.24.2'ye
+  senkronlandı; `scripts/check` ve `scripts/doctor` hash'leri şablonla birebir aynıdır.
+  Resmî ANEW sürümüne göre sapma yalnız o depoda sürer; oradan bir güncelleme gelirse bu iki
+  dosya yeniden karşılaştırılmalıdır.
 - Doğrulama: `scripts/selftest` içindeki tüm `check` ve `doctor` senaryoları geçti (268 passed).
   Kalan 12 `residue` senaryosu bu makinenin sandbox'ında `/bin/ps` engellendiği için koşamadı
   (`Operation not permitted`); yamayla ilgisi yok, proje davranışı değil.
