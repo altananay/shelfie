@@ -49,6 +49,13 @@ yolculuğu başka türlü kanıtlanamazsa (ör. mağaza kabulü), XCUITest ayrı
 
 ## Full green in this project
 Tam yeşil bu Mac'te `./scripts/check` ile üretilir; Docker (integration) ve Xcode (iOS) gerekir.
-GitHub CI ikiye bölünür: `ubuntu` arka uç adımları, `macos` iOS adımları; GitHub'ın macOS
-runner'ında Docker olmadığı için integration orada koşmaz. Bu bölünme, adımlar ilk kez
-etkinleştiğinde walking skeleton'ın PLAN kapısında R-13 olarak karara bağlanır.
+CI iki işe bölünür (karar: 2026-11-30, R-13):
+
+- `ubuntu`: `./scripts/doctor --strict` + `./scripts/check --fast`. `integration` adımı `[fast]`
+  etiketlidir, böylece ubuntu Docker ile format + build + unit + integration koşar (~1–1,5 dk).
+- `macos`: `scripts/ios-test` (xcodebuild). Bu komut `check.conf`'daki `ios-test` adımıyla aynı
+  kaynaktır; iki yerde kopya yoktur.
+
+iOS adımları tam profildedir; tam `./scripts/check` yerelde kanıttır. Hiçbir tek runner ikisini
+birlikte koşamaz (ubuntu'da Xcode, GitHub macOS runner'ında Docker yok). `--fast` artık Docker
+ister; daemon kapalıysa ön koşul kırmızı olur.
