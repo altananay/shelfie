@@ -28,7 +28,7 @@
 ## Dependencies
 - Yeni runtime bağımlılığı ADR ister: gerekçe, alternatif, bakım durumu; onay olmadan eklenmez.
 - Sürümler BOM'dan gelir; `pom.xml`'de rastgele sürüm yok; `-SNAPSHOT` yasak. Maven wrapper
-  commit'li; `junit-bom` ve `testcontainers-bom` açıkça sabitlenir.
+  commit'li; JUnit ve Testcontainers sürümleri Boot BOM'undan gelir, elle pin yalnız ADR ile.
 - Dependabot açık, otomatik birleştirme kapalı; güvenlik güncellemesi de normal incelemeden geçer.
 - iOS: v1'de üçüncü taraf bağımlılık yok. Eklenirse aynı ADR kuralına tabidir.
 - Lisans: MIT / Apache-2.0 / BSD uyumlu. GPL/AGPL yasak (dağıtım modeliyle uyumsuz).

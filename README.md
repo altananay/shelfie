@@ -34,7 +34,7 @@ skeleton onları açar. Tam profil Docker (integration) ve Xcode (iOS test) iste
 ## Yığın
 
 Java 25 · Spring Boot 4.2 · Maven Wrapper · PostgreSQL 18 (Docker Compose) · Flyway ·
-JUnit 5.14 + Mockito + Testcontainers 2 · Spring Modulith 2. iOS 18+ · Swift 6 · SwiftUI + MVVM,
+JUnit 6.1 + Mockito + Testcontainers 2 · Spring Modulith 2. iOS 18+ · Swift 6 · SwiftUI + MVVM,
 üçüncü taraf iOS bağımlılığı yok.
 
 ## Çalışma biçimi

@@ -60,7 +60,6 @@
   ağ isteği yok.
 - URLSession cache → auth yanıtları `Cache-Control: no-store`; token'lar Keychain'de,
   `UserDefaults`'ta değil.
-- JUnit sürüm karışımı → Boot 4.2 varsayılanı Jupiter 6.1.3'tür; proje `junit-bom` 5.14.5
-  (Platform 1.14 + Jupiter 5.14) import eder. Platform, Jupiter ve Vintage sürümleri birlikte
-  yükseltilir; tek tek sürüm yazılmaz.
+- JUnit sürüm karışımı → Boot 4.2 BOM'u Jupiter 6.1.3'ü yönetir; `junit-bom` elle override
+  edilmez. Platform, Jupiter ve Vintage sürümleri birlikte yükseltilir; tek tek sürüm yazılmaz.
 - Maven wrapper ilk koşuda bağımlılık indirir; CI'da `~/.m2` cache'i; `--offline` kullanılmaz.

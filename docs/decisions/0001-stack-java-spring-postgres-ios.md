@@ -11,8 +11,8 @@ silme) ve gerçek PostgreSQL davranışı kanıtlanmalı. Ekip kararı: JVM + Sp
 ## Decision
 Sunucu Java 25 (LTS) üzerinde Spring Boot 4.2.0 ile yazılır ve Maven Wrapper ile derlenir.
 Veritabanı PostgreSQL 18'dir (yerelde Docker Compose, testte Testcontainers 2.0.5
-`testcontainers-postgresql`); migration Flyway ile yönetilir. Test: JUnit Jupiter 5.14.5
-(`junit-bom` ile sabit), Mockito ve Testcontainers; modül sınırları Spring Modulith 2.2.0 ile
+`testcontainers-postgresql`); migration Flyway ile yönetilir. Test: JUnit Jupiter
+6.1.3 (Spring Boot 4.2 BOM'undan), Mockito ve Testcontainers; modül sınırları Spring Modulith 2.2.0 ile
 doğrulanır; API belgesi springdoc-openapi 3.2 ile üretilir. İstemci iOS 18+ üzerinde Swift 6 ve
 SwiftUI + MVVM'dir; v1'de üçüncü taraf iOS bağımlılığı yoktur.
 
@@ -23,11 +23,10 @@ SwiftUI + MVVM'dir; v1'de üçüncü taraf iOS bağımlılığı yoktur.
   (geliştirme makinesinde JDK 26 var; `requires` satırı JDK 25 ister).
 - Docker çalışmıyorsa integration testleri kırmızıdır; Docker'sız ortamlarda (GitHub macOS
   runner) integration koşmaz.
-- JUnit sürümü kullanıcı kararıyla 5.14.5'te sabitlendi; Spring Boot 4.2 varsayılanı JUnit Jupiter
-  6.1.3'tür. `junit-bom` 5.14.5 (Jupiter 5.14 + Platform 1.14) alignment'ı proje POM'unda import
-  edilir; Platform ve Jupiter sürümleri asla karıştırılmaz. Spring Boot 4.2'nin test desteği 5.14
-  ile çalışmazsa karar noktası walking skeleton'ın BUILD adımıdır: JUnit 6'ya geçiş (ADR revizyonu)
-  veya Boot 3.5.16 (JUnit 5, ama OSS desteği 2026-06'da bitti) — ikisi de yeni bir ADR ister.
+- Test framework'ü JUnit Jupiter 6.1.3'tür; Spring Boot 4.2 BOM'u yönetir, `junit-bom` override'ı
+  yoktur. Kullanıcının ilk talebi "JUnit 5" idi; JUnit 6 aynı `org.junit.jupiter` API'sinin bir
+  sonraki major sürümüdür ve Boot 4.2 + Spring Framework 7.1 ile birlikte test edilmiştir. 5.14
+  pinlemek, Platform 1.14'ü Spring'in derlendiği Platform 6.1 ile karıştırma riski taşırdı.
 
 ## Alternatives considered
 - **Kotlin + Spring Boot**: aynı platforma ikinci bir dil eklerdi; solo geliştirici için kazanç
@@ -35,6 +34,8 @@ SwiftUI + MVVM'dir; v1'de üçüncü taraf iOS bağımlılığı yoktur.
 - **TypeScript + Fastify + Drizzle**: daha hızlı başlangıç, ama kullanıcı JVM'i seçti; SQL ağırlıklı
   kurallarda Spring'in transaction/test altyapısı daha güçlü (reddedildi).
 - **Swift + Vapor**: tek dil cazip, ancak Linux CI/deploy ve ORM ekosistemi zayıf (reddedildi).
+- **JUnit 5.14.5 pinlemek**: ilk talebe birebir uyardı; ama Boot 4.2'nin yönettiği Platform 6.1 ile
+  karışma riski ve kalıcı override bakımı nedeniyle reddedildi.
 
 ## Revisit triggers
 - Ekip 2+ geliştiriciye çıkar veya sunucu tarafına ikinci bir dil gerekir.

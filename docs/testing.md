@@ -3,7 +3,7 @@
 ## Layers
 | Layer | Tool | What it proves |
 |---|---|---|
-| unit | JUnit 5.14 + Mockito, `@Tag("unit")` | Domain kuralları (puan aralığı, liste sırası, durum) ve servis mantığı; Spring context yok. |
+| unit | JUnit 6.1 + Mockito, `@Tag("unit")` | Domain kuralları (puan aralığı, liste sırası, durum) ve servis mantığı; Spring context yok. |
 | integration | `@SpringBootTest` + Testcontainers 2 (`testcontainers-postgresql`, PostgreSQL 18) + MockMvc, `@Tag("integration")` | Gerçek şema ve Flyway, kısıtlar, SQL sıralaması, HTTP sözleşmesi (status + problem+json `code`). |
 | component (iOS) | Swift Testing + `URLProtocol` stub | ViewModel davranışı: yükleme, boş, hata, dolu; form doğrulama; kullanıcı eylemleri. |
 | e2e | yok | v1'de otomatik e2e yok (bütçe 0). |
