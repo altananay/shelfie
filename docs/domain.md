@@ -1,18 +1,51 @@
 # Domain
 
-The language of the business and the rules the code must obey (specs reference these).
+Shelfie, tek bir kişinin filmleri, dizileri, kitapları ve oyunları puanladığı, yorumladığı,
+kendi sırasına dizdiği ve listelediği kişisel bir katalogdur. Veri kullanıcıya özeldir; sosyal
+özellik yoktur. İstemci iOS'tur; doğruluk kaynağı sunucu ve PostgreSQL'dir.
 
 ## Glossary
 | Term | Meaning |
 |---|---|
-| <fill> | |
+| Eser (item) | Film, dizi, kitap veya oyun. |
+| Media type | `film` · `series` · `book` · `game`. Şemada dört değer; ekran etiketleri iOS'ta türe göre çevrilir. |
+| Catalog entry | Dış sağlayıcıdaki eserin bizdeki kimliği: (`source`, `external_id`) + metadata snapshot'ı. |
+| Library entry | Kullanıcının kütüphanesindeki eser: catalog entry + durum + puan + yorum. |
+| Durum (status) | `planned` · `in_progress` · `finished` · `dropped`. |
+| Puan (rating) | 0–10 arası, 0,1 adımlı değer; veritabanında 0..100 tamsayı. |
+| Yorum (review) | Opsiyonel düz metin; puanla veya tek başına. |
+| Ranked list | "En İyiler" listesi: tek tür, sabit hedef boyut, elle sıralı. |
+| Collection | "Özel liste": tür serbest, boyut serbest, elle sıralı. |
+| Position | Liste içindeki sıra: 0..n-1, liste başına benzersiz. |
+| Sağlayıcı (provider) | Metadata kaynağı: TMDB (film/dizi), Open Library (kitap), RAWG (oyun). |
 
 ## Rules
-- **BR-1** — <fill: the business rule, one line, testable.>
+- **BR-1** — Bir eser bir kullanıcının kütüphanesine en fazla bir kez girer; kimlik `(user_id, source, external_id)` üçlüsüdür.
+- **BR-2** — Puan 0–10 arasındadır ve 0,1 adımıyla verilir; veritabanında 0..100 tamsayı saklanır. Kayıt başına tek puan vardır; yeni değer eskisinin üzerine yazar.
+- **BR-3** — Puan ve yorum opsiyoneldir; ikisi de durumdan bağımsızdır ve birbirini gerektirmez.
+- **BR-4** — Durum dört değerden biridir; ekran etiketi türe göre değişir (dizi: İzliyorum, kitap: Okuyorum, oyun: Oynuyorum), şema ve API değişmez.
+- **BR-5** — Kütüphane varsayılan sırası: puan azalan, puanı olmayanlar sonda; eşitlikte `created_at` artan, sonra `id`.
+- **BR-6** — Ranked list tek media type kabul eder; hedef boyutu 10, 25 veya 50'dir; üyeleri elle sıralanır.
+- **BR-7** — Collection türleri karıştırabilir, boyutu serbesttir; üyeleri elle sıralanır.
+- **BR-8** — Aynı eser aynı listeye en fazla bir kez girer; farklı listelerde bulunabilir.
+- **BR-9** — Kütüphane kaydı silinince o eserin puanı, yorumu ve tüm liste üyelikleri de silinir.
+- **BR-10** — Listeye eklenen eser listenin sonuna girer; sıra değişimi komşuları kaydırır, hiçbir üye düşmez.
+- **BR-11** — Yorum en fazla 2000 karakter düz metindir; HTML kabul edilmez.
+- **BR-12** — Metadata sağlayıcısı başarısız olursa kütüphane kaydı oluşmaz; ekleme atomiktir.
 
 ## Sensitive areas
-<fill at bootstrap: where every mode asks the clarify gate and every fix round is re-reviewed
-(workflows/README.md, "Sensitive areas"); e.g. auth, payments, personal data.>
+- **Kimlik ve oturum** — Sign in with Apple doğrulaması, JWT ve refresh token üretimi, iptali.
+- **Kişisel veri** — Hesap silme ve kullanıcı yorumları; başka kullanıcıya sızamaz.
+- **Dış sağlayıcı anahtarları** — TMDB/RAWG anahtarları; istemciye asla gitmez.
+
+Bu alanlarda her modda clarify kapısı sorulur, her düzeltme turu yeniden incelenir ve her kriter
+kasıtlı bir kırılmayla kırmızı kanıtlanır (`workflows/README.md`, Sensitive areas).
 
 ## Out of scope
-<fill: what the product deliberately does not do.>
+- Sosyal özellikler: takip, paylaşım, herkese açık yorum/puan, beğeni, moderasyon.
+- Web ve Android istemci; yalnız iOS + REST API.
+- Öneri motoru, zevk analizi, istatistik ekranları.
+- Çevrimdışı düzenleme kuyruğu ve çakışma birleştirme: v1'de yazma çevrimiçidir, okuma önbelleklenir.
+- Goodreads/Letterboxd içe aktarma, barkod tarama, widget, watchOS.
+- Yerelleştirme altyapısı: v1 metinleri tasarımdaki Türkçe metinlerdir; çoklu dil sonraki sürüm.
+- Kullanıcı verisini dışa aktarma (export); hesap silme vardır.

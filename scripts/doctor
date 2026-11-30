@@ -93,7 +93,9 @@ if [ -f "$ROOT/scripts/check.conf" ] && grep -q "^[$ws]*requires[ $tab]" "$ROOT/
   # Out: "E<TAB>message", "U<TAB>step" (names no step), "F<TAB>step" (in the fast profile),
   # "P<TAB>i<TAB>steps<TAB>command" (distinct command i, for display) and "Q<TAB>i<TAB>step"
   # (one exact pair per step on command i — the verdict reads these, never the display list).
-  reqs=$(
+  # portability: a `case` inside $( … ) does not parse in macOS bash 3.2 (/bin/sh); the function
+  # wrapper keeps this script runnable there unchanged (scripts/selftest guards the behavior).
+  scan_requires() {
     while IFS= read -r line || [ -n "$line" ]; do
       case "$line" in *[!$ws]*) ;; *) continue ;; esac
       rest=${line#"${line%%[!$ws]*}"}
@@ -130,7 +132,8 @@ if [ -f "$ROOT/scripts/check.conf" ] && grep -q "^[$ws]*requires[ $tab]" "$ROOT/
         }
         for (j = 1; j <= m; j++) printf "P\t%d\t%s\t%s\n", j, on[j], cmd[j]
       }'
-  )
+  }
+  reqs=$(scan_requires)
   unmet=
   conf_errs=0
   while IFS= read -r entry; do

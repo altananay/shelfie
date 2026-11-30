@@ -16,6 +16,15 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      # Fill at bootstrap: set up the toolchain check.conf needs (Java, Node, Python, ...).
+      - name: Set up Java 25
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+          cache: maven
+      # Greenfield: scripts/check.conf has no active steps yet (walking skeleton activates them).
+      # When the iOS steps activate, this ubuntu job cannot run them (Xcode) and GitHub's macOS
+      # runners have no Docker (Testcontainers). The backend/iOS split is decided at the walking
+      # skeleton's PLAN gate as R-13 (docs/testing.md, "Full green in this project").
       - name: Verification contract
         run: ./scripts/check

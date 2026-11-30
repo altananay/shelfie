@@ -1,15 +1,15 @@
 # AGENTS.md — Project Rules
 
-**Project:** <project name — one line: what it is and for whom>.
-<Stack — filled at bootstrap: language, framework, runtime and versions; database; architecture style and module count.>
+**Project:** Shelfie — kişisel film/dizi/kitap/oyun kataloğu: puanla, yorumla, sırala, listele (iOS istemci + REST API).
+**Stack:** Java 25 · Spring Boot 4.2 · Maven Wrapper · PostgreSQL 18 · Flyway · JUnit 5.14 · Mockito · Testcontainers 2 · Spring Modulith 2 · iOS 18+ Swift 6/SwiftUI/MVVM · modüler monolit, 5 modül.
 Rules: `docs/domain.md` · boundaries: `docs/architecture.md` · commands: `docs/commands.md`.
 
 ## Operating mode
 
-**Mode: <lite|strict>** — bootstrap sets `lite` or `strict` (`workflows/README.md`); every workflow honors its gates.
+**Mode: lite** — bootstrap sets `lite` or `strict` (`workflows/README.md`); every workflow honors its gates.
 **Start work** with `/new-feature` in lite (it chains the segments and asks at each gate) or with
 `/analyze` in strict (one segment per role). Segment commands always stop (`workflows/segments.md`).
-**Language: chat=<tr|en|…> · docs=<tr|en|…>** — bootstrap sets the Language line; protocol fields stay English (`docs/conventions.md`).
+**Language: chat=tr · docs=tr** — bootstrap sets the Language line; protocol fields stay English (`docs/conventions.md`).
 
 ## Invariant rules (these survive bootstrap — never delete or weaken them)
 

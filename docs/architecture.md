@@ -1,22 +1,62 @@
 # Architecture
 
-How the system is put together. Fill at bootstrap; keep it current as the code moves.
+Shelfie üç parçadan oluşur: iOS istemci (SwiftUI + MVVM), REST API (Java 25 / Spring Boot 4.2) ve
+PostgreSQL 18. Tek deploy birimi, tek şema; arka uç modüler bir monolittir.
 
 ## Style
-<fill at bootstrap: e.g. modular monolith / layered / hexagonal; why; one paragraph.>
+Modüler monolit. Spring Boot uygulaması beş iş modülüne ayrılır; her modül kendi
+web/application/domain/persistence katmanlarını taşır ve package-by-feature düzenindedir.
+Modüller arası çağrı senkron ve süreç içidir: JPA entity'leri modül dışına sızmaz, modüller
+birbirini ID ve application servis arayüzü üzerinden çağırır. Sınırlar
+`@ApplicationModule(allowedDependencies = …)` ile bildirilir ve `ApplicationModules.verify()`
+testiyle zorlanır; ihlal CI'da kırmızıdır. Event-driven iletişim v1'de yoktur: silme cascade'i
+ve tek puan kuralı senkron ve deterministik kalmalıdır.
 
 ## Modules
 | Module | Responsibility | Owns |
 |---|---|---|
-| <fill> | | |
+| `accounts` | Sign in with Apple doğrulama, kullanıcı, oturumlar, hesap silme | `users`, `sessions`; JWT üretimi |
+| `catalog` | Dış sağlayıcılarda arama/çözme, eser snapshot'ı | `catalog_entries`, provider adapters |
+| `library` | Kullanıcı-eser kaydı, durum, ekleme/silme | `library_entries` |
+| `ratings` | Puan ve yorum | `ratings` |
+| `lists` | Ranked/collection listeler, sıralama | `lists`, `list_items` |
+| `shared` | Ortak tipler ve altyapı: kimlik tipleri, `MediaType`, `Clock`, hata kodları | — (tablo sahibi değil) |
+
+İzinli bağımlılıklar:
+
+- `accounts` → `shared`
+- `catalog` → `shared`
+- `library` → `catalog`, `shared`
+- `ratings` → `library`, `shared`
+- `lists` → `library`, `shared`
+- `shared` → hiçbiri
 
 ## Boundaries
-- Module dependencies: <fill: the allowed directions; the forbidden edges — the rules the build enforces.>
-- <fill: how boundaries are enforced (ArchUnit, import rules, review).>
+- **Yasak kenarlar:** `catalog` → `library|ratings|lists`; `library` → `ratings|lists`;
+  `ratings` → `lists`; `lists` → `ratings`; `shared` → herhangi bir modül. `catalog` kullanıcı
+  verisi okumaz.
+- Modül, başka modülün `domain`/`persistence` paketlerine erişemez; yalnız kendi `application`
+  API'sini sunar.
+- Zorlama: `ModularityTests` içindeki `ApplicationModules.of(ShelfieApplication.class).verify()`
+  `scripts/check` kapsamında koşar; döngü veya yasak kenar yapısal testi kırar.
+- iOS: tek app hedefi + yerel SPM paketi `ShelfieKit` (DTO, API client, repository).
+  `View → ViewModel → Repository`; `URLSession` yalnız `ShelfieKit/Networking` içinde.
+  Feature klasörleri birbirinin ViewModel'ini import etmez; ortak kod `ShelfieKit`'e taşınır.
 
 ## Data
-- Database: <fill: engine, schema ownership, migrations tool.>
-- <fill: the data rules that matter (who may write what).>
+- PostgreSQL 18, tek şema `shelfie`; migration aracı Flyway
+  (`src/main/resources/db/migration`), dosya adı `V<YYYYMMDDHHMM>__<module>_<change>.sql`.
+- Birincil anahtarlar `uuid`, varsayılan `uuidv7()`; dış API'de string. Zamanlar `timestamptz`,
+  UTC.
+- Sahiplik: kullanıcıya ait her satır `user_id` ile bağlıdır (doğrudan ya da `library_entries`
+  üzerinden). `catalog_entries` ortaktır, sahibi yoktur ve yalnız sunucu yazar.
+- Silme: `library_entries` silinince `ratings` ve `list_items` `ON DELETE CASCADE`; hesap silme
+  kullanıcının tüm satırlarını tek transaction'da siler.
+- Sıralama: `list_items.position` tamsayı; `(list_id, position)` benzersiz ve
+  `DEFERRABLE INITIALLY DEFERRED` (tek transaction'da yeniden sıralama).
+- Eşzamanlılık: v1'de son yazan kazanır; çok cihazlı çakışma birleştirmesi yoktur (out of scope).
 
 ## Decisions
-Architecture decisions live in `docs/decisions/` (one ADR per decision, template there).
+Mimari kararlar `docs/decisions/` altındadır: 0001 (stack), 0002 (modüler monolit ve sınırlar),
+0003 (kimlik ve oturum), 0004 (mini-spec yok), 0005 (puan gösterimi), 0006 (tek liste modeli),
+0007 (macOS `/bin/sh` uyumluluk yaması).
