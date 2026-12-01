@@ -44,7 +44,7 @@
 - RFC 9457 `application/problem+json`: `type`, `title`, `status`, `detail`, `instance`, `code`.
 - `code` değişmez ve SCREAMING_SNAKE'dir: `INVALID_CREDENTIALS`, `ACCOUNT_EXISTS`,
   `INVALID_REFRESH`, `RATE_LIMITED`, `UNAUTHORIZED`, `LIBRARY_ENTRY_EXISTS`,
-  `RATING_OUT_OF_RANGE`, `LIST_TYPE_MISMATCH`, `LIST_ITEM_ORDER_INVALID`, `SESSION_EXPIRED`,
+  `RATING_OUT_OF_RANGE`, `LIST_TYPE_MISMATCH`, `LIST_ITEM_ORDER_INVALID`,
   `PROVIDER_UNAVAILABLE`, `VALIDATION_FAILED`, `NOT_FOUND`, `FORBIDDEN`.
 - iOS `code`'a göre yerel metin seçer; `detail` ayrıştırılmaz, kullanıcıya ham gösterilmez.
 - Doğrulama: 400 + `errors[]` (`field`, `code`). 401 oturum yok/expired; 403 sahiplik;

@@ -39,7 +39,7 @@ kendi sırasına dizdiği ve listelediği kişisel bir katalogdur. Veri kullanı
 - **BR-14** — Parola Argon2id ile saklanır; düz metin parola DB'de, logda veya yanıtta bulunmaz.
 - **BR-15** — Access 15 dakika, refresh 30 gün geçerlidir; her yenilemede refresh döner, eski refresh tekrar kullanılırsa cihazın oturum ailesi iptal edilir.
 - **BR-16** — Face ID isteğe bağlıdır: ilk giriş parolayla yapılır, sonraki açılışlarda biyometri saklanan refresh'i açar; çıkış/silme anahtarı siler.
-- **BR-17** — Hesap silme kalıcıdır: kullanıcı, oturumlar ve kullanıcıya bağlı tüm veriler silinir.
+- **BR-17** — Hesap silme kalıcıdır: kullanıcı ve oturumlar silinir; gelecek kullanıcıya bağlı tablolar FK cascade ile aynı silmeye katılır.
 - **BR-18** — Bir dakikada 5 hatalı girişten sonra giriş reddedilir; kimlik ve parola loglanmaz.
 
 ## Sensitive areas

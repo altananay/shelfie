@@ -4,8 +4,9 @@ Kişisel film, dizi, kitap ve oyun kataloğu: puanla, yorumla, kendi sırana diz
 iOS istemci (SwiftUI), REST API (Java 26 / Spring Boot 4.2) ve PostgreSQL 18. Yerel çalışır:
 backend Mac'te, uygulama kişisel iPhone'da; mağaza yayını yok.
 
-**Durum:** Walking skeleton + yerel kimlik doğrulama hazır: tek hesap (e-posta veya kullanıcı adı
-+ parola), Face ID ile oturum açma, sağlık ucu. Sıradaki: katalog, kütüphane, puan/yorum, listeler.
+**Durum:** Walking skeleton + yerel kimlik doğrulama geliştirildi; bağımsız doğrulama ve
+Face ID/telefon kanıtı sürüyor: tek hesap (e-posta veya kullanıcı adı + parola), Face ID ile
+oturum açma, sağlık ucu. Sıradaki: katalog, kütüphane, puan/yorum, listeler.
 
 ## Çalıştırma
 

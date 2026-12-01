@@ -10,7 +10,9 @@
   rastgele değer, DB'de yalnız SHA-256 özeti, 30 gün, cihaz başına family; her yenilemede rotasyon.
   Eski refresh tekrar kullanılırsa family iptal edilir; iptal, 401 dönmeden önce commit edilir.
 - Çıkış yalnız o cihazın family'sini iptal eder. `DELETE /v1/account` kullanıcıyı ve oturumları
-  kalıcı siler (FK cascade). Face ID anahtarı istemcide silinir.
+  kalıcı siler (FK cascade). Face ID anahtarı istemcide silinir. Access JWT stateless olduğu
+  için çıkış/silme sonrası en fazla 15 dakika geçerli kalabilir; istemci access süresi
+  dolmuşsa logout/delete öncesi bir kez refresh edip yeniden dener.
 - Face ID isteğe bağlıdır: ilk giriş parolalıdır; etkinleştirilirse refresh,
   `kSecAccessControlBiometryCurrentSet` + `WhenUnlockedThisDeviceOnly` ile Keychain'e yazılır.
   Biyometri cihazda kalır; sunucu Face ID durumunu bilmez. Çıkış/silme anahtarı siler.
@@ -45,8 +47,10 @@
 ## Headers and transport
 - Yerel: `http://<mac-ip>:8080`; ATS `NSAllowsLocalNetworking` ve yerel ağ izni. LAN dışına
   açılmadan önce TLS 1.2+ zorunludur (B-7).
-- Auth yanıtları `Cache-Control: no-store`; hata yanıtlarında stack trace yok.
-- Gövde sınırı 32 KB; yorum 2000 karakter; istek zaman aşımı 5 s (istemci) / 10 s (sunucu).
+- Auth yanıtları istemcide cache'lenmez (`URLSession` `.reloadIgnoringLocalCacheData`);
+  sunucu tarafında ayrı `no-store` başlığı v1'de yok. Hata yanıtlarında stack trace yok.
+- Gövde sınırı 32 KB (`RequestSizeLimitFilter`); yorum 2000 karakter; istemci istek zaman
+  aşımı 5 s; sunucu tarafında ayrı istek zaman aşımı yok (Tomcat varsayılanı).
 - Dış metadata çağrıları sunucudan; istemciye sağlayıcı anahtarı verilmez.
 
 ## Reviews
