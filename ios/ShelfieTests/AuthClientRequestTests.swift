@@ -39,6 +39,23 @@ struct AuthClientRequestTests {
     _ = try await client.login(identifier: "alice", password: "password123")
   }
 
+  @Test
+  func nonValidation400sUseAGenericMessage() async {
+    let client = makeClient { _ in
+      Self.response(
+        status: 400, body: #"{"code":"INVALID_REQUEST","detail":"raw internal"}"#)
+    }
+
+    do {
+      _ = try await client.login(identifier: "alice", password: "x")
+      Issue.record("expected an error")
+    } catch let error as AuthError {
+      #expect(error == .validation("Girdiler geçersiz."))
+    } catch {
+      Issue.record("unexpected error: \(error)")
+    }
+  }
+
   private func makeClient(
     handler: @escaping (URLRequest) throws -> (HTTPURLResponse, Data)
   ) -> AuthClient {

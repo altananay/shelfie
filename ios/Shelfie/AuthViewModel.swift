@@ -109,6 +109,8 @@ final class AuthViewModel {
   }
 
   func loginWithFaceID() async {
+    isBusy = true
+    defer { isBusy = false }
     error = nil
     do {
       guard let stored = try tokenStore.load() else {
@@ -161,10 +163,11 @@ final class AuthViewModel {
   func disableFaceID() {
     do {
       try tokenStore.clear()
+      faceIDEnabled = false
     } catch {
       self.error = .server
+      faceIDEnabled = true
     }
-    faceIDEnabled = false
   }
 
   func logout() async {
@@ -260,6 +263,7 @@ final class AuthViewModel {
     account = nil
     do {
       try tokenStore.clear()
+      error = nil
     } catch {
       self.error = .server
     }

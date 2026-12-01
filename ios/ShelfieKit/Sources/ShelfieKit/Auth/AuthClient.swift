@@ -126,7 +126,11 @@ public struct AuthClient: AuthProviding {
       let retryAfter = headers.value(forHTTPHeaderField: "Retry-After").flatMap(Int.init)
       return .rateLimited(retryAfter: retryAfter)
     case 400:
-      return .validation(problem?.detail ?? "Girdiler geçersiz.")
+      let detail =
+        problem?.code == "VALIDATION_FAILED"
+        ? (problem?.detail ?? "Girdiler geçersiz.")
+        : "Girdiler geçersiz."
+      return .validation(detail)
     default:
       return .server
     }

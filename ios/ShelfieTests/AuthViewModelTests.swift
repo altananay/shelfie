@@ -549,6 +549,35 @@ struct AuthViewModelTests {
     #expect(viewModel.state == .login)
   }
 
+  @Test
+  func successfulLogoutClearsAPreviousError() async {
+    let client = FakeAuthClient()
+    client.loginResult = .failure(.invalidCredentials)
+    let viewModel = makeViewModel(client: client)
+    await viewModel.setup(email: "a@b.com", username: "alice", password: "password123")
+    await viewModel.login(identifier: "alice", password: "wrong")
+    #expect(viewModel.error == .invalidCredentials)
+
+    await viewModel.logout()
+
+    #expect(viewModel.state == .login)
+    #expect(viewModel.error == nil)
+  }
+
+  @Test
+  func disableFaceIDReportsAClearFailureAndKeepsItOn() async {
+    let store = ClearFailingTokenStore()
+    let viewModel = makeViewModel(client: FakeAuthClient(), store: store)
+    await viewModel.setup(email: "a@b.com", username: "alice", password: "password123")
+    await viewModel.enableFaceID()
+    #expect(viewModel.faceIDEnabled)
+
+    viewModel.disableFaceID()
+
+    #expect(viewModel.faceIDEnabled)
+    #expect(viewModel.error == .server)
+  }
+
   private func makeViewModel(
     client: FakeAuthClient,
     store: any RefreshTokenStore = InMemoryRefreshTokenStore(),
