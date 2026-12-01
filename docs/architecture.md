@@ -40,8 +40,9 @@ ve tek puan kuralı senkron ve deterministik kalmalıdır.
 - Zorlama: `ModularityTests` içindeki `ApplicationModules.of(ShelfieApplication.class).verify()`
   `scripts/check` kapsamında koşar; döngü veya yasak kenar yapısal testi kırar.
 - iOS: tek app hedefi + yerel SPM paketi `ShelfieKit` (DTO, API client, repository).
-  `View → ViewModel → Repository` (auth: `AuthRootView → AuthViewModel → AuthClient`);
-  `URLSession` yalnız `ShelfieKit/Networking` ve `ShelfieKit/Auth` içinde. Feature klasörleri birbirinin ViewModel'ini import etmez; ortak
+  `AuthRootView → AuthViewModel → AuthClient`; veri özellikleri ileride
+  `View → ViewModel → Repository` kullanır. `URLSession` yalnız `ShelfieKit/Networking` ve
+  `ShelfieKit/Auth` içinde. Feature klasörleri birbirinin ViewModel'ini import etmez; ortak
   kod `ShelfieKit`'e taşınır. Oturum: `AuthRootView` → `AuthViewModel` → `AuthClient`;
   refresh yalnız biyometrik Keychain'de (Face ID) veya bellekte; API adresi `API_BASE_URL`
   Info.plist değerinden gelir (simülatör varsayılanı `127.0.0.1`).

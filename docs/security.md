@@ -12,12 +12,14 @@
 - Çıkış yalnız o cihazın family'sini iptal eder. `DELETE /v1/account` kullanıcıyı ve oturumları
   kalıcı siler (FK cascade). Face ID anahtarı istemcide silinir. Access JWT stateless olduğu
   için çıkış/silme sonrası en fazla 15 dakika geçerli kalabilir; istemci access süresi
-  dolmuşsa logout/delete öncesi bir kez refresh edip yeniden dener.
+  dolmuşsa logout/delete öncesi bir kez refresh edip yeniden dener. Ağ yoksa çıkış yerel
+  oturumu kapatır; sunucudaki refresh family'si iptal edilemez (B-9).
 - Face ID isteğe bağlıdır: ilk giriş parolalıdır; etkinleştirilirse refresh,
   `kSecAccessControlBiometryCurrentSet` + `WhenUnlockedThisDeviceOnly` ile Keychain'e yazılır.
   Biyometri cihazda kalır; sunucu Face ID durumunu bilmez. Çıkış/silme anahtarı siler.
-- Hız sınırı: kimlik + IP başına 1 dakikada 5 hatalı deneme; aşımda `429 RATE_LIMITED` +
-  `Retry-After`. Başarılı giriş pencereyi temizler.
+- Hız sınırı: kimlik + IP başına 1 dakikada 5 deneme; aşımda `429 RATE_LIMITED` +
+  `Retry-After`. Deneme, parola doğrulamasından önce atomik olarak rezerve edilir; başarılı
+  giriş pencereyi temizler. Map 4096 anahtarla sınırlıdır.
 - Yerel dağıtım HTTP üzerindedir (B-7): yalnız güvenilen ev LAN'ı, port yönlendirme yok, telefon
   ve Mac aynı ağda. Ağ dışına açılmadan önce TLS zorunludur.
 
@@ -49,8 +51,9 @@
   açılmadan önce TLS 1.2+ zorunludur (B-7).
 - Auth yanıtları istemcide cache'lenmez (`URLSession` `.reloadIgnoringLocalCacheData`);
   sunucu tarafında ayrı `no-store` başlığı v1'de yok. Hata yanıtlarında stack trace yok.
-- Gövde sınırı 32 KB (`RequestSizeLimitFilter`); yorum 2000 karakter; istemci istek zaman
-  aşımı 5 s; sunucu tarafında ayrı istek zaman aşımı yok (Tomcat varsayılanı).
+- Gövde sınırı 32 KB (`RequestSizeLimitFilter`); chunked/eksik boyutlu gövdeler 413 alır;
+  yorum 2000 karakter; istemci istek zaman aşımı 5 s; sunucu tarafında ayrı istek zaman aşımı
+  yok (Tomcat varsayılanı).
 - Dış metadata çağrıları sunucudan; istemciye sağlayıcı anahtarı verilmez.
 
 ## Reviews
