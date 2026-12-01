@@ -12,6 +12,7 @@
 		32F44B3E2C5061607227524E /* ShelfieApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3C8E78C39DAD70255BE8EE9A /* ShelfieApp.swift */; };
 		3E7BE8C7401831FFCF01835A /* HealthRetryUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AFA802E7FADBE7A64B696741 /* HealthRetryUITests.swift */; };
 		453F8DD0929E36A4AFB350F6 /* AuthenticatedView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A173FE37616FDB1C4B37EB5 /* AuthenticatedView.swift */; };
+		4F6D99828A9F6844197D5568 /* AuthClientFlowTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 90B158854B44410FB8F63AC1 /* AuthClientFlowTests.swift */; };
 		7CDE0C28DEECE052E2B0EC7B /* HealthClientTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B115B831867C9A0C9899E8DF /* HealthClientTests.swift */; };
 		95937FBF2B6067A7CFBBD3F3 /* AuthViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1667649DC208ED3B2439F5BC /* AuthViewModel.swift */; };
 		AEEDD22D085A0CE1131B22EE /* HealthViewModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C38A2B3079807163907E1C4B /* HealthViewModelTests.swift */; };
@@ -58,6 +59,7 @@
 		6653F543C540309EDD2639B3 /* ShelfieKit */ = {isa = PBXFileReference; lastKnownFileType = folder; name = ShelfieKit; path = ShelfieKit; sourceTree = SOURCE_ROOT; };
 		77D3996DCE6AEC9179BB2851 /* Shelfie.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = Shelfie.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		8B1962285E4DD8C3F554C4D5 /* AuthViewModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AuthViewModelTests.swift; sourceTree = "<group>"; };
+		90B158854B44410FB8F63AC1 /* AuthClientFlowTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AuthClientFlowTests.swift; sourceTree = "<group>"; };
 		AB9764792C3A6741649FF9D2 /* HealthView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HealthView.swift; sourceTree = "<group>"; };
 		AFA802E7FADBE7A64B696741 /* HealthRetryUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HealthRetryUITests.swift; sourceTree = "<group>"; };
 		B115B831867C9A0C9899E8DF /* HealthClientTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HealthClientTests.swift; sourceTree = "<group>"; };
@@ -127,6 +129,7 @@
 		8B2B9F058E0B2E3E63B99387 /* ShelfieTests */ = {
 			isa = PBXGroup;
 			children = (
+				90B158854B44410FB8F63AC1 /* AuthClientFlowTests.swift */,
 				210F5DE596AF7926D0D200B4 /* AuthClientTests.swift */,
 				8B1962285E4DD8C3F554C4D5 /* AuthViewModelTests.swift */,
 				2557E944D06AB2D831CD2ECE /* Fakes.swift */,
@@ -255,6 +258,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				4F6D99828A9F6844197D5568 /* AuthClientFlowTests.swift in Sources */,
 				08E294B535884E80C004A01C /* AuthClientTests.swift in Sources */,
 				DE5246B63663140CEFC0633E /* AuthViewModelTests.swift in Sources */,
 				19B78ECD5A34B3FFAFED1909 /* Fakes.swift in Sources */,

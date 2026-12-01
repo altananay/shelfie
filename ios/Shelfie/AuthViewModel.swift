@@ -66,9 +66,11 @@ final class AuthViewModel {
       state = .login
       return
     } catch let authError as AuthError {
-      try? tokenStore.clear()
-      faceIDEnabled = false
-      error = authError
+      if authError == .sessionExpired || authError == .unauthorized {
+        try? tokenStore.clear()
+        faceIDEnabled = false
+      }
+      self.error = authError
       state = .login
       return
     } catch {
@@ -80,14 +82,24 @@ final class AuthViewModel {
   }
 
   func setup(email: String, username: String, password: String) async {
-    await perform {
-      let tokens = try await self.client.setup(
+    isBusy = true
+    error = nil
+    defer { isBusy = false }
+    do {
+      let tokens = try await client.setup(
         email: email, username: username, password: password)
-      self.apply(tokens)
-      self.state = .authenticated(tokens.account)
-      if self.faceIDEnabled {
-        try? self.tokenStore.save(tokens.refreshToken)
+      apply(tokens)
+      state = .authenticated(tokens.account)
+      if faceIDEnabled {
+        try? tokenStore.save(tokens.refreshToken)
       }
+    } catch let authError as AuthError {
+      self.error = authError
+      if authError == .accountExists {
+        state = .login
+      }
+    } catch {
+      self.error = .server
     }
   }
 
@@ -107,15 +119,19 @@ final class AuthViewModel {
     do {
       guard let stored = try tokenStore.load() else {
         error = .biometricsUnavailable
+        faceIDEnabled = false
         return
       }
       try await restore(with: stored)
     } catch let storeError as RefreshTokenStoreError {
       error = storeError == .cancelled ? .biometricsCancelled : .biometricsUnavailable
+      if storeError != .cancelled {
+        faceIDEnabled = false
+      }
     } catch {
       let authError = error as? AuthError ?? .server
       self.error = authError
-      if authError == .sessionExpired {
+      if authError == .sessionExpired || authError == .unauthorized {
         try? tokenStore.clear()
         faceIDEnabled = false
       }
@@ -138,28 +154,68 @@ final class AuthViewModel {
       faceIDEnabled = true
     } catch let biometricError as BiometricError {
       error = biometricError == .cancelled ? .biometricsCancelled : .biometricsUnavailable
+      faceIDEnabled = false
+    } catch let storeError as RefreshTokenStoreError {
+      error = storeError == .cancelled ? .biometricsCancelled : .biometricsUnavailable
+      faceIDEnabled = false
     } catch {
       self.error = .server
+      faceIDEnabled = false
     }
   }
 
   func disableFaceID() {
-    try? tokenStore.clear()
+    do {
+      try tokenStore.clear()
+    } catch {
+      self.error = .server
+    }
     faceIDEnabled = false
   }
 
   func logout() async {
     if let accessToken {
-      try? await client.logout(accessToken: accessToken)
+      do {
+        try await client.logout(accessToken: accessToken)
+      } catch let authError as AuthError
+        where authError == .unauthorized || authError == .sessionExpired
+      {
+        if let refreshToken, let tokens = try? await client.refresh(refreshToken: refreshToken) {
+          apply(tokens)
+          try? await client.logout(accessToken: tokens.accessToken)
+        }
+      } catch {
+        // The local session still ends; a server revocation needs connectivity.
+      }
+    } else if let refreshToken, let tokens = try? await client.refresh(refreshToken: refreshToken) {
+      apply(tokens)
+      try? await client.logout(accessToken: tokens.accessToken)
     }
     clearSession()
     state = .login
   }
 
   func deleteAccount() async {
-    guard let accessToken else { return }
+    guard let refreshToken else {
+      error = .unauthorized
+      return
+    }
     do {
-      try await client.deleteAccount(accessToken: accessToken)
+      if let accessToken {
+        do {
+          try await client.deleteAccount(accessToken: accessToken)
+        } catch let authError as AuthError
+          where authError == .unauthorized || authError == .sessionExpired
+        {
+          let tokens = try await client.refresh(refreshToken: refreshToken)
+          apply(tokens)
+          try await client.deleteAccount(accessToken: tokens.accessToken)
+        }
+      } else {
+        let tokens = try await client.refresh(refreshToken: refreshToken)
+        apply(tokens)
+        try await client.deleteAccount(accessToken: tokens.accessToken)
+      }
       clearSession()
       state = .setup
     } catch {

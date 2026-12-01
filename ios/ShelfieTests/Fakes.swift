@@ -69,9 +69,10 @@ final class FakeAuthClient: AuthProviding, @unchecked Sendable {
   var setupResult: Result<TokenPair, AuthError> = .success(.fixture)
   var loginResult: Result<TokenPair, AuthError> = .success(.fixture)
   var refreshResult: Result<TokenPair, AuthError> = .success(.fixture)
-  var logoutResult: Result<Void, AuthError> = .success(())
+  var logoutResults: [Result<Void, AuthError>] = [.success(())]
   var accountResult: Result<Account, AuthError> = .success(.fixture)
-  var deleteResult: Result<Void, AuthError> = .success(())
+  var deleteResults: [Result<Void, AuthError>] = [.success(())]
+  private(set) var refreshCalls = 0
 
   private(set) var lastRefreshToken: String?
   private(set) var lastIdentifier: String?
@@ -92,13 +93,15 @@ final class FakeAuthClient: AuthProviding, @unchecked Sendable {
   }
 
   func refresh(refreshToken: String) async throws -> TokenPair {
+    refreshCalls += 1
     lastRefreshToken = refreshToken
     return try refreshResult.get()
   }
 
   func logout(accessToken: String) async throws {
     logoutCalls += 1
-    try logoutResult.get()
+    let result = logoutResults.isEmpty ? Result<Void, AuthError>.success(()) : logoutResults.removeFirst()
+    try result.get()
   }
 
   func account(accessToken: String) async throws -> Account {
@@ -107,6 +110,7 @@ final class FakeAuthClient: AuthProviding, @unchecked Sendable {
 
   func deleteAccount(accessToken: String) async throws {
     deleteCalls += 1
-    try deleteResult.get()
+    let result = deleteResults.isEmpty ? Result<Void, AuthError>.success(()) : deleteResults.removeFirst()
+    try result.get()
   }
 }
