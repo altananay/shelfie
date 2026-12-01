@@ -213,12 +213,36 @@ struct AuthViewModelTests {
   func logoutRefreshesAnExpiredAccessTokenBeforeRevoking() async {
     let client = FakeAuthClient()
     client.logoutResults = [.failure(.unauthorized), .success(())]
+    client.refreshResult =
+      .success(
+        TokenPair(
+          accessToken: "refreshed-access",
+          refreshToken: "rotated-refresh",
+          tokenType: "Bearer",
+          expiresIn: 900,
+          account: .fixture))
     let viewModel = makeViewModel(client: client)
     await viewModel.setup(email: "a@b.com", username: "alice", password: "password123")
 
     await viewModel.logout()
 
     #expect(client.logoutCalls == 2)
+    #expect(client.refreshCalls == 1)
+    #expect(client.logoutAccessTokens == ["access-token", "refreshed-access"])
+    #expect(viewModel.state == .login)
+  }
+
+  @Test
+  func logoutStopsAfterAFailedRefresh() async {
+    let client = FakeAuthClient()
+    client.logoutResults = [.failure(.unauthorized), .success(())]
+    client.refreshResult = .failure(.sessionExpired)
+    let viewModel = makeViewModel(client: client)
+    await viewModel.setup(email: "a@b.com", username: "alice", password: "password123")
+
+    await viewModel.logout()
+
+    #expect(client.logoutCalls == 1)
     #expect(client.refreshCalls == 1)
     #expect(viewModel.state == .login)
   }
@@ -227,6 +251,14 @@ struct AuthViewModelTests {
   func deleteRefreshesAnExpiredAccessToken() async {
     let client = FakeAuthClient()
     client.deleteResults = [.failure(.sessionExpired), .success(())]
+    client.refreshResult =
+      .success(
+        TokenPair(
+          accessToken: "refreshed-access",
+          refreshToken: "rotated-refresh",
+          tokenType: "Bearer",
+          expiresIn: 900,
+          account: .fixture))
     let viewModel = makeViewModel(client: client)
     await viewModel.setup(email: "a@b.com", username: "alice", password: "password123")
 
@@ -234,7 +266,24 @@ struct AuthViewModelTests {
 
     #expect(client.deleteCalls == 2)
     #expect(client.refreshCalls == 1)
+    #expect(client.deleteAccessTokens == ["access-token", "refreshed-access"])
     #expect(viewModel.state == .setup)
+  }
+
+  @Test
+  func deleteRefreshFailureKeepsTheSession() async {
+    let client = FakeAuthClient()
+    client.deleteResults = [.failure(.unauthorized)]
+    client.refreshResult = .failure(.server)
+    let viewModel = makeViewModel(client: client)
+    await viewModel.setup(email: "a@b.com", username: "alice", password: "password123")
+
+    await viewModel.deleteAccount()
+
+    #expect(client.deleteCalls == 1)
+    #expect(client.refreshCalls == 1)
+    #expect(viewModel.state == .authenticated(.fixture))
+    #expect(viewModel.error == .server)
   }
 
   @Test
@@ -301,9 +350,89 @@ struct AuthViewModelTests {
     #expect(viewModel.error == .unreachable)
   }
 
+  @Test
+  func bootstrapPreservesTheTokenOnAServerError() async {
+    let client = FakeAuthClient()
+    client.statusResult = .success(true)
+    client.refreshResult = .failure(.server)
+    let store = InMemoryRefreshTokenStore(token: "stored")
+    let viewModel = makeViewModel(client: client, store: store)
+
+    await viewModel.bootstrap()
+
+    #expect(viewModel.state == .login)
+    #expect(store.box.token == "stored")
+    #expect(viewModel.faceIDEnabled)
+    #expect(viewModel.error == .server)
+  }
+
+  @Test
+  func bootstrapPreservesTheTokenWhenRateLimited() async {
+    let client = FakeAuthClient()
+    client.statusResult = .success(true)
+    client.refreshResult = .failure(.rateLimited(retryAfter: 10))
+    let store = InMemoryRefreshTokenStore(token: "stored")
+    let viewModel = makeViewModel(client: client, store: store)
+
+    await viewModel.bootstrap()
+
+    #expect(store.box.token == "stored")
+    #expect(viewModel.error == .rateLimited(retryAfter: 10))
+  }
+
+  @Test
+  func faceIDEnrollmentFailureKeepsFaceIDOff() async {
+    let viewModel = makeViewModel(
+      client: FakeAuthClient(),
+      biometrics: FakeBiometrics(available: true, error: .failed))
+    await viewModel.setup(email: "a@b.com", username: "alice", password: "password123")
+
+    await viewModel.enableFaceID()
+
+    #expect(viewModel.faceIDEnabled == false)
+    #expect(viewModel.error == .biometricsUnavailable)
+  }
+
+  @Test
+  func keychainSaveFailureKeepsFaceIDOff() async {
+    let viewModel = makeViewModel(
+      client: FakeAuthClient(),
+      store: ThrowingTokenStore(error: .failed),
+      biometrics: FakeBiometrics(available: true))
+    await viewModel.setup(email: "a@b.com", username: "alice", password: "password123")
+
+    await viewModel.enableFaceID()
+
+    #expect(viewModel.faceIDEnabled == false)
+    #expect(viewModel.error == .biometricsUnavailable)
+  }
+
+  @Test
+  func faceIDUnlockReportsACancelledKeychainPrompt() async {
+    let viewModel = makeViewModel(
+      client: FakeAuthClient(),
+      store: ThrowingTokenStore(error: .cancelled))
+
+    await viewModel.loginWithFaceID()
+
+    #expect(viewModel.error == .biometricsCancelled)
+  }
+
+  @Test
+  func bootstrapSurvivesAKeychainReadFailure() async {
+    let client = FakeAuthClient()
+    client.statusResult = .success(true)
+    let viewModel = makeViewModel(client: client, store: ThrowingTokenStore(error: .failed))
+
+    await viewModel.bootstrap()
+
+    #expect(viewModel.state == .login)
+    #expect(viewModel.faceIDEnabled == false)
+  }
+
   private func makeViewModel(
     client: FakeAuthClient,
-    store: InMemoryRefreshTokenStore = InMemoryRefreshTokenStore(),
+    store: any RefreshTokenStore = InMemoryRefreshTokenStore(),
     biometrics: FakeBiometrics = FakeBiometrics(available: true)
   ) -> AuthViewModel {
     AuthViewModel(client: client, tokenStore: store, biometrics: biometrics)

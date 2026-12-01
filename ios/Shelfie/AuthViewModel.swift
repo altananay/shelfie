@@ -174,6 +174,8 @@ final class AuthViewModel {
   }
 
   func logout() async {
+    isBusy = true
+    defer { isBusy = false }
     if let accessToken {
       do {
         try await client.logout(accessToken: accessToken)
@@ -196,7 +198,11 @@ final class AuthViewModel {
   }
 
   func deleteAccount() async {
+    isBusy = true
+    defer { isBusy = false }
     guard let refreshToken else {
+      clearSession()
+      state = .login
       error = .unauthorized
       return
     }

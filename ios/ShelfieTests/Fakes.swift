@@ -73,6 +73,8 @@ final class FakeAuthClient: AuthProviding, @unchecked Sendable {
   var accountResult: Result<Account, AuthError> = .success(.fixture)
   var deleteResults: [Result<Void, AuthError>] = [.success(())]
   private(set) var refreshCalls = 0
+  private(set) var logoutAccessTokens: [String] = []
+  private(set) var deleteAccessTokens: [String] = []
 
   private(set) var lastRefreshToken: String?
   private(set) var lastIdentifier: String?
@@ -100,6 +102,7 @@ final class FakeAuthClient: AuthProviding, @unchecked Sendable {
 
   func logout(accessToken: String) async throws {
     logoutCalls += 1
+    logoutAccessTokens.append(accessToken)
     let result = logoutResults.isEmpty ? Result<Void, AuthError>.success(()) : logoutResults.removeFirst()
     try result.get()
   }
@@ -110,7 +113,16 @@ final class FakeAuthClient: AuthProviding, @unchecked Sendable {
 
   func deleteAccount(accessToken: String) async throws {
     deleteCalls += 1
+    deleteAccessTokens.append(accessToken)
     let result = deleteResults.isEmpty ? Result<Void, AuthError>.success(()) : deleteResults.removeFirst()
     try result.get()
   }
+}
+
+struct ThrowingTokenStore: RefreshTokenStore {
+  let error: RefreshTokenStoreError
+
+  func save(_ token: String) throws { throw error }
+  func load() throws -> String? { throw error }
+  func clear() throws { throw error }
 }

@@ -23,6 +23,7 @@
 		E0F06CC28F1570C37E144FB4 /* ShelfieKit in Frameworks */ = {isa = PBXBuildFile; productRef = D1D9E03AC5E520BA1C5562A0 /* ShelfieKit */; };
 		E6829B9BD4099721D0B528AA /* AuthMessages.swift in Sources */ = {isa = PBXBuildFile; fileRef = FB3C1207994CC8DBEAEA0FD2 /* AuthMessages.swift */; };
 		E80E34119C1D92456CCE24D1 /* HealthTestSupport.swift in Sources */ = {isa = PBXBuildFile; fileRef = 538F9CBE24A901E8B1853B08 /* HealthTestSupport.swift */; };
+		EE2ABC3BE703323488F4E49A /* AuthClientRequestTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = FF18514AB97CAB8685DD7B16 /* AuthClientRequestTests.swift */; };
 		EF0A4A5A8459E7310BC5E11E /* HealthViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3342CEE348D571216C395777 /* HealthViewModel.swift */; };
 		FBE512F4F721437735F25DA3 /* HealthView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB9764792C3A6741649FF9D2 /* HealthView.swift */; };
 /* End PBXBuildFile section */
@@ -67,6 +68,7 @@
 		DC96F71F07C8BA66E4A7AA22 /* ShelfieTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = ShelfieTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		ED6AE6E22A547477AF1F9A91 /* LoginView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoginView.swift; sourceTree = "<group>"; };
 		FB3C1207994CC8DBEAEA0FD2 /* AuthMessages.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AuthMessages.swift; sourceTree = "<group>"; };
+		FF18514AB97CAB8685DD7B16 /* AuthClientRequestTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AuthClientRequestTests.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -130,6 +132,7 @@
 			isa = PBXGroup;
 			children = (
 				90B158854B44410FB8F63AC1 /* AuthClientFlowTests.swift */,
+				FF18514AB97CAB8685DD7B16 /* AuthClientRequestTests.swift */,
 				210F5DE596AF7926D0D200B4 /* AuthClientTests.swift */,
 				8B1962285E4DD8C3F554C4D5 /* AuthViewModelTests.swift */,
 				2557E944D06AB2D831CD2ECE /* Fakes.swift */,
@@ -259,6 +262,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				4F6D99828A9F6844197D5568 /* AuthClientFlowTests.swift in Sources */,
+				EE2ABC3BE703323488F4E49A /* AuthClientRequestTests.swift in Sources */,
 				08E294B535884E80C004A01C /* AuthClientTests.swift in Sources */,
 				DE5246B63663140CEFC0633E /* AuthViewModelTests.swift in Sources */,
 				19B78ECD5A34B3FFAFED1909 /* Fakes.swift in Sources */,
