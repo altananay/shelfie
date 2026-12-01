@@ -67,7 +67,7 @@
 - SwiftUI `@Observable` → ViewModel `@MainActor`; `Task` içinde iptal kontrolü; `body` içinde
   ağ isteği yok.
 - URLSession cache → auth istekleri `.reloadIgnoringLocalCacheData`; sunucu tarafında ayrı
-  `no-store` başlığı v1'de yok; token'lar Keychain'de, `UserDefaults`'ta değil.
+  `no-store` başlığı v1'de yok; refresh token biyometrik Keychain'de, access yalnız bellekte.
 - JUnit sürüm karışımı → Boot 4.2 BOM'u Jupiter 6.1.3'ü yönetir; `junit-bom` elle override
   edilmez. Platform, Jupiter ve Vintage sürümleri birlikte yükseltilir; tek tek sürüm yazılmaz.
 - Maven wrapper ilk koşuda bağımlılık indirir; CI'da `~/.m2` cache'i; `--offline` kullanılmaz.

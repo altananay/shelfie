@@ -9,7 +9,7 @@ import java.util.Locale;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
-/** The API accepts small JSON documents; 32 KB is the hard ceiling (docs/security.md). */
+/** Rejects declared/chunked bodies over 32 KB; content-type-less bodies are 415 later. */
 @Component
 public class RequestSizeLimitFilter extends OncePerRequestFilter {
 
