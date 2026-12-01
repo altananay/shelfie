@@ -69,6 +69,7 @@ final class FakeAuthClient: AuthProviding, @unchecked Sendable {
   var setupResult: Result<TokenPair, AuthError> = .success(.fixture)
   var loginResult: Result<TokenPair, AuthError> = .success(.fixture)
   var refreshResult: Result<TokenPair, AuthError> = .success(.fixture)
+  var refreshDelay: Duration?
   var logoutResults: [Result<Void, AuthError>] = [.success(())]
   var accountResult: Result<Account, AuthError> = .success(.fixture)
   var deleteResults: [Result<Void, AuthError>] = [.success(())]
@@ -97,6 +98,9 @@ final class FakeAuthClient: AuthProviding, @unchecked Sendable {
   func refresh(refreshToken: String) async throws -> TokenPair {
     refreshCalls += 1
     lastRefreshToken = refreshToken
+    if let refreshDelay {
+      try? await Task.sleep(for: refreshDelay)
+    }
     return try refreshResult.get()
   }
 

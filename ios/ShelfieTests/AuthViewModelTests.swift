@@ -578,6 +578,47 @@ struct AuthViewModelTests {
     #expect(viewModel.error == .server)
   }
 
+  @Test
+  func successfulDeleteClearsAPreviousError() async {
+    let client = FakeAuthClient()
+    client.deleteResults = [.failure(.server), .success(())]
+    let viewModel = makeViewModel(client: client)
+    await viewModel.setup(email: "a@b.com", username: "alice", password: "password123")
+    await viewModel.deleteAccount()
+    #expect(viewModel.error == .server)
+
+    await viewModel.deleteAccount()
+
+    #expect(viewModel.state == .setup)
+    #expect(viewModel.error == nil)
+  }
+
+  @Test
+  func successfulLogoutSurfacesAClearFailure() async {
+    let store = ClearFailingTokenStore()
+    let viewModel = makeViewModel(client: FakeAuthClient(), store: store)
+    await viewModel.setup(email: "a@b.com", username: "alice", password: "password123")
+
+    await viewModel.logout()
+
+    #expect(viewModel.state == .login)
+    #expect(viewModel.error == .server)
+  }
+
+  @Test
+  func faceIDLoginMarksTheViewBusy() async {
+    let client = FakeAuthClient()
+    client.refreshDelay = .milliseconds(120)
+    let store = InMemoryRefreshTokenStore(token: "stored")
+    let viewModel = makeViewModel(client: client, store: store)
+
+    let task = Task { await viewModel.loginWithFaceID() }
+    try? await Task.sleep(for: .milliseconds(30))
+    #expect(viewModel.isBusy)
+    await task.value
+    #expect(viewModel.isBusy == false)
+  }
+
   private func makeViewModel(
     client: FakeAuthClient,
     store: any RefreshTokenStore = InMemoryRefreshTokenStore(),
