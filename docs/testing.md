@@ -5,7 +5,7 @@
 |---|---|---|
 | unit | JUnit 6.1 + Mockito, `@Tag("unit")` | Domain kuralları (puan aralığı, liste sırası, durum) ve servis mantığı; Spring context yok. |
 | integration | `@SpringBootTest` + Testcontainers 2 (`testcontainers-postgresql`, PostgreSQL 18) + MockMvc, `@Tag("integration")` | Gerçek şema ve Flyway, kısıtlar, SQL sıralaması, HTTP sözleşmesi (status + problem+json `code`). |
-| component (iOS) | Swift Testing + `URLProtocol` stub | ViewModel davranışı: yükleme, boş, hata, dolu; form doğrulama; kullanıcı eylemleri. |
+| component (iOS) | Swift Testing + `URLProtocol`/sahte protokoller | ViewModel davranışı: auth durumları, Face ID aç/kapat, yükleme/boş/hata/dolu; form doğrulama. |
 | e2e (tek kritik yol) | XCUITest (simülatör) | "Yeniden dene": hata → dokun → bağlı (1 test). |
 
 Test sınıfları `*Test` (unit) ve `*IntegrationTest` (`@Tag("integration")`) adını taşır. Ayrım
@@ -37,7 +37,8 @@ DerivedData'yı `.build/ios` altında tutar); `--fast` onu atlar.
 - Yerel ayar: testler `Locale.ROOT`, `TimeZone UTC`; CI `TZ=UTC`.
 - Rastgelelik: test verisi sabit; testler sıradan bağımsız ve tekrar edilebilir.
 - Ağ: testlerde gerçek HTTP yok; sağlayıcılar arayüz arkasında Mockito ile, iOS tarafında
-  `URLProtocol` ile sahtelenir.
+  `URLProtocol`/sahte protokollerle sahtelenir. Auth entegrasyon testleri test JWT sırrı ve
+  Testcontainers kullanır; hız sınırı birim testinde sabit `Clock` ile doğrulanır.
 - Sıralama testleri: puan eşitliğinde `created_at`, sonra `id` tie-breaker'ı açıkça doğrulanır.
 
 ## The e2e budget

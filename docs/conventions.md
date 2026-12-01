@@ -35,12 +35,17 @@
 - Kimlik: UUID string; istemci üretmez, `uuidv7()` sunucuda üretilir.
 - Metin: NFC normalize + trim; boş yorum `null`'a çevrilir; 2000 karakter sınırı sunucuda.
 - Kapak: sağlayıcıdan gelen `https` URL; doğrulanır, istemciye ham gönderilir.
+- Kimlik: e-posta ve kullanıcı adı `trim().lowercase()` ile normalize edilir; `lower()` üzerinde
+  tekil indeks. Giriş tek alanda ikisinden biri kabul eder.
+- Parola: yalnız Argon2id hash'i DB'de; API yanıtında/logda asla. Refresh token DB'de SHA-256
+  özetiyle; ham token yalnız istemciye döner.
 
 ## Error handling
 - RFC 9457 `application/problem+json`: `type`, `title`, `status`, `detail`, `instance`, `code`.
-- `code` değişmez ve SCREAMING_SNAKE'dir: `LIBRARY_ENTRY_EXISTS`, `RATING_OUT_OF_RANGE`,
-  `LIST_TYPE_MISMATCH`, `LIST_ITEM_ORDER_INVALID`, `SESSION_EXPIRED`, `PROVIDER_UNAVAILABLE`,
-  `VALIDATION_FAILED`, `NOT_FOUND`, `FORBIDDEN`.
+- `code` değişmez ve SCREAMING_SNAKE'dir: `INVALID_CREDENTIALS`, `ACCOUNT_EXISTS`,
+  `INVALID_REFRESH`, `RATE_LIMITED`, `UNAUTHORIZED`, `LIBRARY_ENTRY_EXISTS`,
+  `RATING_OUT_OF_RANGE`, `LIST_TYPE_MISMATCH`, `LIST_ITEM_ORDER_INVALID`, `SESSION_EXPIRED`,
+  `PROVIDER_UNAVAILABLE`, `VALIDATION_FAILED`, `NOT_FOUND`, `FORBIDDEN`.
 - iOS `code`'a göre yerel metin seçer; `detail` ayrıştırılmaz, kullanıcıya ham gösterilmez.
 - Doğrulama: 400 + `errors[]` (`field`, `code`). 401 oturum yok/expired; 403 sahiplik;
   404 yok; 409 çakışma; 422 iş kuralı; 429 hız sınırı; 503 sağlayıcı kullanılamıyor.
@@ -64,6 +69,16 @@
 - JUnit sürüm karışımı → Boot 4.2 BOM'u Jupiter 6.1.3'ü yönetir; `junit-bom` elle override
   edilmez. Platform, Jupiter ve Vintage sürümleri birlikte yükseltilir; tek tek sürüm yazılmaz.
 - Maven wrapper ilk koşuda bağımlılık indirir; CI'da `~/.m2` cache'i; `--offline` kullanılmaz.
+- Refresh reuse iptali → 401 fırlatmadan önce aile iptali commit etmeli; dış `@Transactional`
+  rollback'i iptali geri alır. `RefreshTokenService.rotate` kendi transaction'ını yönetir.
+- `JWT_SECRET` en az 32 byte değilse uygulama başlamaz; testler test sırrını test classpath'inde
+  tutar, üretim sırrını asla repo'ya koymaz.
+- Face ID Keychain okuması sistem biyometri istemini açar; birim testlerinde gerçek Keychain
+  yerine `RefreshTokenStore` sahtesi kullanılır.
+- iOS birim test host'u ağa çıkmaz: `XCTestConfigurationFilePath` guard'ı auth/health
+  isteklerini durdurur; UI testleri kendi launch env'iyle bilinçli olarak açar.
+- Yerel dağıtım HTTP'dir (TLS B-7); parola/token ev LAN'ında şifresiz taşınır, port yönlendirme
+  yapılmaz.
 - iOS ATS → simülatörden `http://127.0.0.1` çağrısı için `Info.plist` içinde
   `NSAllowsLocalNetworking` gerekir; yoksa URLSession isteği sessizce engellenir.
 - Xcode projesi elle düzenlenmez: `ios/project.yml` + `xcodegen generate`; XcodeGen 2.49'un

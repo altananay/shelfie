@@ -18,6 +18,9 @@ kendi sırasına dizdiği ve listelediği kişisel bir katalogdur. Veri kullanı
 | Collection | "Özel liste": tür serbest, boyut serbest, elle sıralı. |
 | Position | Liste içindeki sıra: 0..n-1, liste başına benzersiz. |
 | Sağlayıcı (provider) | Metadata kaynağı: TMDB (film/dizi), Open Library (kitap), RAWG (oyun). |
+| Yerel hesap | Tek kullanıcı; e-posta ve kullanıcı adı (harf duyarsız tekil) + Argon2id parola. |
+| Oturum (session) | Cihaz başına refresh token family'si; access + refresh çifti üretir. |
+| Face ID kilidi | Cihazdaki refresh'i `biometryCurrentSet` Keychain ile açan biyometrik kapı; ilk giriş parolalıdır. |
 
 ## Rules
 - **BR-1** — Bir eser bir kullanıcının kütüphanesine en fazla bir kez girer; kimlik `(user_id, source, external_id)` üçlüsüdür.
@@ -32,9 +35,15 @@ kendi sırasına dizdiği ve listelediği kişisel bir katalogdur. Veri kullanı
 - **BR-10** — Listeye eklenen eser listenin sonuna girer; sıra değişimi komşuları kaydırır, hiçbir üye düşmez.
 - **BR-11** — Yorum en fazla 2000 karakter düz metindir; HTML kabul edilmez.
 - **BR-12** — Metadata sağlayıcısı başarısız olursa kütüphane kaydı oluşmaz; ekleme atomiktir.
+- **BR-13** — Yerel hesap tektir; e-posta ve kullanıcı adı harf duyarsız benzersizdir; giriş her ikisiyle de yapılabilir.
+- **BR-14** — Parola Argon2id ile saklanır; düz metin parola DB'de, logda veya yanıtta bulunmaz.
+- **BR-15** — Access 15 dakika, refresh 30 gün geçerlidir; her yenilemede refresh döner, eski refresh tekrar kullanılırsa cihazın oturum ailesi iptal edilir.
+- **BR-16** — Face ID isteğe bağlıdır: ilk giriş parolayla yapılır, sonraki açılışlarda biyometri saklanan refresh'i açar; çıkış/silme anahtarı siler.
+- **BR-17** — Hesap silme kalıcıdır: kullanıcı, oturumlar ve kullanıcıya bağlı tüm veriler silinir.
+- **BR-18** — Bir dakikada 5 hatalı girişten sonra giriş reddedilir; kimlik ve parola loglanmaz.
 
 ## Sensitive areas
-- **Kimlik ve oturum** — Sign in with Apple doğrulaması, JWT ve refresh token üretimi, iptali.
+- **Kimlik ve oturum** — yerel parola doğrulaması, Argon2id, access/refresh token, Face ID Keychain anahtarı ve oturum iptali.
 - **Kişisel veri** — Hesap silme ve kullanıcı yorumları; başka kullanıcıya sızamaz.
 - **Dış sağlayıcı anahtarları** — TMDB/RAWG anahtarları; istemciye asla gitmez.
 
@@ -46,6 +55,7 @@ kasıtlı bir kırılmayla kırmızı kanıtlanır (`workflows/README.md`, Sensi
 - Web ve Android istemci; yalnız iOS + REST API.
 - Öneri motoru, zevk analizi, istatistik ekranları.
 - Çevrimdışı düzenleme kuyruğu ve çakışma birleştirme: v1'de yazma çevrimiçidir, okuma önbelleklenir.
+- Harici kimlik sağlayıcıları (Sign in with Apple, OAuth), çoklu kullanıcı/açık kayıt, parola sıfırlama ve TLS.
 - Goodreads/Letterboxd içe aktarma, barkod tarama, widget, watchOS.
 - Yerelleştirme altyapısı: v1 metinleri tasarımdaki Türkçe metinlerdir; çoklu dil sonraki sürüm.
 - Kullanıcı verisini dışa aktarma (export); hesap silme vardır.

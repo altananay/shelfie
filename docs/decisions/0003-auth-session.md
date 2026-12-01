@@ -1,6 +1,6 @@
 # ADR 0003 — Sign in with Apple + kısa ömürlü JWT + döndürülebilir refresh token
 
-- Status: Accepted
+- Status: Superseded by ADR-0008
 - Date: 2026-11-30
 
 ## Context
