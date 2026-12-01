@@ -1,0 +1,55 @@
+name: Shelfie
+options:
+  bundleIdPrefix: com.shelfie
+  deploymentTarget:
+    iOS: "18.0"
+  createIntermediateGroups: true
+  postGenCommand: python3 scripts/patch-package-ref.py
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+packages:
+  ShelfieKit:
+    path: ShelfieKit
+targets:
+  Shelfie:
+    type: application
+    platform: iOS
+    sources:
+      - path: Shelfie
+    dependencies:
+      - package: ShelfieKit
+        products:
+          - ShelfieKit
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.shelfie.app
+        INFOPLIST_FILE: Shelfie/Info.plist
+        GENERATE_INFOPLIST_FILE: NO
+        TARGETED_DEVICE_FAMILY: "1"
+        CODE_SIGNING_ALLOWED: NO
+        CODE_SIGNING_REQUIRED: NO
+        SWIFT_STRICT_CONCURRENCY: complete
+  ShelfieTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - path: ShelfieTests
+    dependencies:
+      - target: Shelfie
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.shelfie.app.tests
+        GENERATE_INFOPLIST_FILE: YES
+        SWIFT_STRICT_CONCURRENCY: complete
+        TEST_HOST: "$(BUILT_PRODUCTS_DIR)/Shelfie.app/Shelfie"
+        BUNDLE_LOADER: "$(TEST_HOST)"
+schemes:
+  Shelfie:
+    build:
+      targets:
+        Shelfie: all
+        ShelfieTests: [test]
+    test:
+      targets:
+        - ShelfieTests
