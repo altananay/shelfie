@@ -3,7 +3,6 @@ package com.shelfie.accounts.auth;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
-import java.util.Comparator;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import org.springframework.stereotype.Component;
@@ -42,7 +41,7 @@ public class LoginRateLimiter {
       pruneExpired(now);
       Window current = windows.get(key);
       if (current == null) {
-        evictOneIfFull(now);
+        rejectIfFull(now);
         windows.put(key, new Window(now, 1));
         return;
       }
@@ -83,21 +82,17 @@ public class LoginRateLimiter {
     windows.entrySet().removeIf(entry -> !now.isBefore(entry.getValue().start().plus(window)));
   }
 
-  private void evictOneIfFull(Instant now) {
+  private void rejectIfFull(Instant now) {
     if (windows.size() < MAX_KEYS) {
       return;
     }
     pruneExpired(now);
-    if (windows.size() < MAX_KEYS) {
-      return;
-    }
-    String oldest =
-        windows.entrySet().stream()
-            .min(Comparator.comparing(entry -> entry.getValue().start()))
-            .map(Map.Entry::getKey)
-            .orElse(null);
-    if (oldest != null) {
-      windows.remove(oldest);
+    if (windows.size() >= MAX_KEYS) {
+      // Never evict an active key: that would reset a victim's window. Fail closed for new keys.
+      throw AuthException.tooManyRequests(
+          "RATE_LIMITED",
+          "Giriş kapasitesi dolu; biraz sonra yeniden deneyin.",
+          window.toSeconds());
     }
   }
 }

@@ -1,6 +1,7 @@
 package com.shelfie.accounts.auth;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -22,15 +23,23 @@ class AuthLoggingIntegrationTest extends AuthIntegrationTestSupport {
     ListAppender<ILoggingEvent> appender = new ListAppender<>();
     appender.start();
     root.addAppender(appender);
+    AuthDtos.TokenResponse setupTokens;
+    AuthDtos.TokenResponse loginTokens;
     try {
-      setup();
-      login("alice@example.com", "password123");
+      setupTokens = setup();
+      loginTokens = login("alice@example.com", "password123");
       mockMvc
           .perform(
               post("/v1/auth/login")
                   .contentType(MediaType.APPLICATION_JSON)
                   .content("{\"identifier\":\"alice\",\"password\":\"wrong-password\"}"))
           .andExpect(status().isUnauthorized());
+      mockMvc
+          .perform(post("/v1/auth/logout").header("Authorization", bearer(loginTokens)))
+          .andExpect(status().isNoContent());
+      mockMvc
+          .perform(delete("/v1/account").header("Authorization", bearer(setupTokens)))
+          .andExpect(status().isNoContent());
     } finally {
       root.detachAppender(appender);
     }
@@ -44,9 +53,15 @@ class AuthLoggingIntegrationTest extends AuthIntegrationTestSupport {
         .contains("Local account created")
         .contains("Login succeeded")
         .contains("Login failed")
+        .contains("Session logged out")
+        .contains("Account deleted")
         .doesNotContain("password123")
         .doesNotContain("wrong-password")
         .doesNotContain("alice@example.com")
-        .doesNotContain("alice");
+        .doesNotContain("alice")
+        .doesNotContain(setupTokens.accessToken())
+        .doesNotContain(setupTokens.refreshToken())
+        .doesNotContain(loginTokens.accessToken())
+        .doesNotContain(loginTokens.refreshToken());
   }
 }

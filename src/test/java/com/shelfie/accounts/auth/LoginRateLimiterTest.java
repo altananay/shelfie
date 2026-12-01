@@ -55,12 +55,34 @@ class LoginRateLimiterTest {
   }
 
   @Test
-  void capsTheNumberOfTrackedKeys() {
-    for (int index = 0; index < 4200; index++) {
+  void rejectsNewKeysAtTheCapInsteadOfEvictingAnActiveWindow() {
+    for (int index = 0; index < 4096; index++) {
       limiter.acquire("key-" + index);
     }
 
-    assertThat(limiter.trackedKeys()).isLessThanOrEqualTo(4096);
+    assertThat(limiter.trackedKeys()).isEqualTo(4096);
+    assertThatThrownBy(() -> limiter.acquire("overflow"))
+        .isInstanceOfSatisfying(
+            AuthException.class,
+            exception -> assertThat(exception.code()).isEqualTo("RATE_LIMITED"));
+  }
+
+  @Test
+  void keepsAnActiveVictimWindowWhenTheMapIsFull() {
+    for (int attempt = 0; attempt < 4; attempt++) {
+      limiter.acquire("victim");
+    }
+    for (int index = 0; index < 4095; index++) {
+      limiter.acquire("key-" + index);
+    }
+    assertThat(limiter.trackedKeys()).isEqualTo(4096);
+
+    // The victim's fifth attempt is still admitted; the sixth is the one blocked.
+    limiter.acquire("victim");
+    assertThatThrownBy(() -> limiter.acquire("victim"))
+        .isInstanceOfSatisfying(
+            AuthException.class,
+            exception -> assertThat(exception.code()).isEqualTo("RATE_LIMITED"));
   }
 
   @Test

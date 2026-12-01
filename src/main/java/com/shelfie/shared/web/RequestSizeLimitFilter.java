@@ -38,8 +38,10 @@ public class RequestSizeLimitFilter extends OncePerRequestFilter {
     String transferEncoding = request.getHeader("Transfer-Encoding");
     boolean chunked =
         transferEncoding != null && transferEncoding.toLowerCase(Locale.ROOT).contains("chunked");
-    // A missing Content-Length without Transfer-Encoding means no body (logout/delete).
-    return length > MAX_BYTES || chunked;
+    // A missing length plus a content type is an unbounded body (HTTP/2/raw); a bodyless
+    // logout/delete has neither. A missing length without a content type is treated as no body.
+    boolean unboundedWithContentType = length < 0 && request.getContentType() != null;
+    return length > MAX_BYTES || chunked || unboundedWithContentType;
   }
 
   private static void reject(HttpServletResponse response) throws IOException {
