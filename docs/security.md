@@ -19,7 +19,8 @@
   Biyometri cihazda kalır; sunucu Face ID durumunu bilmez. Çıkış/silme anahtarı siler.
 - Hız sınırı: kimlik + IP başına 1 dakikada 5 deneme; aşımda `429 RATE_LIMITED` +
   `Retry-After`. Deneme, parola doğrulamasından önce atomik olarak rezerve edilir; başarılı
-  giriş pencereyi temizler. Map 4096 anahtarla sınırlıdır.
+  giriş pencereyi temizler. Map 4096 anahtarla sınırlıdır; dolduğunda yalnız süresi
+  geçmiş pencereler temizlenir, yeni anahtar 429 alır — aktif bir penceresi evict edilmez.
 - Yerel dağıtım HTTP üzerindedir (B-7): yalnız güvenilen ev LAN'ı, port yönlendirme yok, telefon
   ve Mac aynı ağda. Ağ dışına açılmadan önce TLS zorunludur.
 
@@ -51,9 +52,9 @@
   açılmadan önce TLS 1.2+ zorunludur (B-7).
 - Auth yanıtları istemcide cache'lenmez (`URLSession` `.reloadIgnoringLocalCacheData`);
   sunucu tarafında ayrı `no-store` başlığı v1'de yok. Hata yanıtlarında stack trace yok.
-- Gövde sınırı 32 KB (`RequestSizeLimitFilter`); chunked/eksik boyutlu gövdeler 413 alır;
-  yorum 2000 karakter; istemci istek zaman aşımı 5 s; sunucu tarafında ayrı istek zaman aşımı
-  yok (Tomcat varsayılanı).
+- Gövde sınırı 32 KB (`RequestSizeLimitFilter`); chunked veya content-type taşıyıp uzunluğu
+  bilinmeyen gövdeler 413 alır (gövdesiz logout/delete geçer); yorum 2000 karakter; istemci
+  istek zaman aşımı 5 s; sunucu tarafında ayrı istek zaman aşımı yok (Tomcat varsayılanı).
 - Dış metadata çağrıları sunucudan; istemciye sağlayıcı anahtarı verilmez.
 
 ## Reviews
