@@ -27,6 +27,16 @@ class RequestSizeLimitIntegrationTest extends AuthIntegrationTestSupport {
   }
 
   @Test
+  void rejectsABodyWithoutAContentTypeBeforeParsing() throws Exception {
+    mockMvc
+        .perform(
+            post("/v1/auth/setup")
+                .content(
+                    "{\"email\":\"alice@example.com\",\"username\":\"alice\",\"password\":\"password123\"}"))
+        .andExpect(status().isUnsupportedMediaType());
+  }
+
+  @Test
   void rejectsChunkedBodiesWithoutATrustworthyLength() throws Exception {
     mockMvc
         .perform(

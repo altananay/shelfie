@@ -59,6 +59,8 @@ class AuthLoggingIntegrationTest extends AuthIntegrationTestSupport {
         .doesNotContain("wrong-password")
         .doesNotContain("alice@example.com")
         .doesNotContain("alice")
+        .doesNotContain("Authorization")
+        .doesNotContain("Bearer ")
         .doesNotContain(setupTokens.accessToken())
         .doesNotContain(setupTokens.refreshToken())
         .doesNotContain(loginTokens.accessToken())

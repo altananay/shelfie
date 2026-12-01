@@ -8,6 +8,11 @@ import java.time.Duration;
 import java.time.Instant;
 import java.time.ZoneId;
 import java.time.ZoneOffset;
+import java.util.List;
+import java.util.concurrent.Callable;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.Executors;
+import java.util.stream.IntStream;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
@@ -83,6 +88,37 @@ class LoginRateLimiterTest {
         .isInstanceOfSatisfying(
             AuthException.class,
             exception -> assertThat(exception.code()).isEqualTo("RATE_LIMITED"));
+  }
+
+  @Test
+  void admitsOnlyFiveConcurrentAttempts() throws Exception {
+    var pool = Executors.newFixedThreadPool(16);
+    var start = new CountDownLatch(1);
+    List<Callable<Boolean>> tasks =
+        IntStream.range(0, 20)
+            .mapToObj(index ->
+                (Callable<Boolean>)
+                    () -> {
+                      start.await();
+                      try {
+                        limiter.acquire("concurrent");
+                        return true;
+                      } catch (AuthException exception) {
+                        return false;
+                      }
+                    })
+            .toList();
+    var futures = tasks.stream().map(pool::submit).toList();
+    start.countDown();
+    long admitted = 0;
+    for (var future : futures) {
+      if (future.get()) {
+        admitted++;
+      }
+    }
+    pool.shutdownNow();
+
+    assertThat(admitted).isEqualTo(5);
   }
 
   @Test
