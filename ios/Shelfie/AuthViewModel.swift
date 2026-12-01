@@ -57,12 +57,10 @@ final class AuthViewModel {
         return
       }
     } catch let storeError as RefreshTokenStoreError {
-      if storeError == .cancelled {
-        faceIDEnabled = true
-        self.error = .biometricsCancelled
-      } else {
-        try? tokenStore.clear()
-      }
+      // Keep the Keychain item for a retry; only the server may invalidate it.
+      faceIDEnabled = true
+      self.error =
+        storeError == .cancelled ? .biometricsCancelled : .biometricsUnavailable
       state = .login
       return
     } catch let authError as AuthError {
@@ -90,9 +88,7 @@ final class AuthViewModel {
         email: email, username: username, password: password)
       apply(tokens)
       state = .authenticated(tokens.account)
-      if faceIDEnabled {
-        try? tokenStore.save(tokens.refreshToken)
-      }
+      persistIfFaceIDEnabled(tokens.refreshToken)
     } catch let authError as AuthError {
       self.error = authError
       if authError == .accountExists {
@@ -108,9 +104,7 @@ final class AuthViewModel {
       let tokens = try await self.client.login(identifier: identifier, password: password)
       self.apply(tokens)
       self.state = .authenticated(tokens.account)
-      if self.faceIDEnabled {
-        try? self.tokenStore.save(tokens.refreshToken)
-      }
+      self.persistIfFaceIDEnabled(tokens.refreshToken)
     }
   }
 
@@ -233,7 +227,25 @@ final class AuthViewModel {
     let tokens = try await client.refresh(refreshToken: stored)
     apply(tokens)
     faceIDEnabled = true
+    do {
+      try tokenStore.save(tokens.refreshToken)
+    } catch {
+      // The old Keychain item is now rotated and unusable; drop it rather than leave a
+      // token that would trip reuse detection on the next launch.
+      faceIDEnabled = false
+      try? tokenStore.clear()
+    }
     state = .authenticated(tokens.account)
+  }
+
+  private func persistIfFaceIDEnabled(_ refresh: String) {
+    guard faceIDEnabled else { return }
+    do {
+      try tokenStore.save(refresh)
+    } catch {
+      faceIDEnabled = false
+      try? tokenStore.clear()
+    }
   }
 
   private func apply(_ tokens: TokenPair) {
@@ -246,9 +258,12 @@ final class AuthViewModel {
     accessToken = nil
     refreshToken = nil
     account = nil
-    try? tokenStore.clear()
+    do {
+      try tokenStore.clear()
+    } catch {
+      self.error = .server
+    }
     faceIDEnabled = false
-    error = nil
   }
 
   private func perform(_ operation: @escaping @MainActor () async throws -> Void) async {

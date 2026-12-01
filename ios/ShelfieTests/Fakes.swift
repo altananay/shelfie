@@ -126,3 +126,29 @@ struct ThrowingTokenStore: RefreshTokenStore {
   func load() throws -> String? { throw error }
   func clear() throws { throw error }
 }
+
+struct FailingLoadTokenStore: RefreshTokenStore {
+  let box: TokenBox
+
+  init(token: String) {
+    box = TokenBox()
+    box.token = token
+  }
+
+  func save(_ token: String) throws { throw RefreshTokenStoreError.failed }
+  func load() throws -> String? { throw RefreshTokenStoreError.failed }
+  func clear() throws { box.token = nil }
+}
+
+struct SaveFailingTokenStore: RefreshTokenStore {
+  let box: TokenBox
+
+  init(token: String) {
+    box = TokenBox()
+    box.token = token
+  }
+
+  func save(_ token: String) throws { throw RefreshTokenStoreError.failed }
+  func load() throws -> String? { box.token }
+  func clear() throws { box.token = nil }
+}

@@ -52,6 +52,7 @@ struct LoginView: View {
             Task { await viewModel.loginWithFaceID() }
           }
           .buttonStyle(.bordered)
+          .disabled(viewModel.isBusy)
           .accessibilityLabel("Face ID ile giriş yap")
         }
       }

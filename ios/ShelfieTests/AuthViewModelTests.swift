@@ -419,15 +419,85 @@ struct AuthViewModelTests {
   }
 
   @Test
-  func bootstrapSurvivesAKeychainReadFailure() async {
+  func bootstrapKeepsTheTokenOnAKeychainReadFailure() async {
     let client = FakeAuthClient()
     client.statusResult = .success(true)
-    let viewModel = makeViewModel(client: client, store: ThrowingTokenStore(error: .failed))
+    let store = FailingLoadTokenStore(token: "stored")
+    let viewModel = makeViewModel(client: client, store: store)
 
     await viewModel.bootstrap()
 
     #expect(viewModel.state == .login)
+    #expect(viewModel.faceIDEnabled)
+    #expect(viewModel.error == .biometricsUnavailable)
+    #expect(store.box.token == "stored")
+  }
+
+  @Test
+  func bootstrapPersistsTheRotatedRefreshToken() async {
+    let client = FakeAuthClient()
+    client.statusResult = .success(true)
+    client.refreshResult =
+      .success(
+        TokenPair(
+          accessToken: "refreshed-access",
+          refreshToken: "rotated-refresh",
+          tokenType: "Bearer",
+          expiresIn: 900,
+          account: .fixture))
+    let store = InMemoryRefreshTokenStore(token: "stored")
+    let viewModel = makeViewModel(client: client, store: store)
+
+    await viewModel.bootstrap()
+
+    #expect(viewModel.state == .authenticated(.fixture))
+    #expect(store.box.token == "rotated-refresh")
+    #expect(store.box.saved == ["rotated-refresh"])
+  }
+
+  @Test
+  func secondFaceIDUnlockUsesTheRotatedToken() async {
+    let client = FakeAuthClient()
+    client.statusResult = .success(true)
+    client.refreshResult =
+      .success(
+        TokenPair(
+          accessToken: "refreshed-access",
+          refreshToken: "rotated-refresh",
+          tokenType: "Bearer",
+          expiresIn: 900,
+          account: .fixture))
+    let store = InMemoryRefreshTokenStore(token: "stored")
+    let viewModel = makeViewModel(client: client, store: store)
+
+    await viewModel.bootstrap()
+    await viewModel.loginWithFaceID()
+
+    #expect(client.refreshCalls == 2)
+    #expect(client.lastRefreshToken == "rotated-refresh")
+    #expect(store.box.token == "rotated-refresh")
+  }
+
+  @Test
+  func restoreSaveFailureDropsTheRotatedToken() async {
+    let client = FakeAuthClient()
+    client.statusResult = .success(true)
+    client.refreshResult =
+      .success(
+        TokenPair(
+          accessToken: "refreshed-access",
+          refreshToken: "rotated-refresh",
+          tokenType: "Bearer",
+          expiresIn: 900,
+          account: .fixture))
+    let store = SaveFailingTokenStore(token: "stored")
+    let viewModel = makeViewModel(client: client, store: store)
+
+    await viewModel.bootstrap()
+
+    #expect(viewModel.state == .authenticated(.fixture))
     #expect(viewModel.faceIDEnabled == false)
+    #expect(store.box.token == nil)
   }
 
   @Test
