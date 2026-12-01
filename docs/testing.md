@@ -6,7 +6,7 @@
 | unit | JUnit 6.1 + Mockito, `@Tag("unit")` | Domain kuralları (puan aralığı, liste sırası, durum) ve servis mantığı; Spring context yok. |
 | integration | `@SpringBootTest` + Testcontainers 2 (`testcontainers-postgresql`, PostgreSQL 18) + MockMvc, `@Tag("integration")` | Gerçek şema ve Flyway, kısıtlar, SQL sıralaması, HTTP sözleşmesi (status + problem+json `code`). |
 | component (iOS) | Swift Testing + `URLProtocol` stub | ViewModel davranışı: yükleme, boş, hata, dolu; form doğrulama; kullanıcı eylemleri. |
-| e2e | yok | v1'de otomatik e2e yok (bütçe 0). |
+| e2e (tek kritik yol) | XCUITest (simülatör) | "Yeniden dene": hata → dokun → bağlı (1 test). |
 
 Test sınıfları `*Test` (unit) ve `*IntegrationTest` (`@Tag("integration")`) adını taşır. Ayrım
 surefire `-Dgroups=unit` / `-Dgroups=integration` seçicisiyle yapılır; test listesiyle değil.
@@ -41,10 +41,9 @@ DerivedData'yı `.build/ios` altında tutar); `--fast` onu atlar.
 - Sıralama testleri: puan eşitliğinde `created_at`, sonra `id` tie-breaker'ı açıkça doğrulanır.
 
 ## The e2e budget
-Yok — v1'de otomatik e2e yok (bütçe 0). XCUITest ilk sürümde pahalı ve kırılgan; kritik
-"ekle → puanla → sırala" yolu integration ve ViewModel testleriyle kanıtlanır. Bir kullanıcı
-yolculuğu başka türlü kanıtlanamazsa (ör. mağaza kabulü), XCUITest ayrı bir spec olarak açılır;
-önce ADR yazılır.
+Tek kritik yol için 1 XCUITest: **"Yeniden dene"** (hata → dokun → bağlı). Test modu
+`#if DEBUG` scripted provider kullanır; ağa çıkmaz, simülatörde ~5 sn sürer. Genel e2e bütçesi
+0'dır; yeni bir uçtan uca yolculuk ancak ayrı spec + ADR ile eklenir.
 
 ## Evidence
 - Kanıt repo'ya kopyalanmaz, referanslanır. UI kriterleri için ajan simülatör ekran görüntüsünü

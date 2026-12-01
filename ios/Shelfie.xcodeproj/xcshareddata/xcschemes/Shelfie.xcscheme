@@ -65,6 +65,17 @@
                ReferencedContainer = "container:Shelfie.xcodeproj">
             </BuildableReference>
          </TestableReference>
+         <TestableReference
+            skipped = "NO"
+            parallelizable = "NO">
+            <BuildableReference
+               BuildableIdentifier = "primary"
+               BlueprintIdentifier = "D8D7DC8701109E23FE342D02"
+               BuildableName = "ShelfieUITests.xctest"
+               BlueprintName = "ShelfieUITests"
+               ReferencedContainer = "container:Shelfie.xcodeproj">
+            </BuildableReference>
+         </TestableReference>
       </Testables>
       <CommandLineArguments>
       </CommandLineArguments>

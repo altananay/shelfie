@@ -30,6 +30,19 @@ targets:
         CODE_SIGNING_ALLOWED: NO
         CODE_SIGNING_REQUIRED: NO
         SWIFT_STRICT_CONCURRENCY: complete
+  ShelfieUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - path: ShelfieUITests
+    dependencies:
+      - target: Shelfie
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.shelfie.app.uitests
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_TARGET_NAME: Shelfie
+        SWIFT_STRICT_CONCURRENCY: complete
   ShelfieTests:
     type: bundle.unit-test
     platform: iOS
@@ -53,3 +66,4 @@ schemes:
     test:
       targets:
         - ShelfieTests
+        - ShelfieUITests

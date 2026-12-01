@@ -18,8 +18,11 @@ struct HealthView: View {
     }
     .padding()
     .task {
-      // The test host must stay offline; tests drive the view model with their own provider.
-      guard ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] == nil else {
+      // Unit-test hosts stay offline; the UI test opts in with its scripted provider.
+      let environment = ProcessInfo.processInfo.environment
+      if environment["XCTestConfigurationFilePath"] != nil,
+        environment["SHELFIE_UI_TEST"] == nil
+      {
         return
       }
       await viewModel.check()
