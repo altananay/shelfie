@@ -24,6 +24,10 @@ DerivedData'yı `.build/ios` altında tutar); `--fast` onu atlar.
 - `xcodebuild test` simülatörü CoreSimulator üzerinden kullanır (launchd sahipliği); check'in
   çocuk süreci kalmaz. Kalan simülatör süreçleri residue raporunda `not from check` sayılır.
 - Her adım kendi ürettiği veriyi temizler; `scripts/residue` iki profilde de kanıtlar.
+- macOS: build sırasında Spotlight (`mdworker_shared`) ve bazı sistem hizmetleri PPID 1 (launchd)
+  ile doğar; residue parent-1 süreçlerini "check'in" saydığı için bunları yanlışlıkla bulgu olarak
+  raporlayabilir. Check sonrası proje süreci (java, mvnw, xcodebuild, postgres) kalmadıysa söz
+  konusu süreçler OS'a aittir; workspace'i Spotlight Privacy'ye eklemek in-place ölçümü temizler.
 
 ## Determinism
 - Saat: üretim kodunda `Instant.now()` yok; `Clock` bean enjekte edilir. Testlerde sabit saat
