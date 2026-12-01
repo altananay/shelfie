@@ -1,3 +1,10 @@
+DO $$
+BEGIN
+    IF EXISTS (SELECT 1 FROM users) THEN
+        RAISE EXCEPTION 'V2__auth requires an empty users table (walking-skeleton schema)';
+    END IF;
+END $$;
+
 ALTER TABLE users
     ADD COLUMN email text,
     ADD COLUMN username text,

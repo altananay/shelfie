@@ -12,9 +12,10 @@ public final class AuthDtos {
       @NotBlank @Size(min = 3, max = 30) String username,
       @NotBlank @Size(min = 8, max = 128) String password) {}
 
-  public record LoginRequest(@NotBlank String identifier, @NotBlank String password) {}
+  public record LoginRequest(
+      @NotBlank @Size(max = 254) String identifier, @NotBlank @Size(max = 128) String password) {}
 
-  public record RefreshRequest(@NotBlank String refreshToken) {}
+  public record RefreshRequest(@NotBlank @Size(max = 256) String refreshToken) {}
 
   public record AccountResponse(String email, String username) {}
 

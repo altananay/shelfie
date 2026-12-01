@@ -43,6 +43,18 @@ class LoginRateLimiterTest {
   }
 
   @Test
+  void prunesExpiredKeysOnceTheMapGrows() {
+    for (int index = 0; index < 300; index++) {
+      limiter.failure("key-" + index);
+    }
+    clock.advance(Duration.ofSeconds(61));
+
+    limiter.check("probe");
+
+    assertThat(limiter.trackedKeys()).isLessThan(300);
+  }
+
+  @Test
   void successClearsTheWindow() {
     for (int attempt = 0; attempt < 5; attempt++) {
       limiter.failure("alice|127.0.0.1");

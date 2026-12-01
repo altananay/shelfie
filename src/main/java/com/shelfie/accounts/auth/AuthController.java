@@ -56,7 +56,11 @@ public class AuthController {
   }
 
   static UUID userId(Jwt jwt) {
-    return UUID.fromString(jwt.getSubject());
+    try {
+      return UUID.fromString(jwt.getSubject());
+    } catch (RuntimeException exception) {
+      throw AuthException.unauthorized("UNAUTHORIZED", "Oturum bilgisi geçersiz.");
+    }
   }
 
   static UUID sessionId(Jwt jwt) {
@@ -64,6 +68,10 @@ public class AuthController {
     if (sid == null) {
       throw AuthException.unauthorized("UNAUTHORIZED", "Oturum bilgisi yok.");
     }
-    return UUID.fromString(sid);
+    try {
+      return UUID.fromString(sid);
+    } catch (RuntimeException exception) {
+      throw AuthException.unauthorized("UNAUTHORIZED", "Oturum bilgisi geçersiz.");
+    }
   }
 }

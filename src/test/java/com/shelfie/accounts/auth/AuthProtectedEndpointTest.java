@@ -71,6 +71,28 @@ class AuthProtectedEndpointTest extends AuthIntegrationTestSupport {
   }
 
   @Test
+  void rejectsATokenWithANonUuidSubject() throws Exception {
+    Instant now = Instant.now();
+    String token =
+        jwtEncoder
+            .encode(
+                JwtEncoderParameters.from(
+                    JwsHeader.with(MacAlgorithm.HS256).build(),
+                    JwtClaimsSet.builder()
+                        .issuer("shelfie")
+                        .subject("not-a-uuid")
+                        .claim("sid", UUID.randomUUID().toString())
+                        .issuedAt(now)
+                        .expiresAt(now.plusSeconds(300))
+                        .build()))
+            .getTokenValue();
+
+    mockMvc
+        .perform(account().header("Authorization", "Bearer " + token))
+        .andExpect(status().isUnauthorized());
+  }
+
+  @Test
   void keepsPublicEndpointsOpen() throws Exception {
     mockMvc.perform(get("/v1/health")).andExpect(status().isOk());
     mockMvc
