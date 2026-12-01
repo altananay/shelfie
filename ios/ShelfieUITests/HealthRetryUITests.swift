@@ -5,7 +5,7 @@ final class HealthRetryUITests: XCTestCase {
 
   func testRetryConnectsAfterAnUnreachableAPI() {
     let app = XCUIApplication()
-    app.launchEnvironment["SHELFIE_UI_TEST"] = "retry"
+    app.launchEnvironment["SHELFIE_UI_TEST"] = "health-retry"
     app.launch()
 
     let errorTitle = app.staticTexts["Sunucuya ulaşılamıyor"]

@@ -5,12 +5,10 @@ public protocol HealthProviding: Sendable {
 }
 
 public struct HealthClient: HealthProviding {
-  public static let defaultBaseURL = URL(string: "http://127.0.0.1:8080")!
-
   private let baseURL: URL
   private let session: URLSession
 
-  public init(baseURL: URL = HealthClient.defaultBaseURL, session: URLSession = .shared) {
+  public init(baseURL: URL = AppConfig.apiBaseURL, session: URLSession = .shared) {
     self.baseURL = baseURL
     self.session = session
   }

@@ -6,7 +6,7 @@ import SwiftUI
 struct ShelfieApp: App {
   private var provider: any HealthProviding {
     #if DEBUG
-      if ProcessInfo.processInfo.environment["SHELFIE_UI_TEST"] == "retry" {
+      if ProcessInfo.processInfo.environment["SHELFIE_UI_TEST"] == "health-retry" {
         return ScriptedHealthProvider()
       }
     #endif
@@ -15,7 +15,18 @@ struct ShelfieApp: App {
 
   var body: some Scene {
     WindowGroup {
-      HealthView(viewModel: HealthViewModel(provider: provider))
+      #if DEBUG
+        if ProcessInfo.processInfo.environment["SHELFIE_UI_TEST"] == "health-retry" {
+          HealthView(viewModel: HealthViewModel(provider: provider))
+        } else if ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] != nil {
+          // Unit-test host: never start auth/network work from the launched shell.
+          Color.clear
+        } else {
+          AuthRootView()
+        }
+      #else
+        AuthRootView()
+      #endif
     }
   }
 }
