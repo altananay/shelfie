@@ -41,6 +41,8 @@ kaldırılır. Böylece sonraki her spec, doğrulanmış bir araç zincirinin ü
 ## Constraints & out of scope
 - **Out of scope:** kimlik/oturum, katalog arama/ekleme, kütüphane, puan/yorum, artı/eksi,
   listeler, web istemcisi, çevrimdışı çalışma, push bildirim, üretim dağıtımı/hosting.
+- **Cold start:** API veritabanı yokken başlamaz (Flyway şemayı başlangıçta ister); bu
+  dayanıklılık backlog B-1'dedir. AC-2 yalnız boot sonrası DB kaybını kapsar.
 - **Geçici ekran:** kütüphane ekranı gelince kaldırılır; bu spec kalıcı bir UX taahhüdü değildir.
 - **Platform:** iOS 18+, Xcode 27, Swift 6, SwiftUI + MVVM; üçüncü taraf iOS bağımlılığı yok.
   Yalnız simülatör (imzalama ve gerçek cihaz kurulumu kapsam dışı).
@@ -54,7 +56,7 @@ kaldırılır. Böylece sonraki her spec, doğrulanmış bir araç zincirinin ü
 
 ## Acceptance criteria
 - [ ] AC-1 — Veritabanı ayaktayken sağlık uç noktası 200 döner ve yanıt hem uygulamanın hem veritabanının sağlıklı olduğunu bildirir.
-- [ ] AC-2 — Veritabanı erişilemezken sağlık uç noktası 503 döner; yanıt sağlıksız durumunu ve veritabanı bileşenini adlandırır; süreç ayakta kalır.
+- [ ] AC-2 — API bir kez başladıktan sonra veritabanı erişilemezse sağlık uç noktası 503 döner; yanıt sağlıksız durumunu ve veritabanı bileşenini adlandırır; süreç ayakta kalır.
 - [ ] AC-3 — Boş veritabanında uygulama başlatıldığında şema migration ile kurulur; ikinci başlatmada yeni migration uygulanmaz ve başlatma başarılı olur.
 - [ ] AC-4 — iOS uygulaması açılışta yükleme durumunu gösterir; API ve veritabanı sağlıklıysa bağlı durumuna geçer ve iki bileşenin durumunu gösterir.
 - [ ] AC-5 — API'ye ulaşılamadığında ya da sağlık yanıtı sağlıksız olduğunda iOS Türkçe hata mesajı ve "Yeniden dene" gösterir; yeniden deneme yeni bir istek yapar.

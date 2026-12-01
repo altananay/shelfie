@@ -1,7 +1,5 @@
 package com.shelfie.shared.health;
 
-import static org.hamcrest.Matchers.containsString;
-import static org.hamcrest.Matchers.not;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -48,11 +46,12 @@ class HealthIntegrationTest {
   }
 
   @Test
-  void doesNotLeakDatabaseDetails() throws Exception {
+  void returnsOnlyTheAgreedContractWithoutDatabaseDetails() throws Exception {
     mockMvc
         .perform(get("/v1/health"))
         .andExpect(status().isOk())
-        .andExpect(content().string(not(containsString("jdbc"))))
-        .andExpect(content().string(not(containsString("postgres"))));
+        .andExpect(
+            content()
+                .json("{\"status\":\"UP\",\"components\":{\"app\":\"UP\",\"db\":\"UP\"}}", true));
   }
 }

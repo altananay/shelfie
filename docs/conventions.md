@@ -8,8 +8,9 @@
 ## Format
 - Java: Spotless + google-java-format (`./mvnw spotless:check` check içinde; düzeltmek için
   `./mvnw spotless:apply`). 2 boşluk girinti, 100 kolon, wildcard import yok.
-- Swift: Xcode 27.x ile gelen `swift-format`; `swift format lint --recursive ios` ve
-  `swift format --in-place --recursive ios`. 4 boşluk girinti.
+- Swift: 2 boşluk girinti; Xcode 27.x ile gelen `swift-format` kuralları (yerel düzeltme
+  `swift format --in-place --recursive ios`). `swift format lint --recursive ios` henüz
+  `scripts/check` içinde değil (backlog B-3).
 - JSON/API `camelCase`, veritabanı `snake_case`; SQL anahtar kelimeleri büyük harf. Dosya adları
   ASCII, küçük harf, tire ayraçlı.
 

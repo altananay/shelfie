@@ -45,5 +45,8 @@ class MigrationIntegrationTest {
     MigrateResult result = flyway.migrate();
 
     assertThat(result.migrationsExecuted).isZero();
+    assertThat(flyway.info().pending()).isEmpty();
+    flyway.validate();
+    assertThat(jdbcTemplate.queryForObject("SELECT count(*) FROM users", Integer.class)).isZero();
   }
 }

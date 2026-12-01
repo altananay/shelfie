@@ -35,7 +35,8 @@ public struct HealthClient: HealthProviding {
     let health = try? JSONDecoder().decode(HealthResponse.self, from: data)
     switch http.statusCode {
     case 200:
-      guard let health else { throw HealthError.unhealthy(nil) }
+      // The contract says 200 means healthy; stay defensive if a body disagrees.
+      guard let health, health.isUp else { throw HealthError.unhealthy(health) }
       return health
     case 503:
       throw HealthError.unhealthy(health)

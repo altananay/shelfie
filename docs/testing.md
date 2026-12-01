@@ -12,8 +12,8 @@ Test sınıfları `*Test` (unit) ve `*IntegrationTest` (`@Tag("integration")`) a
 surefire `-Dgroups=unit` / `-Dgroups=integration` seçicisiyle yapılır; test listesiyle değil.
 
 ## Two speeds, one contract
-`./scripts/check --fast` iç döngüdür: format, build, unit. Tam koşu sözleşmedir: format, build,
-unit, integration, iOS test. Yalnız `CHECK GREEN (full, …)` kanıttır; fast yeşil bir çalışma
+`./scripts/check --fast` iç döngüdür: format, build, unit, integration. Tam koşu sözleşmedir:
+format, build, unit, integration, iOS test. Yalnız `CHECK GREEN (full, …)` kanıttır; fast yeşil bir çalışma
 durumudur. iOS adımı tam profildedir ve `./scripts/ios-test` ile koşar (mevcut iPhone simülatörünü seçer,
 DerivedData'yı `.build/ios` altında tutar); `--fast` onu atlar.
 
@@ -23,7 +23,8 @@ DerivedData'yı `.build/ios` altında tutar); `--fast` onu atlar.
   veritabanına dokunmaz; adımlar arasında paylaşılan veritabanı yoktur.
 - `xcodebuild test` simülatörü CoreSimulator üzerinden kullanır (launchd sahipliği); check'in
   çocuk süreci kalmaz. Kalan simülatör süreçleri residue raporunda `not from check` sayılır.
-- Her adım kendi ürettiği veriyi temizler; `scripts/residue` iki profilde de kanıtlar.
+- Her adım kendi ürettiği veriyi temizler; `scripts/residue` iki profili de ölçer (aşağıdaki
+  macOS notu: OS hizmetleri yanlış pozitif üretebilir).
 - macOS: build sırasında Spotlight (`mdworker_shared`) ve bazı sistem hizmetleri PPID 1 (launchd)
   ile doğar; residue parent-1 süreçlerini "check'in" saydığı için bunları yanlışlıkla bulgu olarak
   raporlayabilir. Check sonrası proje süreci (java, mvnw, xcodebuild, postgres) kalmadıysa söz
@@ -53,11 +54,12 @@ yolculuğu başka türlü kanıtlanamazsa (ör. mağaza kabulü), XCUITest ayrı
 
 ## Full green in this project
 Tam yeşil bu Mac'te `./scripts/check` ile üretilir; Docker (integration) ve Xcode (iOS) gerekir.
-CI iki işe bölünür (karar: 2026-11-30, R-13):
+CI üç işe bölünür (karar: 2026-11-30, R-13; `.github/workflows/check.yml`):
 
-- `ubuntu`: `./scripts/doctor --strict` + `./scripts/check --fast`. `integration` adımı `[fast]`
-  etiketlidir, böylece ubuntu Docker ile format + build + unit + integration koşar (~1–1,5 dk).
-- `macos`: `scripts/ios-test` (xcodebuild). Bu komut `check.conf`'daki `ios-test` adımıyla aynı
+- `doctor`: `./scripts/doctor --strict` (ubuntu).
+- `backend`: `./scripts/check --fast` (ubuntu, Java 26 + Maven cache + Docker). `integration`
+  `[fast]` etiketlidir, böylece format + build + unit + integration koşar (~1–1,5 dk).
+- `ios`: `scripts/ios-test` (macOS). Bu komut `check.conf`'daki `ios-test` adımıyla aynı
   kaynaktır; iki yerde kopya yoktur.
 
 iOS adımları tam profildedir; tam `./scripts/check` yerelde kanıttır. Hiçbir tek runner ikisini

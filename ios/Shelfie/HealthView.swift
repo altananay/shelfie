@@ -1,3 +1,4 @@
+import Foundation
 import ShelfieKit
 import SwiftUI
 
@@ -16,7 +17,13 @@ struct HealthView: View {
         .multilineTextAlignment(.center)
     }
     .padding()
-    .task { await viewModel.check() }
+    .task {
+      // The test host must stay offline; tests drive the view model with their own provider.
+      guard ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] == nil else {
+        return
+      }
+      await viewModel.check()
+    }
   }
 
   @ViewBuilder
@@ -39,7 +46,7 @@ struct HealthView: View {
       }
 
     case .failed(let error):
-      Label("Bağlantı kurulamadı", systemImage: "exclamationmark.triangle.fill")
+      Label(title(for: error), systemImage: "exclamationmark.triangle.fill")
         .foregroundStyle(.orange)
         .font(.headline)
       Text(message(for: error))
@@ -51,13 +58,22 @@ struct HealthView: View {
     }
   }
 
+  private func title(for error: HealthError) -> String {
+    switch error {
+    case .unreachable:
+      return "Sunucuya ulaşılamıyor"
+    case .unhealthy(let health):
+      return health?.components.db == "DOWN" ? "Veritabanına ulaşılamıyor" : "Sunucu sağlıksız"
+    }
+  }
+
   private func message(for error: HealthError) -> String {
     switch error {
     case .unreachable:
-      return "API'ye ulaşılamıyor. Sunucunun çalıştığından emin ol."
+      return "Sunucunun çalıştığından ve ağa bağlı olduğundan emin ol."
     case .unhealthy(let health):
       if health?.components.db == "DOWN" {
-        return "Veritabanına ulaşılamıyor."
+        return "Sunucu ayakta; veritabanı yanıt vermiyor."
       }
       return "Sunucu sağlıksız yanıt verdi."
     }

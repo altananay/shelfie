@@ -37,6 +37,38 @@ struct HealthClientTests {
   }
 
   @Test
+  func requestsTheHealthPathWithAFiveSecondTimeout() async throws {
+    let client = makeClient { request in
+      StubURLProtocol.lastRequest = request
+      return Self.response(status: 200, body: #"{"status":"UP","components":{"app":"UP","db":"UP"}}"#)
+    }
+
+    _ = try await client.check()
+
+    #expect(StubURLProtocol.lastRequest?.url?.path == "/v1/health")
+    #expect(StubURLProtocol.lastRequest?.timeoutInterval == 5)
+  }
+
+  @Test
+  func treatsA200WithADownStatusAsUnhealthy() async {
+    let client = makeClient { _ in
+      Self.response(
+        status: 200, body: #"{"status":"DOWN","components":{"app":"UP","db":"DOWN"}}"#)
+    }
+
+    do {
+      _ = try await client.check()
+      Issue.record("expected an unhealthy error")
+    } catch let error as HealthError {
+      let expected = HealthResponse(
+        status: "DOWN", components: .init(app: "UP", db: "DOWN"))
+      #expect(error == .unhealthy(expected))
+    } catch {
+      Issue.record("unexpected error: \(error)")
+    }
+  }
+
+  @Test
   func throwsUnreachableOnNetworkFailure() async {
     let client = makeClient { _ in
       throw URLError(.notConnectedToInternet)
@@ -75,6 +107,7 @@ struct HealthClientTests {
 
 final class StubURLProtocol: URLProtocol, @unchecked Sendable {
   nonisolated(unsafe) static var handler: ((URLRequest) throws -> (HTTPURLResponse, Data))?
+  nonisolated(unsafe) static var lastRequest: URLRequest?
 
   override class func canInit(with request: URLRequest) -> Bool { true }
 

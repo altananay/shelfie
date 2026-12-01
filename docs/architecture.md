@@ -44,8 +44,9 @@ ve tek puan kuralı senkron ve deterministik kalmalıdır.
   Feature klasörleri birbirinin ViewModel'ini import etmez; ortak kod `ShelfieKit`'e taşınır.
 
 ## Data
-- PostgreSQL 18, tek şema `shelfie`; migration aracı Flyway
-  (`src/main/resources/db/migration`), dosya adı `V<YYYYMMDDHHMM>__<module>_<change>.sql`.
+- PostgreSQL 18; veritabanı `shelfie`, şema `public` (Flyway varsayılanı). Migration aracı
+  Flyway (`src/main/resources/db/migration`); dosya adı `V<N>__<module>_<change>.sql`
+  (ör. `V1__users.sql`).
 - Birincil anahtarlar `uuid`, varsayılan `uuidv7()`; dış API'de string. Zamanlar `timestamptz`,
   UTC.
 - Sahiplik: kullanıcıya ait her satır `user_id` ile bağlıdır (doğrudan ya da `library_entries`
