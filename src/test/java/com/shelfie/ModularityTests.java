@@ -31,6 +31,7 @@ class ModularityTests {
     assertThat(allowed("library")).containsExactly("catalog", "shared");
     assertThat(allowed("ratings")).containsExactly("library", "shared");
     assertThat(allowed("lists")).containsExactly("library", "shared");
+    assertThat(allowed("shared")).isEmpty();
   }
 
   private List<String> allowed(String module) {

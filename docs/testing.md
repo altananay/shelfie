@@ -22,7 +22,8 @@ DerivedData'yı `.build/ios` altında tutar); `--fast` onu atlar.
 - Testcontainers kendi PostgreSQL'ini açar ve kapatır (Ryuk açık, reuse kapalı); testler Compose
   veritabanına dokunmaz; adımlar arasında paylaşılan veritabanı yoktur.
 - `xcodebuild test` simülatörü CoreSimulator üzerinden kullanır (launchd sahipliği); check'in
-  çocuk süreci kalmaz. Kalan simülatör süreçleri residue raporunda `not from check` sayılır.
+  çocuk süreci kalmaz. CoreSimulator/OS süreçleri PPID 1 nedeniyle residue'da OS notuna düşer
+  (aşağıdaki macOS notu).
 - Her adım kendi ürettiği veriyi temizler; `scripts/residue` iki profili de ölçer (aşağıdaki
   macOS notu: OS hizmetleri yanlış pozitif üretebilir).
 - macOS: build sırasında Spotlight (`mdworker_shared`) ve bazı sistem hizmetleri PPID 1 (launchd)

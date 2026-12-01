@@ -29,11 +29,11 @@ if not best:
     raise SystemExit(1)
 print(best["udid"])
 print(
-    f"ios-test: using {best['name']} (iOS {best_version[0]}.{best_version[1]})",
+    "ios-test: using %s (iOS %d.%d)" % (best["name"], best_version[0], best_version[1]),
     file=sys.stderr,
 )
 '
-) || true
+) || { echo "ios-test: could not select an iOS 18+ iPhone simulator" >&2; exit 1; }
 
 if [ -z "${UDID:-}" ]; then
   echo "ios-test: no available iPhone simulator" >&2
