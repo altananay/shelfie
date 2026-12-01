@@ -1,0 +1,37 @@
+#!/bin/sh
+# ios-test — the iOS step of scripts/check.
+# Picks an available iPhone simulator (the name differs across machines and CI images), builds the
+# app, runs its tests and keeps DerivedData inside the workspace.
+set -u
+ROOT=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
+cd "$ROOT/ios" || { echo "ios-test: ios/ not found" >&2; exit 1; }
+
+UDID=$(
+  xcrun simctl list devices available -j 2>/dev/null | /usr/bin/python3 -c '
+import json, sys
+
+data = json.load(sys.stdin)
+for devices in data.get("devices", {}).values():
+    for device in devices:
+        if device.get("isAvailable") and "iPhone" in device.get("name", ""):
+            print(device["udid"])
+            raise SystemExit(0)
+raise SystemExit(1)
+'
+) || true
+
+if [ -z "${UDID:-}" ]; then
+  echo "ios-test: no available iPhone simulator" >&2
+  exit 1
+fi
+
+DERIVED="$ROOT/.build/ios"
+mkdir -p "$DERIVED"
+
+exec xcodebuild \
+  -project Shelfie.xcodeproj \
+  -scheme Shelfie \
+  -destination "id=$UDID" \
+  -derivedDataPath "$DERIVED" \
+  CODE_SIGNING_ALLOWED=NO \
+  test

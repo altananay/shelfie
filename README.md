@@ -4,8 +4,8 @@ Kişisel film, dizi, kitap ve oyun kataloğu: puanla, yorumla, kendi sırana diz
 Yalnız üç parça vardır: iOS istemci (SwiftUI), REST API (Java 26 / Spring Boot 4.2) ve
 PostgreSQL 18. Web ya da Android istemci yoktur; sosyal özellik yoktur.
 
-**Durum:** Bootstrap tamamlandı, uygulama kodu henüz yok (ANEW kuralı: önce spec). İlk iş
-walking skeleton'dır; `specs/active/` altında açılır.
+**Durum:** Walking skeleton aktif: API sağlık ucu, PostgreSQL şeması ve iOS kabuğu.
+Ürün özellikleri (auth, katalog, kütüphane, puan/yorum, listeler) sıradaki spec'lerde.
 
 ## Nerede ne var
 
@@ -28,8 +28,8 @@ walking skeleton'dır; `specs/active/` altında açılır.
 - `./scripts/check` — tek doğrulama sözleşmesi; `--fast` iç döngü, tam yeşil kanıttır.
 - `./scripts/residue` — check arkasında süreç/veri bırakıyor mu.
 
-Bootstrap şu an greenfield olduğu için `scripts/check.conf` adımları yorumludur; walking
-skeleton onları açar. Tam profil Docker (integration) ve Xcode (iOS test) ister.
+`scripts/check.conf` adımları aktiftir: format, build, unit, integration ve iOS test.
+Tam profil Docker (integration) ve Xcode (iOS test) ister; `--fast` iOS'u atlar.
 
 ## Yığın
 

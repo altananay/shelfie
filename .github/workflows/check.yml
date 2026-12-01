@@ -12,7 +12,7 @@ jobs:
       - name: Workspace health
         run: ./scripts/doctor --strict
 
-  check:
+  backend:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -21,10 +21,15 @@ jobs:
         with:
           distribution: temurin
           java-version: '26'
-          # cache: maven — enable once the walking skeleton adds pom.xml;
-          # setup-java's cache step fails while no pom exists (greenfield).
-      # Greenfield: scripts/check.conf has no active steps yet (the walking skeleton activates
-      # them). When the steps activate, the backend/macOS split recorded in docs/testing.md is
-      # implemented here (ubuntu cannot run Xcode; the macOS runner has no Docker).
-      - name: Verification contract
-        run: ./scripts/check
+          cache: maven
+      # The fast profile is format + build + unit + integration; integration is tagged [fast]
+      # so this job covers the database rules with Docker (docs/testing.md).
+      - name: Backend contract
+        run: ./scripts/check --fast
+
+  ios:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: iOS tests
+        run: ./scripts/ios-test

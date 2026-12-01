@@ -63,3 +63,7 @@
 - JUnit sürüm karışımı → Boot 4.2 BOM'u Jupiter 6.1.3'ü yönetir; `junit-bom` elle override
   edilmez. Platform, Jupiter ve Vintage sürümleri birlikte yükseltilir; tek tek sürüm yazılmaz.
 - Maven wrapper ilk koşuda bağımlılık indirir; CI'da `~/.m2` cache'i; `--offline` kullanılmaz.
+- iOS ATS → simülatörden `http://127.0.0.1` çağrısı için `Info.plist` içinde
+  `NSAllowsLocalNetworking` gerekir; yoksa URLSession isteği sessizce engellenir.
+- Xcode projesi elle düzenlenmez: `ios/project.yml` + `xcodegen generate`; XcodeGen 2.49'un
+  yerel paket referansı eksiğini `ios/scripts/patch-package-ref.py` postGen adımı kapatır.

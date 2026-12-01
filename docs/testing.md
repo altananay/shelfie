@@ -14,8 +14,8 @@ surefire `-Dgroups=unit` / `-Dgroups=integration` seçicisiyle yapılır; test l
 ## Two speeds, one contract
 `./scripts/check --fast` iç döngüdür: format, build, unit. Tam koşu sözleşmedir: format, build,
 unit, integration, iOS test. Yalnız `CHECK GREEN (full, …)` kanıttır; fast yeşil bir çalışma
-durumudur. iOS adımları tam profildedir (simülatör yavaş; `--fast` onları atlar) — iOS
-geliştirirken Xcode'un kendi testleri kullanılır.
+durumudur. iOS adımı tam profildedir ve `./scripts/ios-test` ile koşar (mevcut iPhone simülatörünü seçer,
+DerivedData'yı `.build/ios` altında tutar); `--fast` onu atlar.
 
 ## Resource hygiene
 - Maven her adımda tek JVM açar ve çıkar; daemon yok. `~/.m2` önbellektir, süreç değildir.
