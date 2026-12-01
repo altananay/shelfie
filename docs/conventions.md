@@ -8,8 +8,9 @@
 ## Format
 - Java: Spotless + google-java-format (`./mvnw spotless:check` check içinde; düzeltmek için
   `./mvnw spotless:apply`). 2 boşluk girinti, 100 kolon, wildcard import yok.
-- Swift: Xcode 27.x ile gelen `swift-format`; `swift format lint --recursive ios` ve
-  `swift format --in-place --recursive ios`. 4 boşluk girinti.
+- Swift: 2 boşluk girinti; Xcode 27.x ile gelen `swift-format` kuralları (yerel düzeltme
+  `swift format --in-place --recursive ios`). `swift format lint --recursive ios` henüz
+  `scripts/check` içinde değil (backlog B-3).
 - JSON/API `camelCase`, veritabanı `snake_case`; SQL anahtar kelimeleri büyük harf. Dosya adları
   ASCII, küçük harf, tire ayraçlı.
 
@@ -63,3 +64,7 @@
 - JUnit sürüm karışımı → Boot 4.2 BOM'u Jupiter 6.1.3'ü yönetir; `junit-bom` elle override
   edilmez. Platform, Jupiter ve Vintage sürümleri birlikte yükseltilir; tek tek sürüm yazılmaz.
 - Maven wrapper ilk koşuda bağımlılık indirir; CI'da `~/.m2` cache'i; `--offline` kullanılmaz.
+- iOS ATS → simülatörden `http://127.0.0.1` çağrısı için `Info.plist` içinde
+  `NSAllowsLocalNetworking` gerekir; yoksa URLSession isteği sessizce engellenir.
+- Xcode projesi elle düzenlenmez: `ios/project.yml` + `xcodegen generate`; XcodeGen 2.49'un
+  yerel paket referansı eksiğini `ios/scripts/patch-package-ref.py` postGen adımı kapatır.

@@ -1,0 +1,52 @@
+#!/bin/sh
+# ios-test — the iOS step of scripts/check.
+# Picks an available iPhone simulator (the name differs across machines and CI images), builds the
+# app, runs its tests and keeps DerivedData inside the workspace.
+set -u
+ROOT=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
+cd "$ROOT/ios" || { echo "ios-test: ios/ not found" >&2; exit 1; }
+
+UDID=$(
+  xcrun simctl list devices available -j 2>/dev/null | /usr/bin/python3 -c '
+import json, re, sys
+
+data = json.load(sys.stdin)
+best = None
+best_version = (-1, -1)
+for runtime, devices in data.get("devices", {}).items():
+    match = re.search(r"iOS-(\d+)-(\d+)", runtime)
+    if not match:
+        continue
+    version = (int(match.group(1)), int(match.group(2)))
+    if version[0] < 18:
+        continue
+    for device in devices:
+        if device.get("isAvailable") and "iPhone" in device.get("name", ""):
+            if version > best_version:
+                best_version = version
+                best = device
+if not best:
+    raise SystemExit(1)
+print(best["udid"])
+print(
+    "ios-test: using %s (iOS %d.%d)" % (best["name"], best_version[0], best_version[1]),
+    file=sys.stderr,
+)
+'
+) || { echo "ios-test: could not select an iOS 18+ iPhone simulator" >&2; exit 1; }
+
+if [ -z "${UDID:-}" ]; then
+  echo "ios-test: no available iPhone simulator" >&2
+  exit 1
+fi
+
+DERIVED="$ROOT/.build/ios"
+mkdir -p "$DERIVED"
+
+exec xcodebuild \
+  -project Shelfie.xcodeproj \
+  -scheme Shelfie \
+  -destination "id=$UDID" \
+  -derivedDataPath "$DERIVED" \
+  CODE_SIGNING_ALLOWED=NO \
+  test

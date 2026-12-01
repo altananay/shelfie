@@ -1,0 +1,52 @@
+package com.shelfie.shared.health;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import org.flywaydb.core.Flyway;
+import org.flywaydb.core.api.output.MigrateResult;
+import org.junit.jupiter.api.Tag;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.test.context.DynamicPropertyRegistry;
+import org.springframework.test.context.DynamicPropertySource;
+import org.testcontainers.junit.jupiter.Container;
+import org.testcontainers.junit.jupiter.Testcontainers;
+import org.testcontainers.postgresql.PostgreSQLContainer;
+
+@SpringBootTest
+@Testcontainers
+@Tag("integration")
+class MigrationIntegrationTest {
+
+  @Container
+  static final PostgreSQLContainer POSTGRES = new PostgreSQLContainer("postgres:18-alpine");
+
+  @DynamicPropertySource
+  static void datasource(DynamicPropertyRegistry registry) {
+    registry.add("spring.datasource.url", POSTGRES::getJdbcUrl);
+    registry.add("spring.datasource.username", POSTGRES::getUsername);
+    registry.add("spring.datasource.password", POSTGRES::getPassword);
+  }
+
+  @Autowired Flyway flyway;
+
+  @Autowired JdbcTemplate jdbcTemplate;
+
+  @Test
+  void appliesV1AndCreatesTheUsersTable() {
+    assertThat(flyway.info().applied()).hasSize(1);
+    assertThat(jdbcTemplate.queryForObject("SELECT count(*) FROM users", Integer.class)).isZero();
+  }
+
+  @Test
+  void runningMigrationsAgainDoesNothing() {
+    MigrateResult result = flyway.migrate();
+
+    assertThat(result.migrationsExecuted).isZero();
+    assertThat(flyway.info().pending()).isEmpty();
+    flyway.validate();
+    assertThat(jdbcTemplate.queryForObject("SELECT count(*) FROM users", Integer.class)).isZero();
+  }
+}

@@ -1,0 +1,19 @@
+spring:
+  application:
+    name: shelfie
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/shelfie}
+    username: ${DB_USER:shelfie}
+    password: ${DB_PASSWORD:shelfie}
+    hikari:
+      # A health call must answer quickly; the pool waits at most one second for a connection.
+      connection-timeout: 1000
+  flyway:
+    enabled: true
+
+server:
+  port: ${PORT:8080}
+
+logging:
+  level:
+    com.shelfie: INFO

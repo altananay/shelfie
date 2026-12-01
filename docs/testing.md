@@ -6,24 +6,30 @@
 | unit | JUnit 6.1 + Mockito, `@Tag("unit")` | Domain kuralları (puan aralığı, liste sırası, durum) ve servis mantığı; Spring context yok. |
 | integration | `@SpringBootTest` + Testcontainers 2 (`testcontainers-postgresql`, PostgreSQL 18) + MockMvc, `@Tag("integration")` | Gerçek şema ve Flyway, kısıtlar, SQL sıralaması, HTTP sözleşmesi (status + problem+json `code`). |
 | component (iOS) | Swift Testing + `URLProtocol` stub | ViewModel davranışı: yükleme, boş, hata, dolu; form doğrulama; kullanıcı eylemleri. |
-| e2e | yok | v1'de otomatik e2e yok (bütçe 0). |
+| e2e (tek kritik yol) | XCUITest (simülatör) | "Yeniden dene": hata → dokun → bağlı (1 test). |
 
 Test sınıfları `*Test` (unit) ve `*IntegrationTest` (`@Tag("integration")`) adını taşır. Ayrım
 surefire `-Dgroups=unit` / `-Dgroups=integration` seçicisiyle yapılır; test listesiyle değil.
 
 ## Two speeds, one contract
-`./scripts/check --fast` iç döngüdür: format, build, unit. Tam koşu sözleşmedir: format, build,
-unit, integration, iOS test. Yalnız `CHECK GREEN (full, …)` kanıttır; fast yeşil bir çalışma
-durumudur. iOS adımları tam profildedir (simülatör yavaş; `--fast` onları atlar) — iOS
-geliştirirken Xcode'un kendi testleri kullanılır.
+`./scripts/check --fast` iç döngüdür: format, build, unit, integration. Tam koşu sözleşmedir:
+format, build, unit, integration, iOS test. Yalnız `CHECK GREEN (full, …)` kanıttır; fast yeşil bir çalışma
+durumudur. iOS adımı tam profildedir ve `./scripts/ios-test` ile koşar (mevcut iPhone simülatörünü seçer,
+DerivedData'yı `.build/ios` altında tutar); `--fast` onu atlar.
 
 ## Resource hygiene
 - Maven her adımda tek JVM açar ve çıkar; daemon yok. `~/.m2` önbellektir, süreç değildir.
 - Testcontainers kendi PostgreSQL'ini açar ve kapatır (Ryuk açık, reuse kapalı); testler Compose
   veritabanına dokunmaz; adımlar arasında paylaşılan veritabanı yoktur.
 - `xcodebuild test` simülatörü CoreSimulator üzerinden kullanır (launchd sahipliği); check'in
-  çocuk süreci kalmaz. Kalan simülatör süreçleri residue raporunda `not from check` sayılır.
-- Her adım kendi ürettiği veriyi temizler; `scripts/residue` iki profilde de kanıtlar.
+  çocuk süreci kalmaz. CoreSimulator/OS süreçleri PPID 1 nedeniyle residue'da OS notuna düşer
+  (aşağıdaki macOS notu).
+- Her adım kendi ürettiği veriyi temizler; `scripts/residue` iki profili de ölçer (aşağıdaki
+  macOS notu: OS hizmetleri yanlış pozitif üretebilir).
+- macOS: build sırasında Spotlight (`mdworker_shared`) ve bazı sistem hizmetleri PPID 1 (launchd)
+  ile doğar; residue parent-1 süreçlerini "check'in" saydığı için bunları yanlışlıkla bulgu olarak
+  raporlayabilir. Check sonrası proje süreci (java, mvnw, xcodebuild, postgres) kalmadıysa söz
+  konusu süreçler OS'a aittir; workspace'i Spotlight Privacy'ye eklemek in-place ölçümü temizler.
 
 ## Determinism
 - Saat: üretim kodunda `Instant.now()` yok; `Clock` bean enjekte edilir. Testlerde sabit saat
@@ -35,10 +41,9 @@ geliştirirken Xcode'un kendi testleri kullanılır.
 - Sıralama testleri: puan eşitliğinde `created_at`, sonra `id` tie-breaker'ı açıkça doğrulanır.
 
 ## The e2e budget
-Yok — v1'de otomatik e2e yok (bütçe 0). XCUITest ilk sürümde pahalı ve kırılgan; kritik
-"ekle → puanla → sırala" yolu integration ve ViewModel testleriyle kanıtlanır. Bir kullanıcı
-yolculuğu başka türlü kanıtlanamazsa (ör. mağaza kabulü), XCUITest ayrı bir spec olarak açılır;
-önce ADR yazılır.
+Tek kritik yol için 1 XCUITest: **"Yeniden dene"** (hata → dokun → bağlı). Test modu
+`#if DEBUG` scripted provider kullanır; ağa çıkmaz, simülatörde ~5 sn sürer. Genel e2e bütçesi
+0'dır; yeni bir uçtan uca yolculuk ancak ayrı spec + ADR ile eklenir.
 
 ## Evidence
 - Kanıt repo'ya kopyalanmaz, referanslanır. UI kriterleri için ajan simülatör ekran görüntüsünü
@@ -49,11 +54,12 @@ yolculuğu başka türlü kanıtlanamazsa (ör. mağaza kabulü), XCUITest ayrı
 
 ## Full green in this project
 Tam yeşil bu Mac'te `./scripts/check` ile üretilir; Docker (integration) ve Xcode (iOS) gerekir.
-CI iki işe bölünür (karar: 2026-11-30, R-13):
+CI üç işe bölünür (karar: 2026-11-30, R-13; `.github/workflows/check.yml`):
 
-- `ubuntu`: `./scripts/doctor --strict` + `./scripts/check --fast`. `integration` adımı `[fast]`
-  etiketlidir, böylece ubuntu Docker ile format + build + unit + integration koşar (~1–1,5 dk).
-- `macos`: `scripts/ios-test` (xcodebuild). Bu komut `check.conf`'daki `ios-test` adımıyla aynı
+- `doctor`: `./scripts/doctor --strict` (ubuntu).
+- `backend`: `./scripts/check --fast` (ubuntu, Java 26 + Maven cache + Docker). `integration`
+  `[fast]` etiketlidir, böylece format + build + unit + integration koşar (~1–1,5 dk).
+- `ios`: `scripts/ios-test` (macOS). Bu komut `check.conf`'daki `ios-test` adımıyla aynı
   kaynaktır; iki yerde kopya yoktur.
 
 iOS adımları tam profildedir; tam `./scripts/check` yerelde kanıttır. Hiçbir tek runner ikisini

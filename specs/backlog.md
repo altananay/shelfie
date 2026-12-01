@@ -13,3 +13,9 @@ step 7). Nothing lands here without that decision; noise is rejected in the tria
   — Recommendation: <the reviewer's action> — Deferred by: <name>, <YYYY-MM-DD>, <why>
   A decision deferred at bootstrap (its REPORT) uses Source: bootstrap <YYYY-MM-DD>.
 -->
+
+- **B-1** — API veritabanı yokken başlayamıyor (Flyway cold start); 503 yalnız boot sonrası DB kaybında — Source: spec 0001, review round 1 (#10) — Severity: Low — Recommendation: Flyway connect-retries/gecikmeli migration veya hazırlık probu; deployment spec'inde ele al — Deferred by: altananay, 2026-12-01, walking skeleton kapsamı dışı.
+- **B-2** — Dev varsayılan DB parolası (`shelfie`) env unutulursa sessizce kullanılıyor; compose artık 127.0.0.1'e bağlı — Source: spec 0001, review round 1 (#7) — Severity: Low — Recommendation: dev profili dışında parolasız başlatmayı fail-fast yap — Deferred by: altananay, 2026-12-01, üretim/hosting spec'ine bağlı.
+- **B-3** — Swift format lint `scripts/check` içinde yok; `swift-format` kuralları yalnız konvansiyon — Source: spec 0001, review round 1 (#12) — Severity: Low — Recommendation: `swift format lint --recursive ios` adımını check.conf'a ekle — Deferred by: altananay, 2026-12-01, skeleton kapsamı dışı.
+- **B-4** — XcodeGen 2.49.0 ve postGen yaması araç zincirine pinli değil; yeniden üretim CI'da koşulmuyor — Source: spec 0001, review round 1 (Info) — Severity: Info — Recommendation: sürümü `.xcodegen-version` ile sabitle, CI'da `xcodegen generate` + diff kontrolü — Deferred by: altananay, 2026-12-01.
+- **B-5** — macOS'ta Spotlight/sistem hizmetleri PPID 1 ile doğup residue'da yanlış pozitif üretiyor — Source: spec 0001, BUILD (R-13) — Severity: Low — Recommendation: workspace'i Spotlight Privacy'ye ekle veya temiz ortamda ölç; residue testini zayıflatma — Deferred by: altananay, 2026-12-01, ortam kaynaklı.

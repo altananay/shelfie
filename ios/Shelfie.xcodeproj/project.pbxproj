@@ -1,0 +1,551 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		32F44B3E2C5061607227524E /* ShelfieApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3C8E78C39DAD70255BE8EE9A /* ShelfieApp.swift */; };
+		3E7BE8C7401831FFCF01835A /* HealthRetryUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AFA802E7FADBE7A64B696741 /* HealthRetryUITests.swift */; };
+		7CDE0C28DEECE052E2B0EC7B /* HealthClientTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B115B831867C9A0C9899E8DF /* HealthClientTests.swift */; };
+		AEEDD22D085A0CE1131B22EE /* HealthViewModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C38A2B3079807163907E1C4B /* HealthViewModelTests.swift */; };
+		E0F06CC28F1570C37E144FB4 /* ShelfieKit in Frameworks */ = {isa = PBXBuildFile; productRef = D1D9E03AC5E520BA1C5562A0 /* ShelfieKit */; };
+		E80E34119C1D92456CCE24D1 /* HealthTestSupport.swift in Sources */ = {isa = PBXBuildFile; fileRef = 538F9CBE24A901E8B1853B08 /* HealthTestSupport.swift */; };
+		EF0A4A5A8459E7310BC5E11E /* HealthViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3342CEE348D571216C395777 /* HealthViewModel.swift */; };
+		FBE512F4F721437735F25DA3 /* HealthView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB9764792C3A6741649FF9D2 /* HealthView.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		4B1DC8EBD5716D3BD8BB3AFF /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = BABD7348C81B307082D2B3C5 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 41225BDCC10F1BD610C37451;
+			remoteInfo = Shelfie;
+		};
+		914EB01DADFF5BE88C04989F /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = BABD7348C81B307082D2B3C5 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 41225BDCC10F1BD610C37451;
+			remoteInfo = Shelfie;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXFileReference section */
+		3342CEE348D571216C395777 /* HealthViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HealthViewModel.swift; sourceTree = "<group>"; };
+		3C8E78C39DAD70255BE8EE9A /* ShelfieApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShelfieApp.swift; sourceTree = "<group>"; };
+		532AA97F72FDC1299ECA1F4F /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		538F9CBE24A901E8B1853B08 /* HealthTestSupport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HealthTestSupport.swift; sourceTree = "<group>"; };
+		661E0C36D590A594E0EE883E /* ShelfieUITests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = ShelfieUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		6653F543C540309EDD2639B3 /* ShelfieKit */ = {isa = PBXFileReference; lastKnownFileType = folder; name = ShelfieKit; path = ShelfieKit; sourceTree = SOURCE_ROOT; };
+		77D3996DCE6AEC9179BB2851 /* Shelfie.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = Shelfie.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		AB9764792C3A6741649FF9D2 /* HealthView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HealthView.swift; sourceTree = "<group>"; };
+		AFA802E7FADBE7A64B696741 /* HealthRetryUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HealthRetryUITests.swift; sourceTree = "<group>"; };
+		B115B831867C9A0C9899E8DF /* HealthClientTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HealthClientTests.swift; sourceTree = "<group>"; };
+		C38A2B3079807163907E1C4B /* HealthViewModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HealthViewModelTests.swift; sourceTree = "<group>"; };
+		DC96F71F07C8BA66E4A7AA22 /* ShelfieTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = ShelfieTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		C7C12B8248B5CEAA0AB57FA6 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				E0F06CC28F1570C37E144FB4 /* ShelfieKit in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		08ED608B8616FAC77B082748 = {
+			isa = PBXGroup;
+			children = (
+				43C752DC9B12A71A259C9C45 /* Packages */,
+				716985492C12CF15A8277283 /* Shelfie */,
+				8B2B9F058E0B2E3E63B99387 /* ShelfieTests */,
+				4A0E08419C12B457EC857571 /* ShelfieUITests */,
+				8D0ADE57FE0BCAA80A81EE4F /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		43C752DC9B12A71A259C9C45 /* Packages */ = {
+			isa = PBXGroup;
+			children = (
+				6653F543C540309EDD2639B3 /* ShelfieKit */,
+			);
+			name = Packages;
+			sourceTree = "<group>";
+		};
+		4A0E08419C12B457EC857571 /* ShelfieUITests */ = {
+			isa = PBXGroup;
+			children = (
+				AFA802E7FADBE7A64B696741 /* HealthRetryUITests.swift */,
+			);
+			path = ShelfieUITests;
+			sourceTree = "<group>";
+		};
+		716985492C12CF15A8277283 /* Shelfie */ = {
+			isa = PBXGroup;
+			children = (
+				538F9CBE24A901E8B1853B08 /* HealthTestSupport.swift */,
+				AB9764792C3A6741649FF9D2 /* HealthView.swift */,
+				3342CEE348D571216C395777 /* HealthViewModel.swift */,
+				532AA97F72FDC1299ECA1F4F /* Info.plist */,
+				3C8E78C39DAD70255BE8EE9A /* ShelfieApp.swift */,
+			);
+			path = Shelfie;
+			sourceTree = "<group>";
+		};
+		8B2B9F058E0B2E3E63B99387 /* ShelfieTests */ = {
+			isa = PBXGroup;
+			children = (
+				B115B831867C9A0C9899E8DF /* HealthClientTests.swift */,
+				C38A2B3079807163907E1C4B /* HealthViewModelTests.swift */,
+			);
+			path = ShelfieTests;
+			sourceTree = "<group>";
+		};
+		8D0ADE57FE0BCAA80A81EE4F /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				77D3996DCE6AEC9179BB2851 /* Shelfie.app */,
+				DC96F71F07C8BA66E4A7AA22 /* ShelfieTests.xctest */,
+				661E0C36D590A594E0EE883E /* ShelfieUITests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		3CE0CDFDBBABB4186116DD8B /* ShelfieTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 2862B972E2772FE5A0164AF3 /* Build configuration list for PBXNativeTarget "ShelfieTests" */;
+			buildPhases = (
+				EC5675AEDDFC95ABF804A0CF /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				02102217B70A1A2ADEE2922A /* PBXTargetDependency */,
+			);
+			name = ShelfieTests;
+			packageProductDependencies = (
+			);
+			productName = ShelfieTests;
+			productReference = DC96F71F07C8BA66E4A7AA22 /* ShelfieTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+		41225BDCC10F1BD610C37451 /* Shelfie */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 606297263EFF2C3A16807D86 /* Build configuration list for PBXNativeTarget "Shelfie" */;
+			buildPhases = (
+				F4BF1987D110D4CED8C14687 /* Sources */,
+				C7C12B8248B5CEAA0AB57FA6 /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = Shelfie;
+			packageProductDependencies = (
+				D1D9E03AC5E520BA1C5562A0 /* ShelfieKit */,
+			);
+			productName = Shelfie;
+			productReference = 77D3996DCE6AEC9179BB2851 /* Shelfie.app */;
+			productType = "com.apple.product-type.application";
+		};
+		D8D7DC8701109E23FE342D02 /* ShelfieUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 73E24624D0E96FB894395DA2 /* Build configuration list for PBXNativeTarget "ShelfieUITests" */;
+			buildPhases = (
+				E67ACCA93F5388DDAA819D23 /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				7B8D9613D9C2A72F63E74D06 /* PBXTargetDependency */,
+			);
+			name = ShelfieUITests;
+			packageProductDependencies = (
+			);
+			productName = ShelfieUITests;
+			productReference = 661E0C36D590A594E0EE883E /* ShelfieUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		BABD7348C81B307082D2B3C5 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1600;
+				TargetAttributes = {
+					D8D7DC8701109E23FE342D02 = {
+						TestTargetID = 41225BDCC10F1BD610C37451;
+					};
+				};
+			};
+			buildConfigurationList = 492121BB39AAFB213EBBDC1F /* Build configuration list for PBXProject "Shelfie" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = 08ED608B8616FAC77B082748;
+			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				48A9E8A7D2FECCF089245190 /* XCLocalSwiftPackageReference "ShelfieKit" */,
+			);
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 8D0ADE57FE0BCAA80A81EE4F /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				41225BDCC10F1BD610C37451 /* Shelfie */,
+				D8D7DC8701109E23FE342D02 /* ShelfieUITests */,
+				3CE0CDFDBBABB4186116DD8B /* ShelfieTests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXSourcesBuildPhase section */
+		E67ACCA93F5388DDAA819D23 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				3E7BE8C7401831FFCF01835A /* HealthRetryUITests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		EC5675AEDDFC95ABF804A0CF /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				7CDE0C28DEECE052E2B0EC7B /* HealthClientTests.swift in Sources */,
+				AEEDD22D085A0CE1131B22EE /* HealthViewModelTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		F4BF1987D110D4CED8C14687 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				E80E34119C1D92456CCE24D1 /* HealthTestSupport.swift in Sources */,
+				FBE512F4F721437735F25DA3 /* HealthView.swift in Sources */,
+				EF0A4A5A8459E7310BC5E11E /* HealthViewModel.swift in Sources */,
+				32F44B3E2C5061607227524E /* ShelfieApp.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		02102217B70A1A2ADEE2922A /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 41225BDCC10F1BD610C37451 /* Shelfie */;
+			targetProxy = 914EB01DADFF5BE88C04989F /* PBXContainerItemProxy */;
+		};
+		7B8D9613D9C2A72F63E74D06 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 41225BDCC10F1BD610C37451 /* Shelfie */;
+			targetProxy = 4B1DC8EBD5716D3BD8BB3AFF /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		119552ABA2D586B55CAA6D57 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.shelfie.app.uitests;
+				SDKROOT = iphoneos;
+				SWIFT_STRICT_CONCURRENCY = complete;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = Shelfie;
+			};
+			name = Release;
+		};
+		51C2D30F4CD3B0EDFE60A0BD /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGNING_ALLOWED = NO;
+				CODE_SIGNING_REQUIRED = NO;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = Shelfie/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.shelfie.app;
+				SDKROOT = iphoneos;
+				SWIFT_STRICT_CONCURRENCY = complete;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		56A9985AA0DB19EB7B0B3210 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 6.0;
+			};
+			name = Debug;
+		};
+		5FF188ABCAD4D6E123DC2057 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.shelfie.app.uitests;
+				SDKROOT = iphoneos;
+				SWIFT_STRICT_CONCURRENCY = complete;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = Shelfie;
+			};
+			name = Debug;
+		};
+		69671E688A736BA70122D84F /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 6.0;
+			};
+			name = Release;
+		};
+		7108847CF2FFD6D711431990 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGNING_ALLOWED = NO;
+				CODE_SIGNING_REQUIRED = NO;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = Shelfie/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.shelfie.app;
+				SDKROOT = iphoneos;
+				SWIFT_STRICT_CONCURRENCY = complete;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+		9FEC81CD776FF7AF827A48B9 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.shelfie.app.tests;
+				SDKROOT = iphoneos;
+				SWIFT_STRICT_CONCURRENCY = complete;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Shelfie.app/Shelfie";
+			};
+			name = Release;
+		};
+		AE75E4E816200368B197F042 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.shelfie.app.tests;
+				SDKROOT = iphoneos;
+				SWIFT_STRICT_CONCURRENCY = complete;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Shelfie.app/Shelfie";
+			};
+			name = Debug;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		2862B972E2772FE5A0164AF3 /* Build configuration list for PBXNativeTarget "ShelfieTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				AE75E4E816200368B197F042 /* Debug */,
+				9FEC81CD776FF7AF827A48B9 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		492121BB39AAFB213EBBDC1F /* Build configuration list for PBXProject "Shelfie" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				56A9985AA0DB19EB7B0B3210 /* Debug */,
+				69671E688A736BA70122D84F /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		606297263EFF2C3A16807D86 /* Build configuration list for PBXNativeTarget "Shelfie" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				51C2D30F4CD3B0EDFE60A0BD /* Debug */,
+				7108847CF2FFD6D711431990 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		73E24624D0E96FB894395DA2 /* Build configuration list for PBXNativeTarget "ShelfieUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				5FF188ABCAD4D6E123DC2057 /* Debug */,
+				119552ABA2D586B55CAA6D57 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		48A9E8A7D2FECCF089245190 /* XCLocalSwiftPackageReference "ShelfieKit" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = ShelfieKit;
+		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		D1D9E03AC5E520BA1C5562A0 /* ShelfieKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 48A9E8A7D2FECCF089245190;
+			productName = ShelfieKit;
+		};
+/* End XCSwiftPackageProductDependency section */
+	};
+	rootObject = BABD7348C81B307082D2B3C5 /* Project object */;
+}
