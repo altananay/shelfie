@@ -25,4 +25,17 @@ class RequestSizeLimitIntegrationTest extends AuthIntegrationTestSupport {
         .andExpect(status().isPayloadTooLarge())
         .andExpect(jsonPath("$.code").value("PAYLOAD_TOO_LARGE"));
   }
+
+  @Test
+  void rejectsChunkedBodiesWithoutATrustworthyLength() throws Exception {
+    mockMvc
+        .perform(
+            post("/v1/auth/setup")
+                .header("Transfer-Encoding", "chunked")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(
+                    "{\"email\":\"alice@example.com\",\"username\":\"alice\",\"password\":\"password123\"}"))
+        .andExpect(status().isPayloadTooLarge())
+        .andExpect(jsonPath("$.code").value("PAYLOAD_TOO_LARGE"));
+  }
 }

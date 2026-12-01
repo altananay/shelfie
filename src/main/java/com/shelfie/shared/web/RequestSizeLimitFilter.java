@@ -5,6 +5,7 @@ import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
+import java.util.Locale;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
@@ -18,16 +19,36 @@ public class RequestSizeLimitFilter extends OncePerRequestFilter {
   protected void doFilterInternal(
       HttpServletRequest request, HttpServletResponse response, FilterChain filterChain)
       throws ServletException, IOException {
-    if (request.getContentLengthLong() > MAX_BYTES) {
-      response.setStatus(413);
-      response.setContentType("application/problem+json");
-      response
-          .getWriter()
-          .write(
-              "{\"type\":\"about:blank\",\"title\":\"Payload Too Large\",\"status\":413,"
-                  + "\"code\":\"PAYLOAD_TOO_LARGE\"}");
+    if (hasBody(request) && isOversizedOrUnbounded(request)) {
+      reject(response);
       return;
     }
     filterChain.doFilter(request, response);
+  }
+
+  private static boolean hasBody(HttpServletRequest request) {
+    return switch (request.getMethod()) {
+      case "GET", "HEAD", "OPTIONS", "TRACE" -> false;
+      default -> true;
+    };
+  }
+
+  private static boolean isOversizedOrUnbounded(HttpServletRequest request) {
+    long length = request.getContentLengthLong();
+    String transferEncoding = request.getHeader("Transfer-Encoding");
+    boolean chunked =
+        transferEncoding != null && transferEncoding.toLowerCase(Locale.ROOT).contains("chunked");
+    // A missing Content-Length without Transfer-Encoding means no body (logout/delete).
+    return length > MAX_BYTES || chunked;
+  }
+
+  private static void reject(HttpServletResponse response) throws IOException {
+    response.setStatus(413);
+    response.setContentType("application/problem+json");
+    response
+        .getWriter()
+        .write(
+            "{\"type\":\"about:blank\",\"title\":\"Payload Too Large\",\"status\":413,"
+                + "\"code\":\"PAYLOAD_TOO_LARGE\"}");
   }
 }

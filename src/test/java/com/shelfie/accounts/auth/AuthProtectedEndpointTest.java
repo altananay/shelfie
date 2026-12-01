@@ -1,6 +1,7 @@
 package com.shelfie.accounts.auth;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -89,6 +90,49 @@ class AuthProtectedEndpointTest extends AuthIntegrationTestSupport {
 
     mockMvc
         .perform(account().header("Authorization", "Bearer " + token))
+        .andExpect(status().isUnauthorized());
+  }
+
+  @Test
+  void rejectsATokenWithANonUuidSessionId() throws Exception {
+    Instant now = Instant.now();
+    String token =
+        jwtEncoder
+            .encode(
+                JwtEncoderParameters.from(
+                    JwsHeader.with(MacAlgorithm.HS256).build(),
+                    JwtClaimsSet.builder()
+                        .issuer("shelfie")
+                        .subject(UUID.randomUUID().toString())
+                        .claim("sid", "not-a-uuid")
+                        .issuedAt(now)
+                        .expiresAt(now.plusSeconds(300))
+                        .build()))
+            .getTokenValue();
+
+    mockMvc
+        .perform(post("/v1/auth/logout").header("Authorization", "Bearer " + token))
+        .andExpect(status().isUnauthorized());
+  }
+
+  @Test
+  void rejectsATokenWithoutASessionId() throws Exception {
+    Instant now = Instant.now();
+    String token =
+        jwtEncoder
+            .encode(
+                JwtEncoderParameters.from(
+                    JwsHeader.with(MacAlgorithm.HS256).build(),
+                    JwtClaimsSet.builder()
+                        .issuer("shelfie")
+                        .subject(UUID.randomUUID().toString())
+                        .issuedAt(now)
+                        .expiresAt(now.plusSeconds(300))
+                        .build()))
+            .getTokenValue();
+
+    mockMvc
+        .perform(post("/v1/auth/logout").header("Authorization", "Bearer " + token))
         .andExpect(status().isUnauthorized());
   }
 

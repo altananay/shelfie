@@ -1,8 +1,12 @@
 package com.shelfie.shared.health;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import javax.sql.DataSource;
 import org.flywaydb.core.Flyway;
+import org.flywaydb.core.api.FlywayException;
+import org.flywaydb.core.api.MigrationVersion;
 import org.flywaydb.core.api.output.MigrateResult;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
@@ -34,6 +38,8 @@ class MigrationIntegrationTest {
 
   @Autowired JdbcTemplate jdbcTemplate;
 
+  @Autowired DataSource dataSource;
+
   @Test
   void appliesV1AndCreatesTheUsersTable() {
     assertThat(flyway.info().applied()).hasSize(2);
@@ -48,5 +54,33 @@ class MigrationIntegrationTest {
     assertThat(flyway.info().pending()).isEmpty();
     flyway.validate();
     assertThat(jdbcTemplate.queryForObject("SELECT count(*) FROM users", Integer.class)).isZero();
+  }
+
+  @Test
+  void refusesToApplyV2OverANonEmptyUsersTable() {
+    String schema = "v2_guard";
+    Flyway v1 =
+        Flyway.configure()
+            .dataSource(dataSource)
+            .schemas(schema)
+            .defaultSchema(schema)
+            .locations("classpath:db/migration")
+            .target(MigrationVersion.fromVersion("1"))
+            .load();
+    v1.migrate();
+    new JdbcTemplate(dataSource).update("INSERT INTO " + schema + ".users (id) VALUES (uuidv7())");
+
+    Flyway v2 =
+        Flyway.configure()
+            .dataSource(dataSource)
+            .schemas(schema)
+            .defaultSchema(schema)
+            .locations("classpath:db/migration")
+            .target(MigrationVersion.fromVersion("2"))
+            .load();
+
+    assertThatThrownBy(v2::migrate)
+        .isInstanceOf(FlywayException.class)
+        .hasMessageContaining("empty users table");
   }
 }

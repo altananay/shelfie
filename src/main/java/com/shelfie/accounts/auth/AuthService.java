@@ -8,6 +8,8 @@ import com.shelfie.accounts.auth.AuthDtos.StatusResponse;
 import com.shelfie.accounts.auth.AuthDtos.TokenResponse;
 import java.util.Optional;
 import java.util.UUID;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -15,6 +17,8 @@ import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class AuthService {
+
+  private static final Logger log = LoggerFactory.getLogger(AuthService.class);
 
   private final UserRepository users;
   private final RefreshTokenService refreshTokens;
@@ -59,6 +63,7 @@ public class AuthService {
     } catch (DuplicateKeyException exception) {
       throw AuthException.conflict("ACCOUNT_EXISTS", "Yerel hesap zaten kurulmuş.");
     }
+    log.info("Local account created");
     return issue(userId);
   }
 
@@ -66,20 +71,21 @@ public class AuthService {
   public TokenResponse login(LoginRequest request, String remoteAddress) {
     String identifier = Identifier.normalize(request.identifier());
     String rateKey = LoginRateLimiter.key(identifier, remoteAddress);
-    rateLimiter.check(rateKey);
+    rateLimiter.acquire(rateKey);
 
     Optional<UserAccount> account = users.findByIdentifier(identifier);
     if (account.isEmpty()) {
       passwordEncoder.matches(request.password(), dummyHash);
-      rateLimiter.failure(rateKey);
+      log.info("Login failed");
       throw invalidCredentials();
     }
     if (!passwordEncoder.matches(request.password(), account.get().passwordHash())) {
-      rateLimiter.failure(rateKey);
+      log.info("Login failed");
       throw invalidCredentials();
     }
 
     rateLimiter.success(rateKey);
+    log.info("Login succeeded");
     return issue(account.get().id());
   }
 
@@ -100,6 +106,7 @@ public class AuthService {
   @Transactional
   public void logout(UUID userId, UUID sessionId) {
     refreshTokens.revokeForSession(userId, sessionId);
+    log.info("Session logged out");
   }
 
   public AccountResponse account(UUID userId) {
@@ -117,6 +124,7 @@ public class AuthService {
             .findById(userId)
             .orElseThrow(() -> AuthException.unauthorized("UNAUTHORIZED", "Hesap yok."));
     users.delete(account.id());
+    log.info("Account deleted");
   }
 
   private TokenResponse issue(UUID userId) {

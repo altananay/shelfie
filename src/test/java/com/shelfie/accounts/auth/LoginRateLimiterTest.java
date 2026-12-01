@@ -20,10 +20,10 @@ class LoginRateLimiterTest {
   @Test
   void blocksAfterFiveFailuresInTheWindow() {
     for (int attempt = 0; attempt < 5; attempt++) {
-      limiter.failure("alice|127.0.0.1");
+      limiter.acquire("alice|127.0.0.1");
     }
 
-    assertThatThrownBy(() -> limiter.check("alice|127.0.0.1"))
+    assertThatThrownBy(() -> limiter.acquire("alice|127.0.0.1"))
         .isInstanceOfSatisfying(
             AuthException.class,
             exception -> {
@@ -35,33 +35,42 @@ class LoginRateLimiterTest {
   @Test
   void allowsAgainAfterTheWindow() {
     for (int attempt = 0; attempt < 5; attempt++) {
-      limiter.failure("alice|127.0.0.1");
+      limiter.acquire("alice|127.0.0.1");
     }
     clock.advance(Duration.ofSeconds(61));
 
-    limiter.check("alice|127.0.0.1");
+    limiter.acquire("alice|127.0.0.1");
   }
 
   @Test
   void prunesExpiredKeysOnceTheMapGrows() {
     for (int index = 0; index < 300; index++) {
-      limiter.failure("key-" + index);
+      limiter.acquire("key-" + index);
     }
     clock.advance(Duration.ofSeconds(61));
 
-    limiter.check("probe");
+    limiter.acquire("probe");
 
     assertThat(limiter.trackedKeys()).isLessThan(300);
   }
 
   @Test
+  void capsTheNumberOfTrackedKeys() {
+    for (int index = 0; index < 4200; index++) {
+      limiter.acquire("key-" + index);
+    }
+
+    assertThat(limiter.trackedKeys()).isLessThanOrEqualTo(4096);
+  }
+
+  @Test
   void successClearsTheWindow() {
     for (int attempt = 0; attempt < 5; attempt++) {
-      limiter.failure("alice|127.0.0.1");
+      limiter.acquire("alice|127.0.0.1");
     }
     limiter.success("alice|127.0.0.1");
 
-    limiter.check("alice|127.0.0.1");
+    limiter.acquire("alice|127.0.0.1");
   }
 
   private static AuthProperties properties() {
