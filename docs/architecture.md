@@ -1,6 +1,6 @@
 # Architecture
 
-Shelfie üç parçadan oluşur: iOS istemci (SwiftUI + MVVM), REST API (Java 25 / Spring Boot 4.2) ve
+Shelfie üç parçadan oluşur: iOS istemci (SwiftUI + MVVM), REST API (Java 26 / Spring Boot 4.2) ve
 PostgreSQL 18. Tek deploy birimi, tek şema; arka uç modüler bir monolittir.
 
 ## Style

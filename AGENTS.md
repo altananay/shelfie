@@ -1,7 +1,7 @@
 # AGENTS.md — Project Rules
 
 **Project:** Shelfie — kişisel film/dizi/kitap/oyun kataloğu: puanla, yorumla, sırala, listele (iOS istemci + REST API).
-**Stack:** Java 25 · Spring Boot 4.2 · Maven Wrapper · PostgreSQL 18 · Flyway · JUnit 6.1 · Mockito · Testcontainers 2 · Spring Modulith 2 · iOS 18+ Swift 6/SwiftUI/MVVM · modüler monolit, 5 modül.
+**Stack:** Java 26 · Spring Boot 4.2 · Maven Wrapper · PostgreSQL 18 · Flyway · JUnit 6.1 · Mockito · Testcontainers 2 · Spring Modulith 2 · iOS 18+ Swift 6/SwiftUI/MVVM · modüler monolit, 5 modül.
 Rules: `docs/domain.md` · boundaries: `docs/architecture.md` · commands: `docs/commands.md`.
 
 ## Operating mode

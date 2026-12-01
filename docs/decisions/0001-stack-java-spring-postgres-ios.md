@@ -1,4 +1,4 @@
-# ADR 0001 — Java 25 + Spring Boot 4.2 + PostgreSQL 18, iOS SwiftUI istemci
+# ADR 0001 — Java 26 + Spring Boot 4.2 + PostgreSQL 18, iOS SwiftUI istemci
 
 - Status: Accepted
 - Date: 2026-11-30
@@ -9,7 +9,8 @@ kişisel ölçekte kalacak. Sunucu tarafında ilişkisel kurallar (tek puan, lis
 silme) ve gerçek PostgreSQL davranışı kanıtlanmalı. Ekip kararı: JVM + Spring Boot + Maven.
 
 ## Decision
-Sunucu Java 25 (LTS) üzerinde Spring Boot 4.2.0 ile yazılır ve Maven Wrapper ile derlenir.
+Sunucu Java 26 üzerinde Spring Boot 4.2.0 ile yazılır ve Maven Wrapper ile derlenir; Spring
+Boot 4.2 resmî olarak Java 17–27 aralığını destekler.
 Veritabanı PostgreSQL 18'dir (yerelde Docker Compose, testte Testcontainers 2.0.5
 `testcontainers-postgresql`); migration Flyway ile yönetilir. Test: JUnit Jupiter
 6.1.3 (Spring Boot 4.2 BOM'undan), Mockito ve Testcontainers; modül sınırları Spring Modulith 2.2.0 ile
@@ -19,8 +20,9 @@ SwiftUI + MVVM'dir; v1'de üçüncü taraf iOS bağımlılığı yoktur.
 ## Consequences
 - JVM'in olduğu yerde tip güvenli, test edilebilir ve tek deploy birimli bir sunucu; ekosistem
   olgun, Spring'in transaction/test desteği güçlü.
-- Maliyet: JVM bellek/başlangıç yükü, Maven indirme süresi ve JDK 25'in ayrıca kurulması
-  (geliştirme makinesinde JDK 26 var; `requires` satırı JDK 25 ister).
+- Maliyet: JVM bellek/başlangıç yükü ve Maven indirme süresi; JDK 26 makinede kurulu olduğu
+  için ek kurulum gerekmez. JDK 26 LTS değildir (LTS hattı 25'tir) ve destek penceresi
+  kısadır; üretim öncesi LTS'e geçiş değerlendirilmelidir.
 - Docker çalışmıyorsa integration testleri kırmızıdır; Docker'sız ortamlarda (GitHub macOS
   runner) integration koşmaz.
 - Test framework'ü JUnit Jupiter 6.1.3'tür; Spring Boot 4.2 BOM'u yönetir, `junit-bom` override'ı
@@ -34,10 +36,13 @@ SwiftUI + MVVM'dir; v1'de üçüncü taraf iOS bağımlılığı yoktur.
 - **TypeScript + Fastify + Drizzle**: daha hızlı başlangıç, ama kullanıcı JVM'i seçti; SQL ağırlıklı
   kurallarda Spring'in transaction/test altyapısı daha güçlü (reddedildi).
 - **Swift + Vapor**: tek dil cazip, ancak Linux CI/deploy ve ORM ekosistemi zayıf (reddedildi).
+- **Java 25 (LTS)**: uzun destek penceresi; ama makinede kurulu değil ve kullanıcı mevcut JDK 26'yı
+  seçti (reddedildi).
 - **JUnit 5.14.5 pinlemek**: ilk talebe birebir uyardı; ama Boot 4.2'nin yönettiği Platform 6.1 ile
   karışma riski ve kalıcı override bakımı nedeniyle reddedildi.
 
 ## Revisit triggers
 - Ekip 2+ geliştiriciye çıkar veya sunucu tarafına ikinci bir dil gerekir.
-- Yönetilen platform Java 25'i desteklemez ya da Boot 4.2 bakım penceresi kapanır.
+- Java 26 desteği sona erer, yönetilen platform Java 26'yı desteklemez ya da üretim için LTS
+  zorunlu olur (o zaman 25 veya bir sonraki LTS).
 - iOS-only varsayımı değişir (Android/web istemci).

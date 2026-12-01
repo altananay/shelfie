@@ -1,7 +1,7 @@
 # Shelfie
 
 Kişisel film, dizi, kitap ve oyun kataloğu: puanla, yorumla, kendi sırana diz, listeler kur.
-Yalnız üç parça vardır: iOS istemci (SwiftUI), REST API (Java 25 / Spring Boot 4.2) ve
+Yalnız üç parça vardır: iOS istemci (SwiftUI), REST API (Java 26 / Spring Boot 4.2) ve
 PostgreSQL 18. Web ya da Android istemci yoktur; sosyal özellik yoktur.
 
 **Durum:** Bootstrap tamamlandı, uygulama kodu henüz yok (ANEW kuralı: önce spec). İlk iş
@@ -33,7 +33,7 @@ skeleton onları açar. Tam profil Docker (integration) ve Xcode (iOS test) iste
 
 ## Yığın
 
-Java 25 · Spring Boot 4.2 · Maven Wrapper · PostgreSQL 18 (Docker Compose) · Flyway ·
+Java 26 · Spring Boot 4.2 · Maven Wrapper · PostgreSQL 18 (Docker Compose) · Flyway ·
 JUnit 6.1 + Mockito + Testcontainers 2 · Spring Modulith 2. iOS 18+ · Swift 6 · SwiftUI + MVVM,
 üçüncü taraf iOS bağımlılığı yok.
 
