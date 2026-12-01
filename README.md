@@ -1,42 +1,45 @@
-# ANEW Starter (v1.24.1)
+# Shelfie
 
-The AI-Native Engineering Workflow: every piece of work starts as a spec, a human approves the plan,
-a separate reviewer verifies, and "done" means `scripts/check` green with evidence.
+Kişisel film, dizi, kitap ve oyun kataloğu: puanla, yorumla, kendi sırana diz, listeler kur.
+Yalnız üç parça vardır: iOS istemci (SwiftUI), REST API (Java 26 / Spring Boot 4.2) ve
+PostgreSQL 18. Web ya da Android istemci yoktur; sosyal özellik yoktur.
 
-## Start a new project with this template
+**Durum:** Bootstrap tamamlandı, uygulama kodu henüz yok (ANEW kuralı: önce spec). İlk iş
+walking skeleton'dır; `specs/active/` altında açılır.
 
-1. GitHub: **Use this template** → create the repo → clone it (no history from this starter).
-   Or: `git clone <this> my-project && cd my-project && rm -rf .git && git init`.
-2. `./scripts/init <tool>` — `claude-code` | `github-copilot` | `cursor` | `codex` | `generic`
-   (with `generic`, AGENTS.md is the whole interface; works for the DSH or IDE agents).
-3. `/bootstrap` — the interview: language (chat + docs), product/domain, stack & versions,
-   architecture/module boundaries, conventions, testing expectations, security, git rules,
-   trivial-change policy, mode (lite/strict). It generates `docs/*.md`, `scripts/check.conf`,
-   the AGENTS.md lines, and names the first spec (a walking skeleton).
-4. `./scripts/doctor` + `./scripts/check` + `./scripts/residue` until the gate is green.
-5. `Next: /new-feature "<walking skeleton>"`.
+## Nerede ne var
 
-## What's inside
+| Ne | Nerede |
+|---|---|
+| Ürün dili ve iş kuralları | [`docs/domain.md`](docs/domain.md) |
+| Modüller, sınırlar, veri modeli | [`docs/architecture.md`](docs/architecture.md) |
+| Kod ve API sözleşmesi | [`docs/conventions.md`](docs/conventions.md) |
+| Test katmanları, kanıt kuralı | [`docs/testing.md`](docs/testing.md) |
+| Güvenlik duruşu | [`docs/security.md`](docs/security.md) |
+| Dal/commit/PR kuralları | [`docs/git.md`](docs/git.md) |
+| Kararlar (ADR) | [`docs/decisions/`](docs/decisions/) |
+| iOS tasarım referansları | [`docs/design/README.md`](docs/design/README.md) |
+| Komutların haritası | [`docs/commands.md`](docs/commands.md) |
+| Ajan kuralları (kısa yol) | [`AGENTS.md`](AGENTS.md) |
 
-- `workflows/` — the process: bootstrap, feature-development, segments, bug-fix, change-request,
-  refactor, incident. Each step points at its prompt; no text is copied.
-- `prompts/` — spec/plan/build/review/verify/adr/clarify + `recovery/` ramps (never improvise).
-- `adapters/` — one directory per AI tool, installed by `./scripts/init`.
-- `scripts/` — `check` (the single contract), `doctor` (workspace health), `init`, `residue`
-  (resource hygiene), `selftest`, `check.conf.example`.
-- `specs/` — `TEMPLATE.md`, `TEMPLATE-mini.md`, `backlog.md`, the `active/`, `done/`, `plans/`
-  scaffolding.
-- `docs/` — the templates the bootstrap fills (architecture, domain, conventions, testing,
-  security, git), the decisions/roles, and `commands.md` (every command, every gate).
-- `AGENTS.md` — the signpost (≤ 40 lines). `docs/decisions/anew/` — the starter's own decisions.
+## Doğrulama
 
-## The gates
+- `./scripts/doctor` — çalışma alanı sağlığı (yapı, mod, dil, check.conf).
+- `./scripts/check` — tek doğrulama sözleşmesi; `--fast` iç döngü, tam yeşil kanıttır.
+- `./scripts/residue` — check arkasında süreç/veri bırakıyor mu.
 
-- **lite** — Spec → [spec approval] → Plan → [plan approval] → Build → Independent Review →
-  Verify → [triage] → [ship]. `/new-feature` chains the segments and asks at each gate.
-- **strict** — Intent → Clarify → Spec → [gate] → Plan → [gate] → Build → Independent Review →
-  [triage] → Verify → [ship]. One segment per role/session (`/analyze`, `/plan`, …).
+Bootstrap şu an greenfield olduğu için `scripts/check.conf` adımları yorumludur; walking
+skeleton onları açar. Tam profil Docker (integration) ve Xcode (iOS test) ister.
 
-## Version
+## Yığın
 
-`.anew-version` — v1.24.1. Keep it in sync with the ANEW base; `./scripts/doctor` checks it.
+Java 26 · Spring Boot 4.2 · Maven Wrapper · PostgreSQL 18 (Docker Compose) · Flyway ·
+JUnit 6.1 + Mockito + Testcontainers 2 · Spring Modulith 2. iOS 18+ · Swift 6 · SwiftUI + MVVM,
+üçüncü taraf iOS bağımlılığı yok.
+
+## Çalışma biçimi
+
+Her iş önce spec olur (`specs/TEMPLATE.md`), plan insan onayı alır, ayrı bir oturum ajanı diff'i
+inceler, "bitti" demek için `scripts/check` yeşil ve her kriter kanıtlı olmalıdır. Mode: **lite**
+— `/new-feature` aşamaları zincirler ve her kapıda sorar. Yazım düzeltmesi bile spec ister
+(ADR-0004); `main` korumalıdır, yalnız PR + yeşil CI + merge commit ile birleşir (`docs/git.md`).

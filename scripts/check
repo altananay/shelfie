@@ -64,7 +64,9 @@ trim() { t=${1#"${1%%[!$ws]*}"}; printf '%s' "${t%"${t##*[!$ws]}"}"; }
 # ("P<TAB>steps<TAB>command", each step listed once). ---
 plan=
 if grep -q "^[$ws]*requires[ $tab]" "$CONF"; then
-  plan=$(
+  # portability: a `case` inside $( … ) does not parse in macOS bash 3.2 (/bin/sh); the function
+  # wrapper keeps this script runnable there unchanged (scripts/selftest guards the behavior).
+  scan_conf_plan() {
     while IFS= read -r line || [ -n "$line" ]; do
       case "$line" in *[!$ws]*) ;; *) continue ;; esac
       rest=${line#"${line%%[!$ws]*}"}
@@ -103,7 +105,8 @@ if grep -q "^[$ws]*requires[ $tab]" "$CONF"; then
         }
         for (j = 1; j <= m; j++) printf "P\t%s\t%s\n", on[order[j]], order[j]
       }'
-  )
+  }
+  plan=$(scan_conf_plan)
 fi
 unmet=0
 while IFS= read -r entry; do
