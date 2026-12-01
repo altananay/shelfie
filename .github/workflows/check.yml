@@ -8,23 +8,23 @@ jobs:
   doctor:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Workspace health
         run: ./scripts/doctor --strict
 
   check:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Set up Java 26
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: '26'
-          cache: maven
-      # Greenfield: scripts/check.conf has no active steps yet (walking skeleton activates them).
-      # When the iOS steps activate, this ubuntu job cannot run them (Xcode) and GitHub's macOS
-      # runners have no Docker (Testcontainers). The backend/iOS split is decided at the walking
-      # skeleton's PLAN gate as R-13 (docs/testing.md, "Full green in this project").
+          # cache: maven — enable once the walking skeleton adds pom.xml;
+          # setup-java's cache step fails while no pom exists (greenfield).
+      # Greenfield: scripts/check.conf has no active steps yet (the walking skeleton activates
+      # them). When the steps activate, the backend/macOS split recorded in docs/testing.md is
+      # implemented here (ubuntu cannot run Xcode; the macOS runner has no Docker).
       - name: Verification contract
         run: ./scripts/check
