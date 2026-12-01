@@ -430,6 +430,55 @@ struct AuthViewModelTests {
     #expect(viewModel.faceIDEnabled == false)
   }
 
+  @Test
+  func faceIDUnlockReportsAFailedKeychainPrompt() async {
+    let viewModel = makeViewModel(
+      client: FakeAuthClient(),
+      store: ThrowingTokenStore(error: .failed))
+
+    await viewModel.loginWithFaceID()
+
+    #expect(viewModel.error == .biometricsUnavailable)
+  }
+
+  @Test
+  func faceIDUnlockReportsAnUnavailableKeychainPrompt() async {
+    let viewModel = makeViewModel(
+      client: FakeAuthClient(),
+      store: ThrowingTokenStore(error: .unavailable))
+
+    await viewModel.loginWithFaceID()
+
+    #expect(viewModel.error == .biometricsUnavailable)
+  }
+
+  @Test
+  func bootstrapWithACancelledKeychainPromptOffersFaceIDLogin() async {
+    let client = FakeAuthClient()
+    client.statusResult = .success(true)
+    let viewModel = makeViewModel(client: client, store: ThrowingTokenStore(error: .cancelled))
+
+    await viewModel.bootstrap()
+
+    #expect(viewModel.state == .login)
+    #expect(viewModel.faceIDEnabled)
+    #expect(viewModel.error == .biometricsCancelled)
+  }
+
+  @Test
+  func logoutStillEndsLocallyWhenTheRetryFails() async {
+    let client = FakeAuthClient()
+    client.logoutResults = [.failure(.unauthorized), .failure(.unreachable)]
+    let viewModel = makeViewModel(client: client)
+    await viewModel.setup(email: "a@b.com", username: "alice", password: "password123")
+
+    await viewModel.logout()
+
+    #expect(client.logoutCalls == 2)
+    #expect(client.refreshCalls == 1)
+    #expect(viewModel.state == .login)
+  }
+
   private func makeViewModel(
     client: FakeAuthClient,
     store: any RefreshTokenStore = InMemoryRefreshTokenStore(),

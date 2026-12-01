@@ -39,6 +39,7 @@ struct AuthenticatedView: View {
             .font(.title2)
             .accessibilityLabel("Hesap menüsü")
         }
+        .disabled(viewModel.isBusy)
       }
       .padding()
       Divider()
@@ -49,6 +50,7 @@ struct AuthenticatedView: View {
       Button("Kalıcı olarak sil", role: .destructive) {
         Task { await viewModel.deleteAccount() }
       }
+      .disabled(viewModel.isBusy)
     } message: {
       Text("Hesap, oturumlar ve bu hesaba bağlı veriler silinir; geri alınamaz.")
     }
