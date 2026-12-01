@@ -1,6 +1,6 @@
 # Spec 0001 — Walking skeleton: sağlık, veritabanı ve iOS kabuğu
 
-- Status: In progress
+- Status: Shipped
 - Mode: lite
 - Plan: `specs/plans/0001-plan.md`
 - Self-critique: done
@@ -55,18 +55,27 @@ kaldırılır. Böylece sonraki her spec, doğrulanmış bir araç zincirinin ü
 - **Split:** yok — tek yetenek (araç zincirini kanıtlamak), 8 kriter.
 
 ## Acceptance criteria
-- [ ] AC-1 — Veritabanı ayaktayken sağlık uç noktası 200 döner ve yanıt hem uygulamanın hem veritabanının sağlıklı olduğunu bildirir.
-- [ ] AC-2 — API bir kez başladıktan sonra veritabanı erişilemezse sağlık uç noktası 503 döner; yanıt sağlıksız durumunu ve veritabanı bileşenini adlandırır; süreç ayakta kalır.
-- [ ] AC-3 — Boş veritabanında uygulama başlatıldığında şema migration ile kurulur; ikinci başlatmada yeni migration uygulanmaz ve başlatma başarılı olur.
-- [ ] AC-4 — iOS uygulaması açılışta yükleme durumunu gösterir; API ve veritabanı sağlıklıysa bağlı durumuna geçer ve iki bileşenin durumunu gösterir.
-- [ ] AC-5 — API'ye ulaşılamadığında ya da sağlık yanıtı sağlıksız olduğunda iOS Türkçe hata mesajı ve "Yeniden dene" gösterir; yeniden deneme yeni bir istek yapar.
-- [ ] AC-6 — Sağlık yüzeyi kimlik istemez; yanıt gövdesi veritabanı adresi, sürüm, sır ya da kullanıcı verisi içermez.
-- [ ] AC-7 — `./scripts/check` tam profili biçim, derleme, birim, entegrasyon ve iOS test adımlarıyla yeşil döner.
-- [ ] AC-8 — PR'da CI doctor + arka uç + iOS işleriyle yeşil döner.
+- [x] AC-1 — Veritabanı ayaktayken sağlık uç noktası 200 döner ve yanıt hem uygulamanın hem veritabanının sağlıklı olduğunu bildirir.
+- [x] AC-2 — API bir kez başladıktan sonra veritabanı erişilemezse sağlık uç noktası 503 döner; yanıt sağlıksız durumunu ve veritabanı bileşenini adlandırır; süreç ayakta kalır.
+- [x] AC-3 — Boş veritabanında uygulama başlatıldığında şema migration ile kurulur; ikinci başlatmada yeni migration uygulanmaz ve başlatma başarılı olur.
+- [x] AC-4 — iOS uygulaması açılışta yükleme durumunu gösterir; API ve veritabanı sağlıklıysa bağlı durumuna geçer ve iki bileşenin durumunu gösterir.
+- [x] AC-5 — API'ye ulaşılamadığında ya da sağlık yanıtı sağlıksız olduğunda iOS Türkçe hata mesajı ve "Yeniden dene" gösterir; yeniden deneme yeni bir istek yapar.
+- [x] AC-6 — Sağlık yüzeyi kimlik istemez; yanıt gövdesi veritabanı adresi, sürüm, sır ya da kullanıcı verisi içermez.
+- [x] AC-7 — `./scripts/check` tam profili biçim, derleme, birim, entegrasyon ve iOS test adımlarıyla yeşil döner.
+- [x] AC-8 — PR'da CI doctor + arka uç + iOS işleriyle yeşil döner.
 
 ## Definition of Done
-- [ ] Every acceptance criterion mapped to proof (test or reproducible observation)
-- [ ] `scripts/check` green
-- [ ] Independent review done; real findings fixed, noise rejected with written rationale, deferred ones in `specs/backlog.md`
-- [ ] Docs / ADRs updated if behavior or architecture changed
-- [ ] Spec moved to `specs/done/` (it becomes immutable there)
+- [x] Every acceptance criterion mapped to proof (test or reproducible observation)
+- [x] `scripts/check` green
+- [x] Independent review done; real findings fixed, noise rejected with written rationale, deferred ones in `specs/backlog.md`
+- [x] Docs / ADRs updated if behavior or architecture changed
+- [x] Spec moved to `specs/done/` (it becomes immutable there)
+
+## Scorecard
+| Metric | Value |
+|---|---|
+| Spec revisions | 1 (AC-2 boot sonrasına daraltıldı) |
+| Fix rounds | 3 (review 1, review 2, VERIFY UI gap) |
+| Review findings: real / noise / deferred | 18 / 1 / 4 (B-1…B-4) |
+| Regressions introduced | 0 |
+| Bugs escaped to production | 0 (üretim dağıtımı yok) |
