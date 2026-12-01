@@ -5,7 +5,7 @@
 |---|---|---|
 | unit | JUnit 6.1 + Mockito, `@Tag("unit")` | Domain kuralları (puan aralığı, liste sırası, durum) ve servis mantığı; Spring context yok. |
 | integration | `@SpringBootTest` + Testcontainers 2 (`testcontainers-postgresql`, PostgreSQL 18) + MockMvc, `@Tag("integration")` | Gerçek şema ve Flyway, kısıtlar, SQL sıralaması, HTTP sözleşmesi (status + problem+json `code`). |
-| component (iOS) | Swift Testing + `URLProtocol`/sahte protokoller | ViewModel davranışı: auth durumları, Face ID aç/kapat, yükleme/boş/hata/dolu; form doğrulama. |
+| component (iOS) | Swift Testing + `URLProtocol`/sahte protokoller | ViewModel davranışı: auth durumları, Face ID aç/kapat, yükleme/boş/hata/dolu. |
 | e2e (tek kritik yol) | XCUITest (simülatör) | "Yeniden dene": hata → dokun → bağlı (1 test). |
 
 Test sınıfları `*Test` (unit) ve `*IntegrationTest` (`@Tag("integration")`) adını taşır. Ayrım
@@ -32,8 +32,9 @@ DerivedData'yı `.build/ios` altında tutar); `--fast` onu atlar.
   konusu süreçler OS'a aittir; workspace'i Spotlight Privacy'ye eklemek in-place ölçümü temizler.
 
 ## Determinism
-- Saat: üretim kodunda `Instant.now()` yok; `Clock` bean enjekte edilir. Testlerde sabit saat
-  (2026-01-01T00:00:00Z).
+- Saat: üretim kodunda `Clock` bean enjekte edilir; rate-limit testleri sabit saati ilerletir.
+  Token testi decoder sistem saatiyle doğruladığı için `Instant.now()`a yakın bir an kullanır;
+  `Thread.sleep` yok.
 - Yerel ayar: testler `Locale.ROOT`, `TimeZone UTC`; CI `TZ=UTC`.
 - Rastgelelik: test verisi sabit; testler sıradan bağımsız ve tekrar edilebilir.
 - Ağ: testlerde gerçek HTTP yok; sağlayıcılar arayüz arkasında Mockito ile, iOS tarafında

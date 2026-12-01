@@ -45,8 +45,10 @@
 - `code` değişmez ve SCREAMING_SNAKE'dir: `INVALID_CREDENTIALS`, `ACCOUNT_EXISTS`,
   `INVALID_REFRESH`, `RATE_LIMITED`, `UNAUTHORIZED`, `LIBRARY_ENTRY_EXISTS`,
   `RATING_OUT_OF_RANGE`, `LIST_TYPE_MISMATCH`, `LIST_ITEM_ORDER_INVALID`,
-  `PROVIDER_UNAVAILABLE`, `VALIDATION_FAILED`, `NOT_FOUND`, `FORBIDDEN`.
-- iOS `code`'a göre yerel metin seçer; `detail` ayrıştırılmaz, kullanıcıya ham gösterilmez.
+  `PROVIDER_UNAVAILABLE`, `VALIDATION_FAILED`, `INVALID_REQUEST`, `PAYLOAD_TOO_LARGE`,
+  `NOT_FOUND`, `FORBIDDEN`.
+- iOS `code`'a göre yerel metin seçer; `detail` yalnız `VALIDATION_FAILED` durumunda kullanıcıya
+  gösterilir, diğer hata ayrıntıları ham gösterilmez.
 - Doğrulama: 400 + `errors[]` (`field`, `code`). 401 oturum yok/expired; 403 sahiplik;
   404 yok; 409 çakışma; 422 iş kuralı; 429 hız sınırı; 503 sağlayıcı kullanılamıyor.
 - Tek istisna → `ProblemDetail` eşlemesi tek yerde (`@RestControllerAdvice`); stack trace ve
@@ -64,8 +66,8 @@
   saniyeli `ISO8601DateFormatter` + kesirsiz fallback kullan.
 - SwiftUI `@Observable` → ViewModel `@MainActor`; `Task` içinde iptal kontrolü; `body` içinde
   ağ isteği yok.
-- URLSession cache → auth yanıtları `Cache-Control: no-store`; token'lar Keychain'de,
-  `UserDefaults`'ta değil.
+- URLSession cache → auth istekleri `.reloadIgnoringLocalCacheData`; sunucu tarafında ayrı
+  `no-store` başlığı v1'de yok; token'lar Keychain'de, `UserDefaults`'ta değil.
 - JUnit sürüm karışımı → Boot 4.2 BOM'u Jupiter 6.1.3'ü yönetir; `junit-bom` elle override
   edilmez. Platform, Jupiter ve Vintage sürümleri birlikte yükseltilir; tek tek sürüm yazılmaz.
 - Maven wrapper ilk koşuda bağımlılık indirir; CI'da `~/.m2` cache'i; `--offline` kullanılmaz.

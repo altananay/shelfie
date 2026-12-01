@@ -29,8 +29,8 @@
   yalnız test classpath'inde kullanır.
 - TMDB/RAWG anahtarları ileride yalnız sunucu env'inde; Open Library anahtarsız.
 - Apple/SIWA anahtarları kapsam dışı (ADR 0008); repo'da hiçbir sır yok.
-- Loglarda token, parola, `Authorization` başlığı ve kullanıcı kimliği yazılmaz; yalnız istek
-  kimliği ve olay türü.
+- Loglarda token, parola, `Authorization` başlığı ve kullanıcı kimliği yazılmaz; yalnız sabit
+  metinli olay türü yazılır.
 
 ## Dependencies
 - Argon2 için BouncyCastle (`bcprov-jdk18on` 1.87), JWT için Spring Security 7.2 JOSE; sürümler
@@ -52,9 +52,10 @@
   açılmadan önce TLS 1.2+ zorunludur (B-7).
 - Auth yanıtları istemcide cache'lenmez (`URLSession` `.reloadIgnoringLocalCacheData`);
   sunucu tarafında ayrı `no-store` başlığı v1'de yok. Hata yanıtlarında stack trace yok.
-- Gövde sınırı 32 KB (`RequestSizeLimitFilter`); chunked veya content-type taşıyıp uzunluğu
-  bilinmeyen gövdeler 413 alır (gövdesiz logout/delete geçer); yorum 2000 karakter; istemci
-  istek zaman aşımı 5 s; sunucu tarafında ayrı istek zaman aşımı yok (Tomcat varsayılanı).
+- Ayrıştırılan JSON gövdesi 32 KB (`RequestSizeLimitFilter`); chunked veya content-type taşıyıp
+  uzunluğu bilinmeyen gövdeler 413 alır; content-type'sız gövde Spring tarafından 415 ile
+  reddedilir, gövdesiz logout/delete geçer; yorum 2000 karakter; istemci istek zaman aşımı 5 s;
+  sunucu tarafında ayrı istek zaman aşımı yok (Tomcat varsayılanı).
 - Dış metadata çağrıları sunucudan; istemciye sağlayıcı anahtarı verilmez.
 
 ## Reviews
