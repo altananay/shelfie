@@ -30,3 +30,5 @@ step 7). Nothing lands here without that decision; noise is rejected in the tria
 - **B-11** — VoiceOver/Dynamic Type ve genel görsel erişilebilirlik denetimi yapılmadı — Source: spec 0002 AC-10 (2026-12-03) — Severity: Low — Recommendation: gerçek cihazda VoiceOver ile setup/login/menü/silme onayı; Dynamic Type kontrolleri; tasarım geçişiyle birlikte — Deferred by: altananay, 2026-12-03, tasarım geçişi.
 
 - **B-12** — Auth UI, yeni iOS/Web tasarımlarına hizalanmadı; giriş/üye ol/şifremi unuttum ekranları tasarımda var, uygulamada yok — Source: design update (2026-12-04) — Severity: Low — Recommendation: ayrı spec + auth design pass: iOS `08-12` ve web `w4-w8`; B-10 üst profil çubuğu, B-11 VoiceOver/Dynamic Type; şifre sıfırlama UI'si B-8 backend'i olmadan çalışır gibi gösterilmez — Deferred by: altananay, 2026-12-04, tasarım geçişi.
+
+- **B-13** — Auth ve oturum açık kabuk için karanlık tema tasarımı yok; B-12 açık temayı sabitler — Source: spec 0003, clarify (2026-12-04) — Severity: Low — Recommendation: karanlık palet + sistem teması desteği; B-12 sonrası ayrı design pass — Deferred by: altananay, 2026-12-04, tasarım geçişi.
