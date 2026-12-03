@@ -11,8 +11,7 @@ struct AuthRootView: View {
     Group {
       switch viewModel.state {
       case .loading:
-        ProgressView("Yükleniyor…")
-          .accessibilityLabel("Hesap durumu yükleniyor")
+        AuthLoadingView()
       case .setup:
         SetupView(viewModel: viewModel)
       case .login:
@@ -21,6 +20,8 @@ struct AuthRootView: View {
         AuthenticatedView(account: account, viewModel: viewModel)
       }
     }
+    .preferredColorScheme(.light)
+    .tint(AuthTheme.accent)
     .task { await viewModel.bootstrap() }
   }
 }

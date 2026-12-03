@@ -10,57 +10,60 @@ struct SetupView: View {
   @State private var localError: String?
 
   var body: some View {
-    ScrollView {
-      VStack(alignment: .leading, spacing: 16) {
-        Text("Shelfie")
-          .font(.largeTitle.bold())
-        Text("Yerel hesabını oluştur")
-          .font(.headline)
-        Text("Tek bir hesap; e-posta veya kullanıcı adıyla giriş yapacaksın.")
-          .foregroundStyle(.secondary)
+    AuthScreen {
+      VStack(alignment: .leading, spacing: 24) {
+        BrandMark()
 
-        TextField("E-posta", text: $email)
-          .textContentType(.emailAddress)
-          .keyboardType(.emailAddress)
-          .textInputAutocapitalization(.never)
-          .autocorrectionDisabled()
-          .textFieldStyle(.roundedBorder)
-          .accessibilityLabel("E-posta")
-
-        TextField("Kullanıcı adı", text: $username)
-          .textInputAutocapitalization(.never)
-          .autocorrectionDisabled()
-          .textFieldStyle(.roundedBorder)
-          .accessibilityLabel("Kullanıcı adı")
-
-        SecureField("Parola (en az 8 karakter)", text: $password)
-          .textFieldStyle(.roundedBorder)
-          .accessibilityLabel("Parola")
-
-        SecureField("Parola tekrar", text: $confirmation)
-          .textFieldStyle(.roundedBorder)
-          .accessibilityLabel("Parola tekrar")
-
-        if let message = localError ?? viewModel.error?.message {
-          Text(message)
-            .foregroundStyle(.red)
-            .accessibilityLabel("Hata: \(message)")
+        VStack(alignment: .leading, spacing: 8) {
+          Text("Hesap oluştur")
+            .font(AuthTheme.title)
+            .foregroundStyle(AuthTheme.ink)
+          Text("Film, dizi, kitap ve oyunların tek rafta.")
+            .font(AuthTheme.subtitle)
+            .foregroundStyle(AuthTheme.secondary)
         }
 
-        Button {
-          submit()
-        } label: {
-          if viewModel.isBusy {
-            ProgressView()
-          } else {
-            Text("Hesabı oluştur")
+        VStack(alignment: .leading, spacing: 16) {
+          AuthTextField(
+            label: "E-posta",
+            placeholder: "ornek@eposta.com",
+            text: $email,
+            contentType: .emailAddress,
+            keyboard: .emailAddress
+          )
+
+          AuthTextField(
+            label: "Kullanıcı adı",
+            placeholder: "kullanıcı adın",
+            text: $username,
+            contentType: .username
+          )
+
+          AuthPasswordField(
+            label: "Şifre",
+            text: $password,
+            contentType: .newPassword
+          )
+
+          Text("En az 8 karakter.")
+            .font(AuthTheme.small)
+            .foregroundStyle(AuthTheme.secondary)
+
+          AuthPasswordField(
+            label: "Şifre tekrar",
+            text: $confirmation,
+            contentType: .newPassword
+          )
+
+          if let message = localError ?? viewModel.error?.message {
+            AuthErrorText(message: message)
           }
         }
-        .buttonStyle(.borderedProminent)
-        .disabled(viewModel.isBusy)
-        .accessibilityLabel("Hesabı oluştur")
+
+        AuthPrimaryButton(title: "Hesap oluştur", busy: viewModel.isBusy) {
+          submit()
+        }
       }
-      .padding()
     }
   }
 

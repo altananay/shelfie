@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		A1B2C3D4E5F60718293A4B5C /* AuthTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F60718293A4B5D /* AuthTheme.swift */; };
 		08E294B535884E80C004A01C /* AuthClientTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 210F5DE596AF7926D0D200B4 /* AuthClientTests.swift */; };
 		19B78ECD5A34B3FFAFED1909 /* Fakes.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2557E944D06AB2D831CD2ECE /* Fakes.swift */; };
 		32F44B3E2C5061607227524E /* ShelfieApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3C8E78C39DAD70255BE8EE9A /* ShelfieApp.swift */; };
@@ -46,6 +47,7 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
+		A1B2C3D4E5F60718293A4B5D /* AuthTheme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AuthTheme.swift; sourceTree = "<group>"; };
 		1667649DC208ED3B2439F5BC /* AuthViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AuthViewModel.swift; sourceTree = "<group>"; };
 		210F5DE596AF7926D0D200B4 /* AuthClientTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AuthClientTests.swift; sourceTree = "<group>"; };
 		2557E944D06AB2D831CD2ECE /* Fakes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Fakes.swift; sourceTree = "<group>"; };
@@ -115,6 +117,7 @@
 			children = (
 				5A173FE37616FDB1C4B37EB5 /* AuthenticatedView.swift */,
 				FB3C1207994CC8DBEAEA0FD2 /* AuthMessages.swift */,
+				A1B2C3D4E5F60718293A4B5D /* AuthTheme.swift */,
 				2684DACF3D70036B9B68AAB8 /* AuthRootView.swift */,
 				1667649DC208ED3B2439F5BC /* AuthViewModel.swift */,
 				538F9CBE24A901E8B1853B08 /* HealthTestSupport.swift */,
@@ -276,6 +279,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				E6829B9BD4099721D0B528AA /* AuthMessages.swift in Sources */,
+				A1B2C3D4E5F60718293A4B5C /* AuthTheme.swift in Sources */,
 				BF0947BA34839FC537F7FB81 /* AuthRootView.swift in Sources */,
 				95937FBF2B6067A7CFBBD3F3 /* AuthViewModel.swift in Sources */,
 				453F8DD0929E36A4AFB350F6 /* AuthenticatedView.swift in Sources */,
