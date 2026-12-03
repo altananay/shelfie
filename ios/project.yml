@@ -1,6 +1,6 @@
 name: Shelfie
 options:
-  bundleIdPrefix: com.shelfie
+  bundleIdPrefix: com.altananay
   deploymentTarget:
     iOS: "18.0"
   createIntermediateGroups: true
@@ -23,12 +23,14 @@ targets:
           - ShelfieKit
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.shelfie.app
+        PRODUCT_BUNDLE_IDENTIFIER: com.altananay.shelfie
+        DEVELOPMENT_TEAM: GH22U3N593
+        CODE_SIGN_STYLE: Automatic
+        CODE_SIGN_IDENTITY: Apple Development
+        API_BASE_URL: http://192.168.18.43:8080
         INFOPLIST_FILE: Shelfie/Info.plist
         GENERATE_INFOPLIST_FILE: NO
         TARGETED_DEVICE_FAMILY: "1"
-        CODE_SIGNING_ALLOWED: NO
-        CODE_SIGNING_REQUIRED: NO
         SWIFT_STRICT_CONCURRENCY: complete
   ShelfieUITests:
     type: bundle.ui-testing
@@ -39,7 +41,7 @@ targets:
       - target: Shelfie
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.shelfie.app.uitests
+        PRODUCT_BUNDLE_IDENTIFIER: com.altananay.shelfie.uitests
         GENERATE_INFOPLIST_FILE: YES
         TEST_TARGET_NAME: Shelfie
         SWIFT_STRICT_CONCURRENCY: complete
@@ -52,7 +54,7 @@ targets:
       - target: Shelfie
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.shelfie.app.tests
+        PRODUCT_BUNDLE_IDENTIFIER: com.altananay.shelfie.tests
         GENERATE_INFOPLIST_FILE: YES
         SWIFT_STRICT_CONCURRENCY: complete
         TEST_HOST: "$(BUILT_PRODUCTS_DIR)/Shelfie.app/Shelfie"

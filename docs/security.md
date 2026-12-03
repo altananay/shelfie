@@ -1,56 +1,66 @@
 # Security
 
 ## Authentication and sessions
-- Tek giriş yolu Sign in with Apple. iOS `ASAuthorizationAppleIDProvider` ile identity token
-  alır; API bunu Apple JWKS ile doğrular (`iss`, `aud`, `exp`, `nonce`) ve `sub` ile hesabı
-  bulur/oluşturur.
-- API kendi JWT'sini üretir: EdDSA (Ed25519) imzalı access token, 15 dk; `sub` = kullanıcı,
-  `sid` = oturum. Anahtar çifti env'den gelir; `kid` ile döndürülür.
-- Refresh token opak, 32 byte rastgele değerdir; DB'de yalnız SHA-256 özeti tutulur. 30 gün,
-  cihaz başına, her kullanımda döner. Eski token yeniden kullanılırsa oturum iptal edilir
-  (reuse detection).
-- Çerez yok, CSRF yok (native istemci). `Authorization: Bearer`; token URL'de asla taşınmaz.
-- `DELETE /v1/account`: kullanıcının tüm satırlarını ve oturumlarını tek transaction'da siler;
-  geri dönüşsüzdür (Apple'ın uygulama içi hesap silme şartı).
-- Kaba kuvvet/hız: giriş ve yazma uçlarında kullanıcı + IP başına token bucket; 429 +
-  `Retry-After`.
+- Yerel, tek hesap; Sign in with Apple yok (ADR 0008). E-posta ve kullanıcı adı harf duyarsız
+  benzersizdir; parola Argon2id (m=64 MiB, t=3, p=1, 16 byte salt, 32 byte hash) ile saklanır.
+- Giriş tek alanda e-posta **veya** kullanıcı adı + parola ile yapılır. Bilinmeyen kimlik ve
+  yanlış parola aynı `401 INVALID_CREDENTIALS` yanıtını verir; bilinmeyen kimlikte de Argon2
+  doğrulaması çalıştırılır (zamanlama farkını azaltır).
+- Access HS256 JWT, 15 dakika; `JWT_SECRET` en az 32 byte (env; repo'da yok). Refresh 32 byte
+  rastgele değer, DB'de yalnız SHA-256 özeti, 30 gün, cihaz başına family; her yenilemede rotasyon.
+  Eski refresh tekrar kullanılırsa family iptal edilir; iptal, 401 dönmeden önce commit edilir.
+- Çıkış yalnız o cihazın family'sini iptal eder. `DELETE /v1/account` kullanıcıyı ve oturumları
+  kalıcı siler (FK cascade). Face ID anahtarı istemcide silinir. Access JWT stateless olduğu
+  için çıkış/silme sonrası en fazla 15 dakika geçerli kalabilir; istemci access süresi
+  dolmuşsa logout/delete öncesi bir kez refresh edip yeniden dener. Ağ yoksa çıkış yerel
+  oturumu kapatır; sunucudaki refresh family'si iptal edilemez (B-9).
+- Face ID isteğe bağlıdır: ilk giriş parolalıdır; etkinleştirilirse refresh,
+  `kSecAccessControlBiometryCurrentSet` + `WhenUnlockedThisDeviceOnly` ile Keychain'e yazılır.
+  Biyometri cihazda kalır; sunucu Face ID durumunu bilmez. Çıkış/silme anahtarı siler.
+- Hız sınırı: kimlik + IP başına 1 dakikada 5 deneme; aşımda `429 RATE_LIMITED` +
+  `Retry-After`. Deneme, parola doğrulamasından önce atomik olarak rezerve edilir; başarılı
+  giriş pencereyi temizler. Map 4096 anahtarla sınırlıdır; dolduğunda yalnız süresi
+  geçmiş pencereler temizlenir, yeni anahtar 429 alır — aktif bir penceresi evict edilmez.
+- Yerel dağıtım HTTP üzerindedir (B-7): yalnız güvenilen ev LAN'ı, port yönlendirme yok, telefon
+  ve Mac aynı ağda. Ağ dışına açılmadan önce TLS zorunludur.
 
 ## Secrets
-- Repo'da sır yok. `.env` gitignore'da; `.env.example` yalnız anahtar adlarını taşır.
-- Sunucu sırları ortam değişkeni: `APPLE_TEAM_ID`, `APPLE_CLIENT_ID`, `APPLE_KEY_ID`,
-  `APPLE_PRIVATE_KEY`, `JWT_PRIVATE_KEY`, `JWT_PUBLIC_KEY`, `TMDB_API_KEY`, `RAWG_API_KEY`,
-  `DB_URL`, `DB_USER`, `DB_PASSWORD`.
-- Dış sağlayıcı anahtarları yalnız sunucuda; iOS binary'sine asla gömülmez. Open Library
-  anahtar istemez.
-- Loglarda token, `Authorization` başlığı, e-posta ve yorum metni yok; korelasyon için istek
-  kimliği (`X-Request-Id`) tutulur.
+- `JWT_SECRET` env değişkeni (32+ byte); `.env` gitignore'da, repo'da yok. Testler test sırrını
+  yalnız test classpath'inde kullanır.
+- TMDB/RAWG anahtarları ileride yalnız sunucu env'inde; Open Library anahtarsız.
+- Apple/SIWA anahtarları kapsam dışı (ADR 0008); repo'da hiçbir sır yok.
+- Loglarda token, parola, `Authorization` başlığı ve kullanıcı kimliği yazılmaz; yalnız sabit
+  metinli olay türü yazılır.
 
 ## Dependencies
-- Yeni runtime bağımlılığı ADR ister: gerekçe, alternatif, bakım durumu; onay olmadan eklenmez.
-- Sürümler BOM'dan gelir; `pom.xml`'de rastgele sürüm yok; `-SNAPSHOT` yasak. Maven wrapper
-  commit'li; JUnit ve Testcontainers sürümleri Boot BOM'undan gelir, elle pin yalnız ADR ile.
-- Dependabot açık, otomatik birleştirme kapalı; güvenlik güncellemesi de normal incelemeden geçer.
-- iOS: v1'de üçüncü taraf bağımlılık yok. Eklenirse aynı ADR kuralına tabidir.
-- Lisans: MIT / Apache-2.0 / BSD uyumlu. GPL/AGPL yasak (dağıtım modeliyle uyumsuz).
+- Argon2 için BouncyCastle (`bcprov-jdk18on` 1.87), JWT için Spring Security 7.2 JOSE; sürümler
+  BOM/pin ile sabit. Yeni runtime bağımlılığı ADR ister.
+- Dependabot açık, otomatik birleştirme kapalı; güvenlik güncellemesi normal incelemeden geçer.
+- iOS: v1'de üçüncü taraf bağımlılık yok; LocalAuthentication ve Security sistem çerçeveleri.
+- Lisans: MIT / Apache-2.0 / BSD uyumlu; GPL/AGPL yasak.
 
 ## Personal data
-- Saklanan: Apple `sub`, kullanıcının paylaştığı ad/e-posta, kütüphane kayıtları, puanlar,
-  yorumlar, listeler, oturum kayıtları (cihaz adı, son kullanım).
-- Erişim: yalnız sahibi. Her sorgu `user_id` ile filtrelenir; başka kullanıcının kimliğiyle
-  istek 403/404 döner. `catalog_entries` kişisel veri değildir.
-- Saklama: hesap silinene kadar. Silme anında hard delete; yedek/DR politikası üretim ortamı
-  seçilince ADR ile tanımlanır (v1'de tanımlı değil).
-- Dışa aktarma (export) v1 kapsamı dışındadır.
+- Saklanan: e-posta, kullanıcı adı, Argon2id parola hash'i, oturum kayıtları (family, refresh
+  özeti, son kullanma/rotasyon/iptal zamanları), kütüphane/puan/yorum/liste verileri.
+- Erişim: yalnız hesap sahibi. API her sorguda `user_id` filtreler; tek hesap olduğu için başka
+  kullanıcıya ait veri yoktur. `catalog_entries` kişisel veri değildir.
+- Saklama: hesap silinene kadar. Silme anında hard delete; yerel yedek/DR politikası v1'de yok.
+- Dışa aktarma (export) v1 kapsamı dışında.
 
 ## Headers and transport
-- Yalnız HTTPS (TLS 1.2+), HSTS. CORS yok (native istemci); yalnız JSON; `Content-Type`
-  doğrulanır.
-- Auth yanıtları `Cache-Control: no-store`; hata yanıtlarında stack trace yok.
-- Gövde sınırı 32 KB; yorum 2000 karakter; istek zaman aşımı 10 s.
-- Dış sağlayıcı çağrıları sunucudan yapılır; istemciye sağlayıcı URL'i verilmez.
+- Yerel: `http://<mac-ip>:8080`; ATS `NSAllowsLocalNetworking` ve yerel ağ izni. LAN dışına
+  açılmadan önce TLS 1.2+ zorunludur (B-7).
+- Auth yanıtları istemcide cache'lenmez (`URLSession` `.reloadIgnoringLocalCacheData`);
+  sunucu tarafında ayrı `no-store` başlığı v1'de yok. Hata yanıtlarında stack trace yok.
+- Ayrıştırılan JSON gövdesi 32 KB (`RequestSizeLimitFilter`); chunked veya content-type taşıyıp
+  uzunluğu bilinmeyen gövdeler 413 alır; content-type'sız gövde Spring tarafından 415 ile
+  reddedilir, gövdesiz logout/delete geçer; yorum 2000 karakter; istemci istek zaman aşımı 5 s;
+  sunucu tarafında ayrı istek zaman aşımı yok (Tomcat varsayılanı).
+- Dış metadata çağrıları sunucudan; istemciye sağlayıcı anahtarı verilmez.
 
 ## Reviews
-- Her PR'da: yetki filtresi (`user_id`), IDOR, problem+json'da veri sızıntısı, log içeriği,
-  yeni bağımlılık, migration'da hassas veri, hız sınırı kapsamı.
+- Her PR'da: kimlik normalizasyonu, Argon2id, JWT sırrı/HS256, refresh rotasyonu ve reuse
+  iptalinin commit edilmesi, hız sınırı, loglarda PII/parola olmaması, Keychain biyometrik erişim
+  kontrolü, hesap silme cascade'i, yerel HTTP riski ve test host'unun ağa çıkmaması kontrol edilir.
 - Kimlik/oturum ve kişisel veri değişiklikleri hassas alandır: bağımsız inceleme zorunlu, her
   düzeltme turu yeniden incelenir (`docs/domain.md`, Sensitive areas).

@@ -7,12 +7,23 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		08E294B535884E80C004A01C /* AuthClientTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 210F5DE596AF7926D0D200B4 /* AuthClientTests.swift */; };
+		19B78ECD5A34B3FFAFED1909 /* Fakes.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2557E944D06AB2D831CD2ECE /* Fakes.swift */; };
 		32F44B3E2C5061607227524E /* ShelfieApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3C8E78C39DAD70255BE8EE9A /* ShelfieApp.swift */; };
 		3E7BE8C7401831FFCF01835A /* HealthRetryUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AFA802E7FADBE7A64B696741 /* HealthRetryUITests.swift */; };
+		453F8DD0929E36A4AFB350F6 /* AuthenticatedView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A173FE37616FDB1C4B37EB5 /* AuthenticatedView.swift */; };
+		4F6D99828A9F6844197D5568 /* AuthClientFlowTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 90B158854B44410FB8F63AC1 /* AuthClientFlowTests.swift */; };
 		7CDE0C28DEECE052E2B0EC7B /* HealthClientTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B115B831867C9A0C9899E8DF /* HealthClientTests.swift */; };
+		95937FBF2B6067A7CFBBD3F3 /* AuthViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1667649DC208ED3B2439F5BC /* AuthViewModel.swift */; };
 		AEEDD22D085A0CE1131B22EE /* HealthViewModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C38A2B3079807163907E1C4B /* HealthViewModelTests.swift */; };
+		B9C0D6ECCE45C89254762250 /* SetupView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3771EA8165679F896EB4AF5B /* SetupView.swift */; };
+		BF0947BA34839FC537F7FB81 /* AuthRootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2684DACF3D70036B9B68AAB8 /* AuthRootView.swift */; };
+		CCE16A82CD357F56728DA6AE /* LoginView.swift in Sources */ = {isa = PBXBuildFile; fileRef = ED6AE6E22A547477AF1F9A91 /* LoginView.swift */; };
+		DE5246B63663140CEFC0633E /* AuthViewModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8B1962285E4DD8C3F554C4D5 /* AuthViewModelTests.swift */; };
 		E0F06CC28F1570C37E144FB4 /* ShelfieKit in Frameworks */ = {isa = PBXBuildFile; productRef = D1D9E03AC5E520BA1C5562A0 /* ShelfieKit */; };
+		E6829B9BD4099721D0B528AA /* AuthMessages.swift in Sources */ = {isa = PBXBuildFile; fileRef = FB3C1207994CC8DBEAEA0FD2 /* AuthMessages.swift */; };
 		E80E34119C1D92456CCE24D1 /* HealthTestSupport.swift in Sources */ = {isa = PBXBuildFile; fileRef = 538F9CBE24A901E8B1853B08 /* HealthTestSupport.swift */; };
+		EE2ABC3BE703323488F4E49A /* AuthClientRequestTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = FF18514AB97CAB8685DD7B16 /* AuthClientRequestTests.swift */; };
 		EF0A4A5A8459E7310BC5E11E /* HealthViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3342CEE348D571216C395777 /* HealthViewModel.swift */; };
 		FBE512F4F721437735F25DA3 /* HealthView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB9764792C3A6741649FF9D2 /* HealthView.swift */; };
 /* End PBXBuildFile section */
@@ -35,18 +46,29 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
+		1667649DC208ED3B2439F5BC /* AuthViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AuthViewModel.swift; sourceTree = "<group>"; };
+		210F5DE596AF7926D0D200B4 /* AuthClientTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AuthClientTests.swift; sourceTree = "<group>"; };
+		2557E944D06AB2D831CD2ECE /* Fakes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Fakes.swift; sourceTree = "<group>"; };
+		2684DACF3D70036B9B68AAB8 /* AuthRootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AuthRootView.swift; sourceTree = "<group>"; };
 		3342CEE348D571216C395777 /* HealthViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HealthViewModel.swift; sourceTree = "<group>"; };
+		3771EA8165679F896EB4AF5B /* SetupView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SetupView.swift; sourceTree = "<group>"; };
 		3C8E78C39DAD70255BE8EE9A /* ShelfieApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShelfieApp.swift; sourceTree = "<group>"; };
 		532AA97F72FDC1299ECA1F4F /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		538F9CBE24A901E8B1853B08 /* HealthTestSupport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HealthTestSupport.swift; sourceTree = "<group>"; };
-		661E0C36D590A594E0EE883E /* ShelfieUITests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = ShelfieUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
-		6653F543C540309EDD2639B3 /* ShelfieKit */ = {isa = PBXFileReference; lastKnownFileType = folder; name = ShelfieKit; path = ShelfieKit; sourceTree = SOURCE_ROOT; };
-		77D3996DCE6AEC9179BB2851 /* Shelfie.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = Shelfie.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		5A173FE37616FDB1C4B37EB5 /* AuthenticatedView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AuthenticatedView.swift; sourceTree = "<group>"; };
+		661E0C36D590A594E0EE883E /* ShelfieUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = ShelfieUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		6653F543C540309EDD2639B3 /* ShelfieKit */ = {isa = PBXFileReference; lastKnownFileType = folder; path = ShelfieKit; sourceTree = SOURCE_ROOT; };
+		77D3996DCE6AEC9179BB2851 /* Shelfie.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Shelfie.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		8B1962285E4DD8C3F554C4D5 /* AuthViewModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AuthViewModelTests.swift; sourceTree = "<group>"; };
+		90B158854B44410FB8F63AC1 /* AuthClientFlowTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AuthClientFlowTests.swift; sourceTree = "<group>"; };
 		AB9764792C3A6741649FF9D2 /* HealthView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HealthView.swift; sourceTree = "<group>"; };
 		AFA802E7FADBE7A64B696741 /* HealthRetryUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HealthRetryUITests.swift; sourceTree = "<group>"; };
 		B115B831867C9A0C9899E8DF /* HealthClientTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HealthClientTests.swift; sourceTree = "<group>"; };
 		C38A2B3079807163907E1C4B /* HealthViewModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HealthViewModelTests.swift; sourceTree = "<group>"; };
-		DC96F71F07C8BA66E4A7AA22 /* ShelfieTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = ShelfieTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		DC96F71F07C8BA66E4A7AA22 /* ShelfieTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = ShelfieTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		ED6AE6E22A547477AF1F9A91 /* LoginView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoginView.swift; sourceTree = "<group>"; };
+		FB3C1207994CC8DBEAEA0FD2 /* AuthMessages.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AuthMessages.swift; sourceTree = "<group>"; };
+		FF18514AB97CAB8685DD7B16 /* AuthClientRequestTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AuthClientRequestTests.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -91,10 +113,16 @@
 		716985492C12CF15A8277283 /* Shelfie */ = {
 			isa = PBXGroup;
 			children = (
+				5A173FE37616FDB1C4B37EB5 /* AuthenticatedView.swift */,
+				FB3C1207994CC8DBEAEA0FD2 /* AuthMessages.swift */,
+				2684DACF3D70036B9B68AAB8 /* AuthRootView.swift */,
+				1667649DC208ED3B2439F5BC /* AuthViewModel.swift */,
 				538F9CBE24A901E8B1853B08 /* HealthTestSupport.swift */,
 				AB9764792C3A6741649FF9D2 /* HealthView.swift */,
 				3342CEE348D571216C395777 /* HealthViewModel.swift */,
 				532AA97F72FDC1299ECA1F4F /* Info.plist */,
+				ED6AE6E22A547477AF1F9A91 /* LoginView.swift */,
+				3771EA8165679F896EB4AF5B /* SetupView.swift */,
 				3C8E78C39DAD70255BE8EE9A /* ShelfieApp.swift */,
 			);
 			path = Shelfie;
@@ -103,6 +131,11 @@
 		8B2B9F058E0B2E3E63B99387 /* ShelfieTests */ = {
 			isa = PBXGroup;
 			children = (
+				90B158854B44410FB8F63AC1 /* AuthClientFlowTests.swift */,
+				FF18514AB97CAB8685DD7B16 /* AuthClientRequestTests.swift */,
+				210F5DE596AF7926D0D200B4 /* AuthClientTests.swift */,
+				8B1962285E4DD8C3F554C4D5 /* AuthViewModelTests.swift */,
+				2557E944D06AB2D831CD2ECE /* Fakes.swift */,
 				B115B831867C9A0C9899E8DF /* HealthClientTests.swift */,
 				C38A2B3079807163907E1C4B /* HealthViewModelTests.swift */,
 			);
@@ -184,7 +217,7 @@
 			isa = PBXProject;
 			attributes = {
 				BuildIndependentTargetsInParallel = YES;
-				LastUpgradeCheck = 1600;
+				LastUpgradeCheck = 2720;
 				TargetAttributes = {
 					D8D7DC8701109E23FE342D02 = {
 						TestTargetID = 41225BDCC10F1BD610C37451;
@@ -228,6 +261,11 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				4F6D99828A9F6844197D5568 /* AuthClientFlowTests.swift in Sources */,
+				EE2ABC3BE703323488F4E49A /* AuthClientRequestTests.swift in Sources */,
+				08E294B535884E80C004A01C /* AuthClientTests.swift in Sources */,
+				DE5246B63663140CEFC0633E /* AuthViewModelTests.swift in Sources */,
+				19B78ECD5A34B3FFAFED1909 /* Fakes.swift in Sources */,
 				7CDE0C28DEECE052E2B0EC7B /* HealthClientTests.swift in Sources */,
 				AEEDD22D085A0CE1131B22EE /* HealthViewModelTests.swift in Sources */,
 			);
@@ -237,9 +275,15 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				E6829B9BD4099721D0B528AA /* AuthMessages.swift in Sources */,
+				BF0947BA34839FC537F7FB81 /* AuthRootView.swift in Sources */,
+				95937FBF2B6067A7CFBBD3F3 /* AuthViewModel.swift in Sources */,
+				453F8DD0929E36A4AFB350F6 /* AuthenticatedView.swift in Sources */,
 				E80E34119C1D92456CCE24D1 /* HealthTestSupport.swift in Sources */,
 				FBE512F4F721437735F25DA3 /* HealthView.swift in Sources */,
 				EF0A4A5A8459E7310BC5E11E /* HealthViewModel.swift in Sources */,
+				CCE16A82CD357F56728DA6AE /* LoginView.swift in Sources */,
+				B9C0D6ECCE45C89254762250 /* SetupView.swift in Sources */,
 				32F44B3E2C5061607227524E /* ShelfieApp.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -270,7 +314,7 @@
 					"@executable_path/Frameworks",
 					"@loader_path/Frameworks",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = com.shelfie.app.uitests;
+				PRODUCT_BUNDLE_IDENTIFIER = com.altananay.shelfie.uitests;
 				SDKROOT = iphoneos;
 				SWIFT_STRICT_CONCURRENCY = complete;
 				TARGETED_DEVICE_FAMILY = "1,2";
@@ -281,17 +325,18 @@
 		51C2D30F4CD3B0EDFE60A0BD /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
+				API_BASE_URL = "http://192.168.18.43:8080";
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
-				CODE_SIGNING_ALLOWED = NO;
-				CODE_SIGNING_REQUIRED = NO;
-				CODE_SIGN_IDENTITY = "iPhone Developer";
+				CODE_SIGN_IDENTITY = "Apple Development";
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = GH22U3N593;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = Shelfie/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = com.shelfie.app;
+				PRODUCT_BUNDLE_IDENTIFIER = com.altananay.shelfie;
 				SDKROOT = iphoneos;
 				SWIFT_STRICT_CONCURRENCY = complete;
 				TARGETED_DEVICE_FAMILY = 1;
@@ -335,6 +380,7 @@
 				DEBUG_INFORMATION_FORMAT = dwarf;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
 				ENABLE_TESTABILITY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
 				GCC_C_LANGUAGE_STANDARD = gnu11;
 				GCC_DYNAMIC_NO_PIC = NO;
 				GCC_NO_COMMON_BLOCKS = YES;
@@ -355,6 +401,7 @@
 				ONLY_ACTIVE_ARCH = YES;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = iphoneos;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
 				SWIFT_VERSION = 6.0;
@@ -371,7 +418,7 @@
 					"@executable_path/Frameworks",
 					"@loader_path/Frameworks",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = com.shelfie.app.uitests;
+				PRODUCT_BUNDLE_IDENTIFIER = com.altananay.shelfie.uitests;
 				SDKROOT = iphoneos;
 				SWIFT_STRICT_CONCURRENCY = complete;
 				TARGETED_DEVICE_FAMILY = "1,2";
@@ -416,6 +463,7 @@
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				ENABLE_NS_ASSERTIONS = NO;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
 				GCC_C_LANGUAGE_STANDARD = gnu11;
 				GCC_NO_COMMON_BLOCKS = YES;
 				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
@@ -429,6 +477,7 @@
 				MTL_FAST_MATH = YES;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = iphoneos;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
 				SWIFT_COMPILATION_MODE = wholemodule;
 				SWIFT_OPTIMIZATION_LEVEL = "-O";
 				SWIFT_VERSION = 6.0;
@@ -438,17 +487,18 @@
 		7108847CF2FFD6D711431990 /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
+				API_BASE_URL = "http://192.168.18.43:8080";
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
-				CODE_SIGNING_ALLOWED = NO;
-				CODE_SIGNING_REQUIRED = NO;
-				CODE_SIGN_IDENTITY = "iPhone Developer";
+				CODE_SIGN_IDENTITY = "Apple Development";
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = GH22U3N593;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = Shelfie/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = com.shelfie.app;
+				PRODUCT_BUNDLE_IDENTIFIER = com.altananay.shelfie;
 				SDKROOT = iphoneos;
 				SWIFT_STRICT_CONCURRENCY = complete;
 				TARGETED_DEVICE_FAMILY = 1;
@@ -465,7 +515,7 @@
 					"@executable_path/Frameworks",
 					"@loader_path/Frameworks",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = com.shelfie.app.tests;
+				PRODUCT_BUNDLE_IDENTIFIER = com.altananay.shelfie.tests;
 				SDKROOT = iphoneos;
 				SWIFT_STRICT_CONCURRENCY = complete;
 				TARGETED_DEVICE_FAMILY = "1,2";
@@ -483,7 +533,7 @@
 					"@executable_path/Frameworks",
 					"@loader_path/Frameworks",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = com.shelfie.app.tests;
+				PRODUCT_BUNDLE_IDENTIFIER = com.altananay.shelfie.tests;
 				SDKROOT = iphoneos;
 				SWIFT_STRICT_CONCURRENCY = complete;
 				TARGETED_DEVICE_FAMILY = "1,2";
@@ -542,7 +592,7 @@
 /* Begin XCSwiftPackageProductDependency section */
 		D1D9E03AC5E520BA1C5562A0 /* ShelfieKit */ = {
 			isa = XCSwiftPackageProductDependency;
-			package = 48A9E8A7D2FECCF089245190;
+			package = 48A9E8A7D2FECCF089245190 /* XCLocalSwiftPackageReference "ShelfieKit" */;
 			productName = ShelfieKit;
 		};
 /* End XCSwiftPackageProductDependency section */

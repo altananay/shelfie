@@ -15,7 +15,7 @@ ve tek puan kuralı senkron ve deterministik kalmalıdır.
 ## Modules
 | Module | Responsibility | Owns |
 |---|---|---|
-| `accounts` | Sign in with Apple doğrulama, kullanıcı, oturumlar, hesap silme | `users`, `sessions`; JWT üretimi |
+| `accounts` | Yerel hesap, parola doğrulaması, oturumlar, token üretimi/iptali, hesap silme | `users`, `sessions`; JWT üretimi |
 | `catalog` | Dış sağlayıcılarda arama/çözme, eser snapshot'ı | `catalog_entries`, provider adapters |
 | `library` | Kullanıcı-eser kaydı, durum, ekleme/silme | `library_entries` |
 | `ratings` | Puan ve yorum | `ratings` |
@@ -40,13 +40,20 @@ ve tek puan kuralı senkron ve deterministik kalmalıdır.
 - Zorlama: `ModularityTests` içindeki `ApplicationModules.of(ShelfieApplication.class).verify()`
   `scripts/check` kapsamında koşar; döngü veya yasak kenar yapısal testi kırar.
 - iOS: tek app hedefi + yerel SPM paketi `ShelfieKit` (DTO, API client, repository).
-  `View → ViewModel → Repository`; `URLSession` yalnız `ShelfieKit/Networking` içinde.
-  Feature klasörleri birbirinin ViewModel'ini import etmez; ortak kod `ShelfieKit`'e taşınır.
+  `AuthRootView → AuthViewModel → AuthClient`; veri özellikleri ileride
+  `View → ViewModel → Repository` kullanır. `URLSession` yalnız `ShelfieKit/Networking` ve
+  `ShelfieKit/Auth` içinde. Feature klasörleri birbirinin ViewModel'ini import etmez; ortak
+  kod `ShelfieKit`'e taşınır. Oturum: `AuthRootView` → `AuthViewModel` → `AuthClient`;
+  refresh yalnız biyometrik Keychain'de (Face ID) veya bellekte; API adresi `API_BASE_URL`
+  Info.plist değerinden gelir (simülatör varsayılanı `127.0.0.1`).
 
 ## Data
 - PostgreSQL 18; veritabanı `shelfie`, şema `public` (Flyway varsayılanı). Migration aracı
   Flyway (`src/main/resources/db/migration`); dosya adı `V<N>__<module>_<change>.sql`
-  (ör. `V1__users.sql`).
+  (ör. `V1__users.sql`, `V2__auth.sql`).
+- `users`: `id`, `email`, `username`, `password_hash` (Argon2id), `singleton` (tek satır kısıtı),
+  `created_at`; e-posta/kullanıcı adı `lower()` üzerinde tekil indeks. `sessions`: cihaz
+  ailesi, refresh özeti, son kullanma/rotasyon/iptal; `user_id` FK `ON DELETE CASCADE`.
 - Birincil anahtarlar `uuid`, varsayılan `uuidv7()`; dış API'de string. Zamanlar `timestamptz`,
   UTC.
 - Sahiplik: kullanıcıya ait her satır `user_id` ile bağlıdır (doğrudan ya da `library_entries`
@@ -60,4 +67,4 @@ ve tek puan kuralı senkron ve deterministik kalmalıdır.
 ## Decisions
 Mimari kararlar `docs/decisions/` altındadır: 0001 (stack), 0002 (modüler monolit ve sınırlar),
 0003 (kimlik ve oturum), 0004 (mini-spec yok), 0005 (puan gösterimi), 0006 (tek liste modeli),
-0007 (macOS `/bin/sh` uyumluluk yaması).
+0007 (macOS `/bin/sh` uyumluluk yaması), 0008 (yerel parola auth; 0003'ü supersede eder).
