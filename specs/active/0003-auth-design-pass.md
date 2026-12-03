@@ -73,7 +73,7 @@ tasarımda kalır; B-8 backend'i olmadan uygulamaya bağlanmaz. Web auth bu dili
 - [ ] AC-5 — Auth ve oturum açık kabuk sistem karanlık modunda da açık temadır; metin/düğme kontrastı en az 4.5:1.
 - [ ] AC-6 — VoiceOver etiketleri ve sırası doğrudur; Dynamic Type büyütmesinde alan/düğme metni kırpılmaz; hata yalnız renkle anlatılmaz (B-11).
 - [ ] AC-7 — Mevcut auth davranışı ve testleri değişmez; `scripts/check` yeşil; backend/API'de değişiklik yok.
-- [ ] AC-8 — Simülatörde setup/login/oturum açık ekran görüntüleri alınır; telefon VERIFY'ı Face ID ve menü akışının bozulmadığını gösterir.
+- [ ] AC-8 — Simülatörde setup/login, sistem-dark/XL/increased-contrast görüntüleri; telefonda authenticated üst çubuk/menü, iki Face ID cold launch, hata durumları ve VoiceOver/AX5 turu tamamlanır.
 
 ## Definition of Done
 - [ ] Every acceptance criterion mapped to proof (test or reproducible observation)
