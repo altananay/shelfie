@@ -13,7 +13,11 @@ struct AuthenticatedView: View {
       Rectangle()
         .fill(AuthTheme.divider)
         .frame(height: 1)
-      HealthView()
+      ScrollView {
+        HealthView()
+          .frame(maxWidth: .infinity)
+      }
+      .scrollIndicators(.hidden)
     }
     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
     .background(AuthTheme.background.ignoresSafeArea())

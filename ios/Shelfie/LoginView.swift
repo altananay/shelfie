@@ -5,7 +5,8 @@ struct LoginView: View {
 
   @State private var identifier = ""
   @State private var password = ""
-  @State private var localError: String?
+  @State private var identifierError: String?
+  @State private var passwordError: String?
 
   var body: some View {
     AuthScreen {
@@ -26,12 +27,17 @@ struct LoginView: View {
             label: "E-posta veya kullanıcı adı",
             placeholder: "e-posta veya kullanıcı adı",
             text: $identifier,
-            contentType: .username
+            contentType: .username,
+            error: identifierError
           )
 
-          AuthPasswordField(label: "Şifre", text: $password)
+          AuthPasswordField(
+            label: "Parola",
+            text: $password,
+            error: passwordError
+          )
 
-          if let message = localError ?? viewModel.error?.message {
+          if let message = viewModel.error?.message {
             AuthErrorText(message: message)
           }
 
@@ -54,13 +60,20 @@ struct LoginView: View {
   }
 
   private func submit() {
-    localError = nil
-    if identifier.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || password.isEmpty {
-      localError = "E-posta/kullanıcı adı ve parola gerekli."
-      return
+    identifierError = nil
+    passwordError = nil
+
+    let normalizedIdentifier = identifier.trimmingCharacters(in: .whitespacesAndNewlines)
+    if normalizedIdentifier.isEmpty {
+      identifierError = "E-posta veya kullanıcı adı gerekli."
     }
+    if password.isEmpty {
+      passwordError = "Parola gerekli."
+    }
+    guard identifierError == nil, passwordError == nil else { return }
+
     Task {
-      await viewModel.login(identifier: identifier, password: password)
+      await viewModel.login(identifier: normalizedIdentifier, password: password)
     }
   }
 }

@@ -38,7 +38,7 @@ struct HealthView: View {
 
     case .connected(let health):
       Label("Bağlı", systemImage: "checkmark.circle.fill")
-        .foregroundStyle(.green)
+        .foregroundStyle(AuthTheme.statusSuccess)
         .font(.headline)
         .accessibilityLabel("Sunucuya bağlı")
       VStack(alignment: .leading, spacing: 8) {
@@ -50,7 +50,7 @@ struct HealthView: View {
 
     case .failed(let error):
       Label(title(for: error), systemImage: "exclamationmark.triangle.fill")
-        .foregroundStyle(.orange)
+        .foregroundStyle(AuthTheme.statusWarning)
         .font(.headline)
       Text(message(for: error))
       Button("Yeniden dene") {

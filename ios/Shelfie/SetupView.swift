@@ -7,7 +7,10 @@ struct SetupView: View {
   @State private var username = ""
   @State private var password = ""
   @State private var confirmation = ""
-  @State private var localError: String?
+  @State private var emailError: String?
+  @State private var usernameError: String?
+  @State private var passwordError: String?
+  @State private var confirmationError: String?
 
   var body: some View {
     AuthScreen {
@@ -29,20 +32,23 @@ struct SetupView: View {
             placeholder: "ornek@eposta.com",
             text: $email,
             contentType: .emailAddress,
-            keyboard: .emailAddress
+            keyboard: .emailAddress,
+            error: emailError
           )
 
           AuthTextField(
             label: "Kullanıcı adı",
             placeholder: "kullanıcı adın",
             text: $username,
-            contentType: .username
+            contentType: .username,
+            error: usernameError
           )
 
           AuthPasswordField(
-            label: "Şifre",
+            label: "Parola",
             text: $password,
-            contentType: .newPassword
+            contentType: .newPassword,
+            error: passwordError
           )
 
           Text("En az 8 karakter.")
@@ -50,12 +56,13 @@ struct SetupView: View {
             .foregroundStyle(AuthTheme.secondary)
 
           AuthPasswordField(
-            label: "Şifre tekrar",
+            label: "Parola tekrar",
             text: $confirmation,
-            contentType: .newPassword
+            contentType: .newPassword,
+            error: confirmationError
           )
 
-          if let message = localError ?? viewModel.error?.message {
+          if let message = viewModel.error?.message {
             AuthErrorText(message: message)
           }
         }
@@ -68,21 +75,39 @@ struct SetupView: View {
   }
 
   private func submit() {
-    localError = nil
+    emailError = nil
+    usernameError = nil
+    passwordError = nil
+    confirmationError = nil
+
+    let normalizedEmail = email.trimmingCharacters(in: .whitespacesAndNewlines)
     let normalizedUsername = username.trimmingCharacters(in: .whitespacesAndNewlines)
-    if email.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
-      || normalizedUsername.isEmpty
-      || password.isEmpty
-    {
-      localError = "Tüm alanları doldurun."
-      return
+
+    if normalizedEmail.isEmpty {
+      emailError = "E-posta gerekli."
     }
-    guard password == confirmation else {
-      localError = "Parolalar eşleşmiyor."
-      return
+    if normalizedUsername.isEmpty {
+      usernameError = "Kullanıcı adı gerekli."
     }
+    if password.isEmpty {
+      passwordError = "Parola gerekli."
+    } else if password.count < 8 {
+      passwordError = "En az 8 karakter."
+    }
+    if confirmation.isEmpty {
+      confirmationError = "Parola tekrarı gerekli."
+    } else if password != confirmation {
+      confirmationError = "Parolalar eşleşmiyor."
+    }
+
+    guard
+      emailError == nil, usernameError == nil, passwordError == nil,
+      confirmationError == nil
+    else { return }
+
     Task {
-      await viewModel.setup(email: email, username: normalizedUsername, password: password)
+      await viewModel.setup(
+        email: normalizedEmail, username: normalizedUsername, password: password)
     }
   }
 }

@@ -14,8 +14,10 @@ enum AuthTheme {
   static let purple = Color(red: 0.427, green: 0.310, blue: 0.490)
   static let brown = Color(red: 0.541, green: 0.353, blue: 0.231)
   static let green = Color(red: 0.184, green: 0.431, blue: 0.322)
+  static let statusSuccess = Color(red: 0.114, green: 0.349, blue: 0.243)
+  static let statusWarning = Color(red: 0.529, green: 0.267, blue: 0.059)
 
-  static let title = Font.system(.largeTitle, design: .default, weight: .bold)
+  static let title = Font.system(.largeTitle, design: .rounded, weight: .bold)
   static let subtitle = Font.system(.title3, design: .default)
   static let label = Font.system(.caption, design: .default, weight: .bold)
   static let body = Font.body
@@ -81,6 +83,7 @@ struct AuthTextField: View {
   @Binding var text: String
   var contentType: UITextContentType?
   var keyboard: UIKeyboardType = .default
+  var error: String?
 
   var body: some View {
     VStack(alignment: .leading, spacing: 8) {
@@ -99,46 +102,78 @@ struct AuthTextField: View {
         .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
         .overlay {
           RoundedRectangle(cornerRadius: 14, style: .continuous)
-            .stroke(AuthTheme.border, lineWidth: 1)
+            .stroke(error == nil ? AuthTheme.border : AuthTheme.error, lineWidth: error == nil ? 1 : 1.5)
         }
         .accessibilityLabel(label)
+
+      if let error {
+        Text(error)
+          .font(AuthTheme.small)
+          .foregroundStyle(AuthTheme.error)
+          .fixedSize(horizontal: false, vertical: true)
+      }
     }
   }
 }
 
 struct AuthPasswordField: View {
+  private enum FocusedField: Hashable {
+    case secure
+    case visible
+  }
+
   let label: String
   @Binding var text: String
   var contentType: UITextContentType = .password
+  var error: String?
   @State private var isVisible = false
+  @FocusState private var focusedField: FocusedField?
 
   var body: some View {
     VStack(alignment: .leading, spacing: 8) {
       AuthFieldLabel(text: label)
+
       HStack(spacing: 8) {
-        Group {
-          if isVisible {
-            TextField("Parola", text: $text)
-          } else {
-            SecureField("Parola", text: $text)
-          }
+        ZStack(alignment: .leading) {
+          SecureField("Parola", text: $text)
+            .textContentType(contentType)
+            .textInputAutocapitalization(.never)
+            .autocorrectionDisabled()
+            .font(AuthTheme.body)
+            .foregroundStyle(AuthTheme.ink)
+            .focused($focusedField, equals: .secure)
+            .opacity(isVisible ? 0 : 1)
+            .allowsHitTesting(!isVisible)
+            .accessibilityHidden(isVisible)
+            .accessibilityLabel(label)
+
+          TextField("Parola", text: $text)
+            .textContentType(contentType)
+            .textInputAutocapitalization(.never)
+            .autocorrectionDisabled()
+            .font(AuthTheme.body)
+            .foregroundStyle(AuthTheme.ink)
+            .focused($focusedField, equals: .visible)
+            .opacity(isVisible ? 1 : 0)
+            .allowsHitTesting(isVisible)
+            .accessibilityHidden(!isVisible)
+            .accessibilityLabel(label)
         }
-        .textContentType(contentType)
-        .textInputAutocapitalization(.never)
-        .autocorrectionDisabled()
-        .font(AuthTheme.body)
-        .foregroundStyle(AuthTheme.ink)
-        .accessibilityLabel(label)
 
         Button {
+          let hadFocus = focusedField != nil
           isVisible.toggle()
+          if hadFocus {
+            focusedField = isVisible ? .visible : .secure
+          }
         } label: {
           Text(isVisible ? "Gizle" : "Göster")
             .font(.callout.weight(.semibold))
             .foregroundStyle(AuthTheme.accent)
         }
         .buttonStyle(.plain)
-        .accessibilityLabel(isVisible ? "Parolayı gizle" : "Parolayı göster")
+        .accessibilityLabel(
+          isVisible ? "\(label) alanını gizle" : "\(label) alanını göster")
       }
       .padding(.horizontal, 16)
       .padding(.vertical, 12)
@@ -147,7 +182,14 @@ struct AuthPasswordField: View {
       .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
       .overlay {
         RoundedRectangle(cornerRadius: 14, style: .continuous)
-          .stroke(AuthTheme.border, lineWidth: 1)
+          .stroke(error == nil ? AuthTheme.border : AuthTheme.error, lineWidth: error == nil ? 1 : 1.5)
+      }
+
+      if let error {
+        Text(error)
+          .font(AuthTheme.small)
+          .foregroundStyle(AuthTheme.error)
+          .fixedSize(horizontal: false, vertical: true)
       }
     }
   }
