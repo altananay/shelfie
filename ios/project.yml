@@ -24,12 +24,12 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.shelfie.app
+        CODE_SIGN_STYLE: Automatic
+        CODE_SIGN_IDENTITY: Apple Development
         API_BASE_URL: http://127.0.0.1:8080
         INFOPLIST_FILE: Shelfie/Info.plist
         GENERATE_INFOPLIST_FILE: NO
         TARGETED_DEVICE_FAMILY: "1"
-        CODE_SIGNING_ALLOWED: NO
-        CODE_SIGNING_REQUIRED: NO
         SWIFT_STRICT_CONCURRENCY: complete
   ShelfieUITests:
     type: bundle.ui-testing
