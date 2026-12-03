@@ -178,7 +178,7 @@ struct AuthPasswordField: View {
           isVisible ? "\(label) alanını gizle" : "\(label) alanını göster")
       }
       .padding(.horizontal, 16)
-      .padding(.vertical, 12)
+      .padding(.vertical, 6)
       .frame(minHeight: 56)
       .background(AuthTheme.field)
       .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
