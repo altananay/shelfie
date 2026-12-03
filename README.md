@@ -4,9 +4,9 @@ Kişisel film, dizi, kitap ve oyun kataloğu: puanla, yorumla, kendi sırana diz
 iOS istemci (SwiftUI), REST API (Java 26 / Spring Boot 4.2) ve PostgreSQL 18. Yerel çalışır:
 backend Mac'te, uygulama kişisel iPhone'da; mağaza yayını yok.
 
-**Durum:** Walking skeleton + yerel kimlik doğrulama geliştirildi; bağımsız doğrulama ve
-Face ID/telefon kanıtı sürüyor: tek hesap (e-posta veya kullanıcı adı + parola), Face ID ile
-oturum açma, sağlık ucu. Sıradaki: katalog, kütüphane, puan/yorum, listeler.
+**Durum:** Walking skeleton + yerel kimlik doğrulama tamamlandı ve gerçek iPhone'da doğrulandı:
+tek hesap (e-posta veya kullanıcı adı + parola), Face ID ile oturum açma, sağlık ucu. Sıradaki:
+katalog, kütüphane, puan/yorum, listeler. (B-10/B-11 tasarım geçişinde.)
 
 ## Çalıştırma
 
@@ -25,8 +25,8 @@ docker compose up -d db
 
 ### iOS
 
-- `ios/Shelfie.xcodeproj` (kaynak: `ios/project.yml` + XcodeGen). `API_BASE_URL` build setting'i
-  varsayılan `http://127.0.0.1:8080`; telefonda Mac'in IP'sine (`http://192.168.x.x:8080`) ayarla.
+- `ios/Shelfie.xcodeproj` (kaynak: `ios/project.yml` + XcodeGen). Bu makinede `API_BASE_URL`
+  `http://192.168.18.43:8080`; Mac IP'si değişirse build setting'i güncelle.
 - Ücretsiz Apple ID kişisel imza yeterli; uygulama 7 günde bir yeniden imzalanmalı. iPhone'da
   Developer Mode ve yerel ağ izni gerekir.
 - İlk açılışta kurulum (e-posta, kullanıcı adı, parola); sonrasında parola veya Face ID.
