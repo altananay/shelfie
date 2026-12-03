@@ -80,14 +80,18 @@ struct SetupView: View {
     passwordError = nil
     confirmationError = nil
 
-    let normalizedEmail = email.trimmingCharacters(in: .whitespacesAndNewlines)
-    let normalizedUsername = username.trimmingCharacters(in: .whitespacesAndNewlines)
+    let normalizedEmail = email.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+    let normalizedUsername = username.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
 
     if normalizedEmail.isEmpty {
       emailError = "E-posta gerekli."
+    } else if !Self.isValidEmail(normalizedEmail) {
+      emailError = "Geçerli bir e-posta girin."
     }
     if normalizedUsername.isEmpty {
       usernameError = "Kullanıcı adı gerekli."
+    } else if !Self.isValidUsername(normalizedUsername) {
+      usernameError = "Kullanıcı adı 3-30 karakter; harf, rakam ve _ kullanın."
     }
     if password.isEmpty {
       passwordError = "Parola gerekli."
@@ -109,5 +113,13 @@ struct SetupView: View {
       await viewModel.setup(
         email: normalizedEmail, username: normalizedUsername, password: password)
     }
+  }
+
+  private static func isValidEmail(_ value: String) -> Bool {
+    value.range(of: #"^[^@\s]+@[^@\s]+\.[^@\s]+$"#, options: .regularExpression) != nil
+  }
+
+  private static func isValidUsername(_ value: String) -> Bool {
+    value.range(of: #"^[a-z0-9_]{3,30}$"#, options: .regularExpression) != nil
   }
 }

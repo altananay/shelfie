@@ -7,7 +7,7 @@ enum AuthTheme {
   static let secondary = Color(red: 0.420, green: 0.388, blue: 0.353)
   static let accent = Color(red: 0.722, green: 0.259, blue: 0.059)
   static let field = Color(red: 1.000, green: 0.992, blue: 0.976)
-  static let border = Color(red: 0.851, green: 0.800, blue: 0.741)
+  static let border = Color(red: 0.541, green: 0.506, blue: 0.459)
   static let divider = Color(red: 0.894, green: 0.847, blue: 0.788)
   static let error = Color(red: 0.651, green: 0.165, blue: 0.125)
   static let navy = Color(red: 0.173, green: 0.243, blue: 0.400)
@@ -170,6 +170,8 @@ struct AuthPasswordField: View {
           Text(isVisible ? "Gizle" : "Göster")
             .font(.callout.weight(.semibold))
             .foregroundStyle(AuthTheme.accent)
+            .frame(minWidth: 44, minHeight: 44)
+            .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .accessibilityLabel(
