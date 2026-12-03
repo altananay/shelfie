@@ -17,8 +17,9 @@ tasarımda kalır; B-8 backend'i olmadan uygulamaya bağlanmaz. Web auth bu dili
 - R1 — Setup ve login ekranları `08-uye-ol` / `09-giris` tasarımlarının palet, tipografi, marka,
   alan ve düğme düzenini izler; krem zemin, turuncu ana eylem, koyu metin.
 - R2 — Setup: e-posta, kullanıcı adı, parola, parola tekrarı; her iki parola alanında
-  göster/gizle; yerel doğrulama ve mevcut hata mesajları korunur. Tek alanlı tasarımdan bilinçli
-  sapma: parola tekrarı kalır (B-8 yok, yanlış yazım hesabı kilitleyebilir).
+  göster/gizle; alan bazlı yerel doğrulama hataları (e-posta, kullanıcı adı, parola, parola
+  tekrarı); parola eşleşmeme mesajı korunur. Tek alanlı tasarımdan bilinçli sapma: parola
+  tekrarı kalır (B-8 yok, yanlış yazım hesabı kilitleyebilir).
 - R3 — Login: tek alanda e-posta veya kullanıcı adı, parola + göster/gizle, Face ID etkinse ikincil
   "Face ID ile giriş yap" düğmesi; yanlış kimlik, 429 ve Face ID iptal durumları görünür.
 - R4 — "Şifremi unuttum", "Üye ol" ve "Giriş yap" çapraz bağlantıları bu dilimde gösterilmez:
