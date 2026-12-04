@@ -147,6 +147,34 @@ struct AuthViewModelTests {
   }
 
   @Test
+  func refreshedAccessTokenClearsFaceIDWhenTheRotatedTokenCannotBeSaved() async {
+    let client = FakeAuthClient()
+    client.refreshResult =
+      .success(
+        TokenPair(
+          accessToken: "refreshed-access",
+          refreshToken: "rotated-refresh",
+          tokenType: "Bearer",
+          expiresIn: 900,
+          account: .fixture))
+    let store = FailingSaveStore()
+    let viewModel = makeViewModel(
+      client: client,
+      store: store,
+      biometrics: FakeBiometrics(available: true)
+    )
+    await viewModel.setup(email: "a@b.com", username: "alice", password: "password123")
+    await viewModel.enableFaceID()
+    store.failSaves = true
+
+    let token = await viewModel.refreshedAccessToken()
+
+    #expect(token == "refreshed-access")
+    #expect(viewModel.faceIDEnabled == false)
+    #expect(store.token == nil)
+  }
+
+  @Test
   func refreshedAccessTokenReturnsNilWhenRefreshFails() async {
     let client = FakeAuthClient()
     client.refreshResult = .failure(.sessionExpired)

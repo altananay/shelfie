@@ -3,6 +3,8 @@ package com.shelfie.catalog;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import com.sun.net.httpserver.HttpServer;
+import java.net.InetSocketAddress;
 import java.time.Duration;
 import java.util.List;
 import org.junit.jupiter.api.Tag;
@@ -85,6 +87,28 @@ class CatalogProviderClientsTest {
     assertThatThrownBy(() -> withoutKey.search("witcher", CatalogType.GAME, 10))
         .isInstanceOf(ProviderException.class)
         .hasMessageContaining("anahtarı");
+  }
+
+  @Test
+  void mapsProvider404ToNotFound() throws Exception {
+    HttpServer server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
+    server.createContext(
+        "/",
+        exchange -> {
+          exchange.sendResponseHeaders(404, -1);
+          exchange.close();
+        });
+    server.start();
+    try {
+      TmdbProviderClient client =
+          new TmdbProviderClient(
+              properties("http://127.0.0.1:" + server.getAddress().getPort(), "token", null));
+      org.assertj.core.api.Assertions.assertThatThrownBy(
+              () -> client.details(CatalogType.MOVIE, "missing"))
+          .isInstanceOf(ProviderNotFoundException.class);
+    } finally {
+      server.stop(0);
+    }
   }
 
   @Test

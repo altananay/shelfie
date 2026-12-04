@@ -30,6 +30,26 @@ extension LibraryItem {
   )
 }
 
+final class FailingSaveStore: RefreshTokenStore, @unchecked Sendable {
+  var token: String?
+  var failSaves = false
+  var clearCount = 0
+
+  func save(_ token: String) throws {
+    if failSaves {
+      throw NSError(domain: "test", code: 1)
+    }
+    self.token = token
+  }
+
+  func load() throws -> String? { token }
+
+  func clear() throws {
+    token = nil
+    clearCount += 1
+  }
+}
+
 final class FakeCatalogClient: CatalogProviding, @unchecked Sendable {
   var searchResults: [Result<SearchResponse, CatalogError>] = [
     .success(SearchResponse(items: [.fixture], warnings: []))
