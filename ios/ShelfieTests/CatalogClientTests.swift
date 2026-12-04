@@ -46,9 +46,55 @@ struct CatalogClientTests {
     }
 
     let response = try await client.library(
-      type: nil, status: .planned, accessToken: "token")
+      type: nil, status: .planned, sort: .rating, accessToken: "token")
     #expect(response.items[0].title == "The Matrix")
     #expect(response.items[0].status == .planned)
+    #expect(
+      CatalogStubURLProtocol.lastRequest?.url?.query?.contains("sort=rating") == true)
+  }
+
+  @Test
+  func libraryDetailDecodesRatingAndReview() async throws {
+    let client = makeClient { request in
+      #expect(request.url?.path == "/v1/library/00000000-0000-0000-0000-000000000603")
+      return Self.response(
+        status: 200,
+        body: """
+          {"id":"00000000-0000-0000-0000-000000000603","provider":"tmdb",
+          "mediaType":"movie","externalId":"603","title":"The Matrix","year":1999,
+          "creator":"Lana Wachowski","coverUrl":null,"rating":8.5,"review":"Çok iyi",
+          "status":"completed","addedAt":"2026-01-01T00:00:00Z",
+          "updatedAt":"2026-01-01T00:00:00Z"}
+          """)
+    }
+
+    let detail = try await client.libraryDetail(
+      id: UUID(uuidString: "00000000-0000-0000-0000-000000000603")!, accessToken: "token")
+    #expect(detail.rating == 8.5)
+    #expect(detail.review == "Çok iyi")
+  }
+
+  @Test
+  func updateDetailSendsThePUTPayload() async throws {
+    let client = makeClient { request in
+      #expect(request.httpMethod == "PUT")
+      #expect(request.url?.path == "/v1/library/00000000-0000-0000-0000-000000000603")
+      return Self.response(
+        status: 200,
+        body: """
+          {"id":"00000000-0000-0000-0000-000000000603","provider":"tmdb",
+          "mediaType":"movie","externalId":"603","title":"The Matrix","year":1999,
+          "creator":null,"coverUrl":null,"rating":9.0,"review":"Harika",
+          "status":"completed","addedAt":"2026-01-01T00:00:00Z",
+          "updatedAt":"2026-01-01T00:00:00Z"}
+          """)
+    }
+
+    let detail = try await client.updateDetail(
+      id: UUID(uuidString: "00000000-0000-0000-0000-000000000603")!,
+      status: .completed, rating: 9.0, review: "Harika", accessToken: "token")
+    #expect(detail.status == .completed)
+    #expect(detail.rating == 9.0)
   }
 
   @Test
@@ -117,6 +163,7 @@ final class CatalogStubURLProtocol: URLProtocol, @unchecked Sendable {
   override class func canonicalRequest(for request: URLRequest) -> URLRequest { request }
 
   override func startLoading() {
+    Self.lastRequest = request
     guard let handler = Self.handler else {
       client?.urlProtocol(self, didFailWithError: URLError(.unknown))
       return

@@ -24,6 +24,25 @@ extension LibraryItem {
     year: 1999,
     creator: "Lana Wachowski",
     coverUrl: nil,
+    rating: nil,
+    status: .planned,
+    addedAt: "2026-01-01T00:00:00Z",
+    updatedAt: "2026-01-01T00:00:00Z"
+  )
+}
+
+extension LibraryDetail {
+  static let fixture = LibraryDetail(
+    id: UUID(uuidString: "00000000-0000-0000-0000-000000000603")!,
+    provider: .tmdb,
+    mediaType: .movie,
+    externalId: "603",
+    title: "The Matrix",
+    year: 1999,
+    creator: "Lana Wachowski",
+    coverUrl: nil,
+    rating: nil,
+    review: nil,
     status: .planned,
     addedAt: "2026-01-01T00:00:00Z",
     updatedAt: "2026-01-01T00:00:00Z"
@@ -59,6 +78,8 @@ final class FakeCatalogClient: CatalogProviding, @unchecked Sendable {
   ]
   var addResults: [Result<LibraryItem, CatalogError>] = [.success(.fixture)]
   var updateResults: [Result<LibraryItem, CatalogError>] = [.success(.fixture)]
+  var detailResults: [Result<LibraryDetail, CatalogError>] = [.success(.fixture)]
+  var updateDetailResults: [Result<LibraryDetail, CatalogError>] = [.success(.fixture)]
   var searchThrowsCancellation = false
   var libraryDelays: [Duration?] = []
   var manualLibraryResponses = false
@@ -68,10 +89,14 @@ final class FakeCatalogClient: CatalogProviding, @unchecked Sendable {
   private(set) var searchCalls = 0
   private(set) var lastLibraryType: MediaType?
   private(set) var lastLibraryStatus: LibraryStatus?
+  private(set) var lastLibrarySort: LibrarySort?
   private(set) var libraryCalls = 0
   private(set) var addCalls = 0
   private(set) var lastAddStatus: LibraryStatus?
   private(set) var lastAddAccessToken: String?
+  private(set) var lastDetailStatus: LibraryStatus?
+  private(set) var lastDetailRating: Double?
+  private(set) var lastDetailReview: String?
 
   func search(
     query: String, type: MediaType?, limit: Int, accessToken: String
@@ -85,10 +110,12 @@ final class FakeCatalogClient: CatalogProviding, @unchecked Sendable {
   }
 
   func library(
-    type: MediaType?, status: LibraryStatus?, offset: Int, limit: Int, accessToken: String
+    type: MediaType?, status: LibraryStatus?, sort: LibrarySort, offset: Int, limit: Int,
+    accessToken: String
   ) async throws -> LibraryListResponse {
     lastLibraryType = type
     lastLibraryStatus = status
+    lastLibrarySort = sort
     libraryCalls += 1
     let result = try pop(&libraryResults)
     if manualLibraryResponses {
@@ -103,6 +130,34 @@ final class FakeCatalogClient: CatalogProviding, @unchecked Sendable {
     return result
   }
 
+  func libraryDetail(id: UUID, accessToken: String) async throws -> LibraryDetail {
+    try pop(&detailResults)
+  }
+
+  func updateDetail(
+    id: UUID, status: LibraryStatus, rating: Double?, review: String?, accessToken: String
+  ) async throws -> LibraryDetail {
+    lastDetailStatus = status
+    lastDetailRating = rating
+    lastDetailReview = review
+    let item = try pop(&updateDetailResults)
+    return LibraryDetail(
+      id: item.id,
+      provider: item.provider,
+      mediaType: item.mediaType,
+      externalId: item.externalId,
+      title: item.title,
+      year: item.year,
+      creator: item.creator,
+      coverUrl: item.coverUrl,
+      rating: rating,
+      review: review,
+      status: status,
+      addedAt: item.addedAt,
+      updatedAt: item.updatedAt
+    )
+  }
+
   func add(
     provider: MetadataProvider, mediaType: MediaType, externalId: String,
     status: LibraryStatus?, accessToken: String
@@ -115,7 +170,7 @@ final class FakeCatalogClient: CatalogProviding, @unchecked Sendable {
       item = LibraryItem(
         id: item.id, provider: item.provider, mediaType: item.mediaType,
         externalId: item.externalId, title: item.title, year: item.year,
-        creator: item.creator, coverUrl: item.coverUrl, status: status,
+        creator: item.creator, coverUrl: item.coverUrl, rating: item.rating, status: status,
         addedAt: item.addedAt, updatedAt: item.updatedAt)
     }
     return item
@@ -134,6 +189,7 @@ final class FakeCatalogClient: CatalogProviding, @unchecked Sendable {
       year: item.year,
       creator: item.creator,
       coverUrl: item.coverUrl,
+      rating: item.rating,
       status: status,
       addedAt: item.addedAt,
       updatedAt: item.updatedAt

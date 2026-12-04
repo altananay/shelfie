@@ -1,7 +1,4 @@
-@ApplicationModule(
-    id = "ratings",
+@org.springframework.modulith.ApplicationModule(
     displayName = "Ratings",
-    allowedDependencies = {"library", "shared"})
+    allowedDependencies = {"shared"})
 package com.shelfie.ratings;
-
-import org.springframework.modulith.ApplicationModule;

@@ -1,0 +1,133 @@
+package com.shelfie.library;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+import com.shelfie.accounts.auth.AuthDtos.TokenResponse;
+import com.shelfie.accounts.auth.AuthIntegrationTestSupport;
+import java.util.UUID;
+import org.junit.jupiter.api.Tag;
+import org.junit.jupiter.api.Test;
+import org.springframework.http.MediaType;
+
+@Tag("integration")
+class LibraryDetailIntegrationTest extends AuthIntegrationTestSupport {
+
+  @Test
+  void loadsAndUpdatesStatusRatingAndReview() throws Exception {
+    TokenResponse tokens = setup();
+    UUID entryId = seedEntry("detail-test", "Dune", "planned");
+
+    mockMvc
+        .perform(get("/v1/library/" + entryId).header("Authorization", bearer(tokens)))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.title").value("Dune"))
+        .andExpect(jsonPath("$.rating").doesNotExist())
+        .andExpect(jsonPath("$.review").doesNotExist());
+
+    mockMvc
+        .perform(
+            put("/v1/library/" + entryId)
+                .header("Authorization", bearer(tokens))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"status\":\"completed\",\"rating\":8.5,\"review\":\"  Çok iyi  \"}"))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.status").value("completed"))
+        .andExpect(jsonPath("$.rating").value(8.5))
+        .andExpect(jsonPath("$.review").value("Çok iyi"));
+
+    mockMvc
+        .perform(get("/v1/library/" + entryId).header("Authorization", bearer(tokens)))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.rating").value(8.5))
+        .andExpect(jsonPath("$.review").value("Çok iyi"));
+  }
+
+  @Test
+  void invalidRatingRollsBackTheStatusChange() throws Exception {
+    TokenResponse tokens = setup();
+    UUID entryId = seedEntry("rollback-detail", "Dune", "planned");
+
+    mockMvc
+        .perform(
+            put("/v1/library/" + entryId)
+                .header("Authorization", bearer(tokens))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"status\":\"completed\",\"rating\":8.3}"))
+        .andExpect(status().isBadRequest());
+
+    mockMvc
+        .perform(get("/v1/library/" + entryId).header("Authorization", bearer(tokens)))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.status").value("planned"))
+        .andExpect(jsonPath("$.rating").doesNotExist());
+  }
+
+  @Test
+  void clearingRatingAndReviewKeepsTheStatus() throws Exception {
+    TokenResponse tokens = setup();
+    UUID entryId = seedEntry("clear-detail", "Dune", "completed");
+    jdbc.update(
+        "INSERT INTO ratings (library_entry_id, score, review) VALUES (?, 7.5, 'ok')", entryId);
+
+    mockMvc
+        .perform(
+            put("/v1/library/" + entryId)
+                .header("Authorization", bearer(tokens))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"status\":\"completed\",\"rating\":null,\"review\":null}"))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.status").value("completed"))
+        .andExpect(jsonPath("$.rating").doesNotExist());
+
+    assertThat(
+            jdbc.queryForObject(
+                "SELECT count(*) FROM ratings WHERE library_entry_id = ?", Integer.class, entryId))
+        .isZero();
+  }
+
+  @Test
+  void requiresAuthenticationAndReturns404ForUnknownEntry() throws Exception {
+    mockMvc
+        .perform(get("/v1/library/00000000-0000-0000-0000-000000000001"))
+        .andExpect(status().isUnauthorized());
+
+    TokenResponse tokens = setup();
+    mockMvc
+        .perform(
+            get("/v1/library/00000000-0000-0000-0000-000000000001")
+                .header("Authorization", bearer(tokens)))
+        .andExpect(status().isNotFound());
+  }
+
+  private UUID seedEntry(String externalId, String title, String status) {
+    UUID catalogId =
+        jdbc.queryForObject(
+            """
+            INSERT INTO catalog_entries
+                (media_type, provider, external_id, title, year, metadata, fetched_at)
+            VALUES ('movie', 'tmdb', ?, ?, 2024, '{}'::jsonb, now())
+            RETURNING id
+            """,
+            (rs, rowNum) -> rs.getObject(1, UUID.class),
+            externalId,
+            title);
+    UUID userId =
+        jdbc.queryForObject(
+            "SELECT id FROM users WHERE username = 'alice'",
+            (rs, rowNum) -> rs.getObject(1, UUID.class));
+    return jdbc.queryForObject(
+        """
+        INSERT INTO library_entries (user_id, catalog_id, status)
+        VALUES (?, ?, ?)
+        RETURNING id
+        """,
+        (rs, rowNum) -> rs.getObject(1, UUID.class),
+        userId,
+        catalogId,
+        status);
+  }
+}

@@ -43,6 +43,7 @@ public abstract class AuthIntegrationTestSupport {
 
   @BeforeEach
   protected void cleanDatabaseAndLimiter() {
+    jdbc.update("DELETE FROM ratings");
     jdbc.update("DELETE FROM library_entries");
     jdbc.update("DELETE FROM catalog_entries");
     jdbc.update("DELETE FROM parameters");

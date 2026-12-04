@@ -6,11 +6,17 @@ import com.shelfie.catalog.CatalogSearchResult;
 import com.shelfie.catalog.CatalogService;
 import com.shelfie.catalog.CatalogType;
 import com.shelfie.library.LibraryDtos.AddRequest;
+import com.shelfie.library.LibraryDtos.LibraryDetail;
 import com.shelfie.library.LibraryDtos.LibraryItem;
 import com.shelfie.library.LibraryDtos.LibraryListResponse;
 import com.shelfie.library.LibraryDtos.SearchItem;
 import com.shelfie.library.LibraryDtos.SearchResponse;
+import com.shelfie.ratings.Rating;
+import com.shelfie.ratings.RatingService;
+import java.math.BigDecimal;
+import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import org.springframework.stereotype.Service;
@@ -21,12 +27,20 @@ public class LibraryService {
   private final CatalogService catalog;
   private final LibraryRepository repository;
   private final LibraryWriter writer;
+  private final LibraryDetailWriter detailWriter;
+  private final RatingService ratings;
 
   public LibraryService(
-      CatalogService catalog, LibraryRepository repository, LibraryWriter writer) {
+      CatalogService catalog,
+      LibraryRepository repository,
+      LibraryWriter writer,
+      LibraryDetailWriter detailWriter,
+      RatingService ratings) {
     this.catalog = catalog;
     this.repository = repository;
     this.writer = writer;
+    this.detailWriter = detailWriter;
+    this.ratings = ratings;
   }
 
   public LibraryItem add(UUID userId, AddRequest request) {
@@ -47,27 +61,64 @@ public class LibraryService {
   }
 
   public LibraryListResponse list(
-      UUID userId, String typeValue, String statusValue, int offset, int limit) {
+      UUID userId, String typeValue, String statusValue, String sortValue, int offset, int limit) {
     if (offset < 0 || limit < 1 || limit > 100) {
       throw new com.shelfie.catalog.CatalogValidationException("Sayfalama geçersiz.");
     }
     CatalogType type = parseType(typeValue);
     LibraryStatus status = parseStatus(statusValue);
+    LibrarySort sort = LibrarySort.from(sortValue);
+
+    if (sort == LibrarySort.RATING) {
+      List<LibraryEntry> all = repository.listAll(userId, type, status);
+      Map<UUID, Rating> ratingMap =
+          ratings.findByEntryIds(all.stream().map(LibraryEntry::id).toList());
+      List<LibraryEntry> sorted = new java.util.ArrayList<>(all);
+      sorted.sort(
+          Comparator.comparing(
+                  (LibraryEntry entry) ->
+                      ratingMap.containsKey(entry.id()) ? ratingMap.get(entry.id()).score() : null,
+                  Comparator.nullsLast(Comparator.reverseOrder()))
+              .thenComparing(LibraryEntry::addedAt, Comparator.reverseOrder())
+              .thenComparing(LibraryEntry::id));
+      int from = Math.min(offset, sorted.size());
+      int to = Math.min(from + limit, sorted.size());
+      List<LibraryItem> items =
+          sorted.subList(from, to).stream()
+              .map(entry -> toItem(entry, ratingMap.get(entry.id())))
+              .toList();
+      return new LibraryListResponse(items, offset, limit, sorted.size());
+    }
+
+    List<LibraryEntry> entries = repository.list(userId, type, status, offset, limit);
+    Map<UUID, Rating> ratingMap =
+        ratings.findByEntryIds(entries.stream().map(LibraryEntry::id).toList());
     List<LibraryItem> items =
-        repository.list(userId, type, status, offset, limit).stream()
-            .map(LibraryService::toItem)
-            .toList();
+        entries.stream().map(entry -> toItem(entry, ratingMap.get(entry.id()))).toList();
     return new LibraryListResponse(items, offset, limit, repository.count(userId, type, status));
+  }
+
+  public LibraryDetail detail(UUID userId, UUID entryId) {
+    LibraryEntry entry =
+        repository.findById(userId, entryId).orElseThrow(LibraryNotFoundException::new);
+    Rating rating = ratings.find(entryId).orElse(null);
+    return toDetail(entry, rating);
+  }
+
+  public LibraryDetail updateDetail(
+      UUID userId, UUID entryId, LibraryStatus status, BigDecimal rating, String review) {
+    detailWriter.update(userId, entryId, status, rating, review);
+    return detail(userId, entryId);
   }
 
   public LibraryItem updateStatus(UUID userId, UUID entryId, LibraryStatus status) {
     if (!repository.updateStatus(userId, entryId, status)) {
       throw new LibraryNotFoundException();
     }
-    return repository
-        .findById(userId, entryId)
-        .map(LibraryService::toItem)
-        .orElseThrow(LibraryNotFoundException::new);
+    LibraryEntry entry =
+        repository.findById(userId, entryId).orElseThrow(LibraryNotFoundException::new);
+    Rating rating = ratings.find(entryId).orElse(null);
+    return toItem(entry, rating);
   }
 
   public static UUID userId(org.springframework.security.oauth2.jwt.Jwt jwt) {
@@ -101,6 +152,10 @@ public class LibraryService {
   }
 
   static LibraryItem toItem(LibraryEntry entry) {
+    return toItem(entry, null);
+  }
+
+  static LibraryItem toItem(LibraryEntry entry, Rating rating) {
     CatalogItem item = entry.item();
     return new LibraryItem(
         entry.id(),
@@ -111,6 +166,25 @@ public class LibraryService {
         item.year(),
         item.creator(),
         item.coverUrl(),
+        rating == null ? null : rating.score(),
+        entry.status(),
+        entry.addedAt(),
+        entry.updatedAt());
+  }
+
+  static LibraryDetail toDetail(LibraryEntry entry, Rating rating) {
+    CatalogItem item = entry.item();
+    return new LibraryDetail(
+        entry.id(),
+        item.provider(),
+        item.mediaType(),
+        item.externalId(),
+        item.title(),
+        item.year(),
+        item.creator(),
+        item.coverUrl(),
+        rating == null ? null : rating.score(),
+        rating == null ? null : rating.review(),
         entry.status(),
         entry.addedAt(),
         entry.updatedAt());

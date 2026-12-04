@@ -127,6 +127,7 @@ struct CatalogViewModelTests {
       year: 2022,
       creator: nil,
       coverUrl: nil,
+      rating: nil,
       status: .planned,
       addedAt: "2026-01-03T00:00:00Z",
       updatedAt: "2026-01-03T00:00:00Z"
@@ -169,6 +170,7 @@ struct CatalogViewModelTests {
       year: 2020,
       creator: nil,
       coverUrl: nil,
+      rating: nil,
       status: .planned,
       addedAt: "2026-01-04T00:00:00Z",
       updatedAt: "2026-01-04T00:00:00Z"
@@ -182,6 +184,7 @@ struct CatalogViewModelTests {
       year: 2023,
       creator: nil,
       coverUrl: nil,
+      rating: nil,
       status: .planned,
       addedAt: "2026-01-05T00:00:00Z",
       updatedAt: "2026-01-05T00:00:00Z"
@@ -230,6 +233,7 @@ struct CatalogViewModelTests {
               year: 2003,
               creator: nil,
               coverUrl: nil,
+              rating: nil,
               status: .planned,
               addedAt: "2026-01-02T00:00:00Z",
               updatedAt: "2026-01-02T00:00:00Z"

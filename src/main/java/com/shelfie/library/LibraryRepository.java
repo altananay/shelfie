@@ -74,6 +74,13 @@ public class LibraryRepository {
         args.toArray());
   }
 
+  public List<LibraryEntry> listAll(UUID userId, CatalogType type, LibraryStatus status) {
+    List<Object> args = new ArrayList<>();
+    String where = where(userId, type, status, args);
+    return jdbc.query(
+        SELECT + where + " ORDER BY le.added_at DESC, le.id DESC", MAPPER, args.toArray());
+  }
+
   public long count(UUID userId, CatalogType type, LibraryStatus status) {
     List<Object> args = new ArrayList<>();
     String where = where(userId, type, status, args);
