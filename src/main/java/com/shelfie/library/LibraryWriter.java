@@ -33,7 +33,22 @@ public class LibraryWriter {
     } catch (DuplicateKeyException exception) {
       throw new LibraryEntryExistsException();
     } catch (DataIntegrityViolationException exception) {
-      throw new LibraryUnauthorizedException();
+      if (isUserForeignKey(exception)) {
+        throw new LibraryUnauthorizedException();
+      }
+      throw exception;
     }
+  }
+
+  private static boolean isUserForeignKey(DataIntegrityViolationException exception) {
+    Throwable cause = exception;
+    while (cause != null) {
+      if (cause.getMessage() != null
+          && cause.getMessage().contains("library_entries_user_id_fkey")) {
+        return true;
+      }
+      cause = cause.getCause();
+    }
+    return false;
   }
 }

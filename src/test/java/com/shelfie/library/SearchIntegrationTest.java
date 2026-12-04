@@ -18,6 +18,7 @@ import com.shelfie.catalog.CatalogService;
 import com.shelfie.catalog.CatalogType;
 import com.shelfie.catalog.Provider;
 import com.shelfie.catalog.ProviderNotFoundException;
+import com.shelfie.catalog.ProviderUnavailableException;
 import java.util.List;
 import java.util.UUID;
 import org.junit.jupiter.api.Tag;
@@ -65,6 +66,18 @@ class SearchIntegrationTest extends AuthIntegrationTestSupport {
   @Test
   void searchRequiresAuthentication() throws Exception {
     mockMvc.perform(get("/v1/search?q=matrix")).andExpect(status().isUnauthorized());
+  }
+
+  @Test
+  void mapsProviderUnavailableTo503() throws Exception {
+    TokenResponse tokens = setup();
+    when(catalogService.search(eq("provider-down"), isNull(), eq(20)))
+        .thenThrow(new ProviderUnavailableException("down"));
+
+    mockMvc
+        .perform(get("/v1/search?q=provider-down").header("Authorization", bearer(tokens)))
+        .andExpect(status().isServiceUnavailable())
+        .andExpect(jsonPath("$.code").value("PROVIDER_UNAVAILABLE"));
   }
 
   @Test

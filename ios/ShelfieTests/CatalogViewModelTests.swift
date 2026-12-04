@@ -129,11 +129,64 @@ struct CatalogViewModelTests {
     while client.libraryCalls == 0 {
       await Task.yield()
     }
+    viewModel.typeFilter = .tv
     let second = Task { await viewModel.load() }
     await second.value
     await first.value
 
+    #expect(client.lastLibraryType == .tv)
     #expect(viewModel.items.first?.title == "Severance")
+  }
+
+  @Test
+  func staleLoadMoreDoesNotAppendAfterAFilterChange() async {
+    let client = FakeCatalogClient()
+    let firstPage = LibraryListResponse(items: [.fixture], offset: 0, limit: 50, total: 2)
+    let secondPage = LibraryItem(
+      id: UUID(uuidString: "00000000-0000-0000-0000-000000000606")!,
+      provider: .tmdb,
+      mediaType: .tv,
+      externalId: "606",
+      title: "Stale page",
+      year: 2020,
+      creator: nil,
+      coverUrl: nil,
+      status: .planned,
+      addedAt: "2026-01-04T00:00:00Z",
+      updatedAt: "2026-01-04T00:00:00Z"
+    )
+    let filteredPage = LibraryItem(
+      id: UUID(uuidString: "00000000-0000-0000-0000-000000000607")!,
+      provider: .tmdb,
+      mediaType: .tv,
+      externalId: "607",
+      title: "New filter",
+      year: 2023,
+      creator: nil,
+      coverUrl: nil,
+      status: .planned,
+      addedAt: "2026-01-05T00:00:00Z",
+      updatedAt: "2026-01-05T00:00:00Z"
+    )
+    client.libraryResults = [
+      .success(firstPage),
+      .success(LibraryListResponse(items: [secondPage], offset: 1, limit: 50, total: 2)),
+      .success(LibraryListResponse(items: [filteredPage], offset: 0, limit: 50, total: 1)),
+    ]
+    client.libraryDelays = [nil, .milliseconds(150), nil]
+    let viewModel = LibraryViewModel(client: client, accessToken: "token")
+
+    await viewModel.load()
+    let more = Task { await viewModel.loadMore() }
+    while client.libraryCalls < 2 {
+      await Task.yield()
+    }
+    viewModel.typeFilter = .tv
+    await viewModel.load()
+    await more.value
+
+    #expect(viewModel.items.first?.title == "New filter")
+    #expect(viewModel.items.count == 1)
   }
 
   @Test
