@@ -3,6 +3,7 @@ package com.shelfie.shared.health;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import java.util.UUID;
 import javax.sql.DataSource;
 import org.flywaydb.core.Flyway;
 import org.flywaydb.core.api.FlywayException;
@@ -12,6 +13,7 @@ import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.DynamicPropertyRegistry;
@@ -73,6 +75,31 @@ class MigrationIntegrationTest {
     org.assertj.core.api.Assertions.assertThatThrownBy(() -> jdbcTemplate.update(insert))
         .isInstanceOf(DuplicateKeyException.class);
     jdbcTemplate.update("DELETE FROM catalog_entries WHERE external_id = 'unique-test'");
+  }
+
+  @Test
+  void rejectsAnInvalidLibraryStatus() {
+    UUID userId =
+        jdbcTemplate.queryForObject(
+            "INSERT INTO users (email, username, password_hash) VALUES ('m@example.com', 'm', 'x') RETURNING id",
+            (rs, rowNum) -> rs.getObject(1, java.util.UUID.class));
+    UUID catalogId =
+        jdbcTemplate.queryForObject(
+            """
+            INSERT INTO catalog_entries
+                (media_type, provider, external_id, title, metadata, fetched_at)
+            VALUES ('movie', 'tmdb', 'status-test', 'Test', '{}'::jsonb, now())
+            RETURNING id
+            """,
+            (rs, rowNum) -> rs.getObject(1, java.util.UUID.class));
+    org.assertj.core.api.Assertions.assertThatThrownBy(() ->
+            jdbcTemplate.update(
+                "INSERT INTO library_entries (user_id, catalog_id, status) VALUES (?, ?, 'bogus')",
+                userId,
+                catalogId))
+        .isInstanceOf(DataIntegrityViolationException.class);
+    jdbcTemplate.update("DELETE FROM users WHERE id = ?", userId);
+    jdbcTemplate.update("DELETE FROM catalog_entries WHERE id = ?", catalogId);
   }
 
   @Test

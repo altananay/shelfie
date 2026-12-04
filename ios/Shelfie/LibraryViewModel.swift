@@ -11,6 +11,7 @@ final class LibraryViewModel {
 
   private(set) var items: [ShelfieKit.LibraryItem] = []
   private(set) var total = 0
+  private var nextOffset = 0
   private(set) var isLoading = false
   private(set) var error: CatalogError?
   var typeFilter: MediaType?
@@ -37,6 +38,7 @@ final class LibraryViewModel {
       }
       items = response.items
       total = response.total
+      nextOffset = response.offset + response.items.count
     } catch let catalogError as CatalogError {
       error = catalogError
     } catch {
@@ -56,11 +58,12 @@ final class LibraryViewModel {
     do {
       let response = try await run { token in
         try await client.library(
-          type: typeFilter, status: statusFilter, offset: items.count, limit: 50,
+          type: typeFilter, status: statusFilter, offset: nextOffset, limit: 50,
           accessToken: token)
       }
       items.append(contentsOf: response.items)
       total = response.total
+      nextOffset = response.offset + response.items.count
     } catch let catalogError as CatalogError {
       error = catalogError
     } catch {

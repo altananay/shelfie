@@ -20,6 +20,10 @@ iki farklı kaynaktan gelirse katalogda çoğalmamalı.
   `warnings` ile döner, tümü arızalıysa 503. Ekleme sağlayıcı hatasında yarım kayıt bırakmaz.
 - Metadata `catalog_entries`'te snapshot olarak saklanır; aynı kayıt tekrar eklenirse önbellek
   kullanılır. Arama sonuçları kalıcı önbelleklenmez.
+- Arama sonucunda `creator` yalnız sağlayıcı verdiğinde doldurulur (kitap yazarı); film/dizi/oyun
+  yönetmen/stüdyosu ekleme detayında gelir. UI alanı opsiyonel gösterir.
+- RAWG anahtarı API sözleşmesi gereği outbound query'de taşınır; uygulama request URL'ini loglamaz,
+  exception cause'ını dışarı vermez. Ters proxy/access-log kullanılmaması operasyonel gerekliliktir.
 - TMDB ve RAWG attribution'ı istemcide görünür; sağlayıcı kullanım koşulları kişisel/ticari
   olmayan kullanım için kontrol edilir.
 

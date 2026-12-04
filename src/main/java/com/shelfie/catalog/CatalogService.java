@@ -119,7 +119,11 @@ public class CatalogService {
     return new CatalogSearchResult(List.copyOf(merged), List.copyOf(warnings));
   }
 
-  public CatalogEntry resolve(Provider provider, CatalogType mediaType, String externalId) {
+  /**
+   * Resolves the provider details outside any database transaction. The caller then commits the
+   * short catalog write together with its own write inside a transaction.
+   */
+  public CatalogDraft prepare(Provider provider, CatalogType mediaType, String externalId) {
     if (externalId == null || externalId.isBlank() || externalId.length() > 128) {
       throw new CatalogValidationException("Geçersiz katalog kimliği.");
     }
@@ -133,10 +137,23 @@ public class CatalogService {
     }
     java.util.Optional<CatalogEntry> cached = repository.find(provider, mediaType, externalId);
     if (cached.isPresent()) {
-      return cached.get();
+      return new CatalogDraft(cached.get(), null);
     }
     ProviderDetails details = catalogProvider.details(mediaType, externalId);
-    return repository.upsert(details.item(), details.metadataJson(), Instant.now(clock));
+    return new CatalogDraft(null, details);
+  }
+
+  /** Short database-only commit; call inside the caller's transaction. */
+  public CatalogEntry commit(CatalogDraft draft) {
+    if (draft.cached() != null) {
+      return draft.cached();
+    }
+    return repository.upsert(
+        draft.details().item(), draft.details().metadataJson(), Instant.now(clock));
+  }
+
+  public CatalogEntry resolve(Provider provider, CatalogType mediaType, String externalId) {
+    return commit(prepare(provider, mediaType, externalId));
   }
 
   private record ProviderCall(CatalogProvider provider, CatalogType type) {}

@@ -6,11 +6,13 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 import com.shelfie.accounts.auth.AuthIntegrationTestSupport;
+import com.shelfie.catalog.CatalogDraft;
 import com.shelfie.catalog.CatalogItem;
 import com.shelfie.catalog.CatalogRepository;
 import com.shelfie.catalog.CatalogService;
 import com.shelfie.catalog.CatalogType;
 import com.shelfie.catalog.Provider;
+import com.shelfie.catalog.ProviderDetails;
 import com.shelfie.library.LibraryDtos.AddRequest;
 import java.time.Instant;
 import java.util.UUID;
@@ -36,7 +38,10 @@ class LibraryTransactionTest extends AuthIntegrationTestSupport {
     CatalogItem item =
         new CatalogItem(
             Provider.TMDB, CatalogType.MOVIE, "rollback-test", "Rollback", 2024, null, null);
-    when(catalogService.resolve(Provider.TMDB, CatalogType.MOVIE, "rollback-test"))
+    CatalogDraft draft = new CatalogDraft(null, new ProviderDetails(item, "{}"));
+    when(catalogService.prepare(Provider.TMDB, CatalogType.MOVIE, "rollback-test"))
+        .thenReturn(draft);
+    when(catalogService.commit(draft))
         .thenAnswer(invocation ->
             catalogRepository.upsert(item, "{}", Instant.parse("2026-01-01T00:00:00Z")));
 

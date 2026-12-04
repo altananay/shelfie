@@ -6,6 +6,7 @@ import static org.mockito.ArgumentMatchers.isNull;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -16,6 +17,7 @@ import com.shelfie.catalog.CatalogSearchResult;
 import com.shelfie.catalog.CatalogService;
 import com.shelfie.catalog.CatalogType;
 import com.shelfie.catalog.Provider;
+import com.shelfie.catalog.ProviderNotFoundException;
 import java.util.List;
 import java.util.UUID;
 import org.junit.jupiter.api.Tag;
@@ -25,6 +27,7 @@ import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Import;
 import org.springframework.context.annotation.Primary;
+import org.springframework.http.MediaType;
 
 @Tag("integration")
 @Import(SearchIntegrationTest.Config.class)
@@ -62,6 +65,26 @@ class SearchIntegrationTest extends AuthIntegrationTestSupport {
   @Test
   void searchRequiresAuthentication() throws Exception {
     mockMvc.perform(get("/v1/search?q=matrix")).andExpect(status().isUnauthorized());
+  }
+
+  @Test
+  void mapsProviderNotFoundTo404OnAdd() throws Exception {
+    TokenResponse tokens = setup();
+    when(catalogService.prepare(
+            org.mockito.ArgumentMatchers.any(),
+            org.mockito.ArgumentMatchers.any(),
+            org.mockito.ArgumentMatchers.any()))
+        .thenThrow(new ProviderNotFoundException("missing"));
+
+    mockMvc
+        .perform(
+            post("/v1/library")
+                .header("Authorization", bearer(tokens))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(
+                    "{\"provider\":\"tmdb\",\"mediaType\":\"movie\",\"externalId\":\"missing\"}"))
+        .andExpect(status().isNotFound())
+        .andExpect(jsonPath("$.code").value("NOT_FOUND"));
   }
 
   private UUID seedCatalog(String externalId, String title) {

@@ -1,6 +1,6 @@
 package com.shelfie.library;
 
-import com.shelfie.catalog.CatalogEntry;
+import com.shelfie.catalog.CatalogDraft;
 import com.shelfie.catalog.CatalogItem;
 import com.shelfie.catalog.CatalogSearchResult;
 import com.shelfie.catalog.CatalogService;
@@ -13,34 +13,26 @@ import com.shelfie.library.LibraryDtos.SearchResponse;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
-import org.springframework.dao.DuplicateKeyException;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class LibraryService {
 
   private final CatalogService catalog;
   private final LibraryRepository repository;
+  private final LibraryWriter writer;
 
-  public LibraryService(CatalogService catalog, LibraryRepository repository) {
+  public LibraryService(
+      CatalogService catalog, LibraryRepository repository, LibraryWriter writer) {
     this.catalog = catalog;
     this.repository = repository;
+    this.writer = writer;
   }
 
-  @Transactional
   public LibraryItem add(UUID userId, AddRequest request) {
-    CatalogEntry catalogEntry =
-        catalog.resolve(request.provider(), request.mediaType(), request.externalId());
-    try {
-      UUID entryId = repository.insert(userId, catalogEntry.id());
-      return repository
-          .findById(userId, entryId)
-          .map(LibraryService::toItem)
-          .orElseThrow(LibraryNotFoundException::new);
-    } catch (DuplicateKeyException exception) {
-      throw new LibraryEntryExistsException();
-    }
+    CatalogDraft draft =
+        catalog.prepare(request.provider(), request.mediaType(), request.externalId());
+    return writer.add(userId, draft);
   }
 
   public SearchResponse search(UUID userId, String query, String typeValue, int limit) {
@@ -108,7 +100,7 @@ public class LibraryService {
     }
   }
 
-  private static LibraryItem toItem(LibraryEntry entry) {
+  static LibraryItem toItem(LibraryEntry entry) {
     CatalogItem item = entry.item();
     return new LibraryItem(
         entry.id(),

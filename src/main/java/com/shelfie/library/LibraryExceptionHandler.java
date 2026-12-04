@@ -2,6 +2,7 @@ package com.shelfie.library;
 
 import com.shelfie.catalog.CatalogValidationException;
 import com.shelfie.catalog.ProviderException;
+import com.shelfie.catalog.ProviderNotFoundException;
 import com.shelfie.catalog.ProviderUnavailableException;
 import jakarta.validation.ConstraintViolationException;
 import org.springframework.http.HttpStatus;
@@ -17,6 +18,11 @@ public class LibraryExceptionHandler {
   @ExceptionHandler(ProviderUnavailableException.class)
   public ResponseEntity<ProblemDetail> providerUnavailable(ProviderUnavailableException exception) {
     return problem(HttpStatus.SERVICE_UNAVAILABLE, "PROVIDER_UNAVAILABLE", exception.getMessage());
+  }
+
+  @ExceptionHandler(ProviderNotFoundException.class)
+  public ResponseEntity<ProblemDetail> providerNotFound(ProviderNotFoundException exception) {
+    return problem(HttpStatus.NOT_FOUND, "NOT_FOUND", "Katalog kaydı bulunamadı.");
   }
 
   @ExceptionHandler(ProviderException.class)
