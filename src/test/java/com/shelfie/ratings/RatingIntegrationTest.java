@@ -10,6 +10,7 @@ import java.util.UUID;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.dao.DataIntegrityViolationException;
 
 @Tag("integration")
 class RatingIntegrationTest extends AuthIntegrationTestSupport {
@@ -50,6 +51,28 @@ class RatingIntegrationTest extends AuthIntegrationTestSupport {
         .isInstanceOf(RatingValidationException.class);
     assertThatThrownBy(() -> ratings.save(entryId, null, "x".repeat(2001)))
         .isInstanceOf(RatingValidationException.class);
+  }
+
+  @Test
+  void databaseChecksRejectInvalidRatingRows() throws Exception {
+    setup();
+    UUID entryId = seedEntry();
+
+    assertThatThrownBy(() ->
+            jdbc.update("INSERT INTO ratings (library_entry_id, score) VALUES (?, 8.3)", entryId))
+        .isInstanceOf(DataIntegrityViolationException.class);
+    assertThatThrownBy(() ->
+            jdbc.update("INSERT INTO ratings (library_entry_id, score) VALUES (?, 10.5)", entryId))
+        .isInstanceOf(DataIntegrityViolationException.class);
+    assertThatThrownBy(() ->
+            jdbc.update(
+                "INSERT INTO ratings (library_entry_id, review) VALUES (?, ?)",
+                entryId,
+                "x".repeat(2001)))
+        .isInstanceOf(DataIntegrityViolationException.class);
+    assertThatThrownBy(
+            () -> jdbc.update("INSERT INTO ratings (library_entry_id) VALUES (?)", entryId))
+        .isInstanceOf(DataIntegrityViolationException.class);
   }
 
   @Test

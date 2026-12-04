@@ -62,6 +62,52 @@ struct LibraryDetailViewModelTests {
   }
 
   @Test
+  func refreshesTheTokenOn401AndRetriesLoad() async {
+    let client = FakeCatalogClient()
+    client.detailResults = [.failure(.unauthorized), .success(.fixture)]
+    let viewModel = LibraryDetailViewModel(
+      client: client,
+      accessToken: "expired",
+      entryID: UUID(uuidString: "00000000-0000-0000-0000-000000000603")!,
+      refresh: { "fresh" })
+
+    await viewModel.load()
+
+    #expect(viewModel.detail != nil)
+    #expect(viewModel.error == nil)
+  }
+
+  @Test
+  func saveFailureSurfacesAnError() async {
+    let client = FakeCatalogClient()
+    client.updateDetailResults = [.failure(.server)]
+    let viewModel = LibraryDetailViewModel(
+      client: client,
+      accessToken: "token",
+      entryID: UUID(uuidString: "00000000-0000-0000-0000-000000000603")!)
+
+    let saved = await viewModel.save()
+
+    #expect(saved == false)
+    #expect(viewModel.error == .server)
+  }
+
+  @Test
+  func trimsTheReviewBeforeSending() async {
+    let client = FakeCatalogClient()
+    client.updateDetailResults = [.success(.fixture)]
+    let viewModel = LibraryDetailViewModel(
+      client: client,
+      accessToken: "token",
+      entryID: UUID(uuidString: "00000000-0000-0000-0000-000000000603")!)
+    viewModel.review = "  Harika  "
+
+    _ = await viewModel.save()
+
+    #expect(client.lastDetailReview == "Harika")
+  }
+
+  @Test
   func clearsRatingBeforeSave() async {
     let client = FakeCatalogClient()
     client.updateDetailResults = [.success(.fixture)]

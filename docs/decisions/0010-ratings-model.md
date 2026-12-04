@@ -17,6 +17,9 @@ tek kayıt var; puanı olmayan kayıtlar da geçerli. Tasarım 8.5 gibi yarım p
 - Liste puanı döner; `sort=rating` v1’de filtreli kayıtlar + batch rating map ile uygulama
   tarafında sıralanır (kişisel ölçek). Puanı olmayanlar sonda.
 - Artı/eksi listeleri bu modelin dışında; 0006.
+- Eşzamanlı detay kayıtlarında **last-write-wins**; optimistic locking v1’de yok. Tek hesap ve
+  düşük eşzamanlılık için kabul; çakışma tespiti gerekirse sonraki dilimde version/updated_at
+  koşulu eklenir.
 
 ## Consequences
 - Puanı olmayan kayıt “Puan verilmedi” gösterir; 0.0 gerçek bir puan olarak korunur.

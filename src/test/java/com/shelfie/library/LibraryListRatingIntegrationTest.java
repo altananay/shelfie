@@ -39,6 +39,30 @@ class LibraryListRatingIntegrationTest extends AuthIntegrationTestSupport {
   }
 
   @Test
+  void breaksRatingTiesByNewestAndPaginates() throws Exception {
+    TokenResponse tokens = setup();
+    UUID userId =
+        jdbc.queryForObject(
+            "SELECT id FROM users WHERE username = 'alice'",
+            (rs, rowNum) -> rs.getObject(1, UUID.class));
+    seed(userId, "older-high", "Older high", "2026-01-01T00:00:00Z", 9.0);
+    UUID newest = seed(userId, "newer-high", "Newer high", "2026-01-02T00:00:00Z", 9.0);
+    seed(userId, "lower", "Lower", "2026-01-03T00:00:00Z", 7.0);
+
+    mockMvc
+        .perform(get("/v1/library?sort=rating&limit=1").header("Authorization", bearer(tokens)))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.total").value(3))
+        .andExpect(jsonPath("$.items[0].id").value(newest.toString()));
+
+    mockMvc
+        .perform(
+            get("/v1/library?sort=rating&offset=1&limit=1").header("Authorization", bearer(tokens)))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.total").value(3));
+  }
+
+  @Test
   void rejectsAnUnknownSortValue() throws Exception {
     TokenResponse tokens = setup();
     mockMvc

@@ -30,4 +30,5 @@ step 7). Nothing lands here without that decision; noise is rejected in the tria
 
 
 - **B-14** — TMDB/RAWG kaynak etiketleri/attribution UI'dan kullanıcı kararıyla kaldırıldı; lisans koşulları için risk — Source: spec 0004 AC-8/AC-10 + ADR 0009 (2026-12-05) — Severity: Medium (dağıtım öncesi) — Recommendation: App Store/ticari dağıtım öncesi TMDB/RAWG attribution'ı yeniden ekle veya lisans al; kişisel/dağıtılmayan kullanımda kal — Deferred by: altananay, 2026-12-05, kişisel kullanım kararı.
+- **B-15** — CI macOS simülatöründe bir kez “Application failed preflight checks / Busy” görüldü; kod/test değil runner flaky — Source: 0005 check @3dbf19c (2026-12-05) — Severity: Low — Recommendation: aynı job’u yeniden çalıştır; gerekirse simulator boot/retry adımı ekle — Deferred by: altananay, 2026-12-05, CI gözlemi.
 - **B-13** — Auth ve oturum açık kabuk için karanlık tema tasarımı yok; B-12 açık temayı sabitler — Source: spec 0003, clarify (2026-12-04) — Severity: Low — Recommendation: karanlık palet + sistem teması desteği; B-12 sonrası ayrı design pass — Deferred by: altananay, 2026-12-04, tasarım geçişi.

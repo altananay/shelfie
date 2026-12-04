@@ -1,6 +1,7 @@
 package com.shelfie.library;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -44,6 +45,58 @@ class LibraryDetailIntegrationTest extends AuthIntegrationTestSupport {
         .andExpect(status().isOk())
         .andExpect(jsonPath("$.rating").value(8.5))
         .andExpect(jsonPath("$.review").value("Çok iyi"));
+  }
+
+  @Test
+  void acceptsRatingOnlyAndReviewOnly() throws Exception {
+    TokenResponse tokens = setup();
+    UUID ratingOnly = seedEntry("rating-only", "Dune", "planned");
+    UUID reviewOnly = seedEntry("review-only", "Dune Messiah", "planned");
+
+    mockMvc
+        .perform(
+            put("/v1/library/" + ratingOnly)
+                .header("Authorization", bearer(tokens))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"status\":\"completed\",\"rating\":7.0}"))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.rating").value(7.0))
+        .andExpect(jsonPath("$.review").doesNotExist());
+
+    mockMvc
+        .perform(
+            put("/v1/library/" + reviewOnly)
+                .header("Authorization", bearer(tokens))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"status\":\"planned\",\"review\":\"Yorum\"}"))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.rating").doesNotExist())
+        .andExpect(jsonPath("$.review").value("Yorum"));
+  }
+
+  @Test
+  void rejectsAReviewLongerThanTheLimit() throws Exception {
+    TokenResponse tokens = setup();
+    UUID entryId = seedEntry("long-review", "Dune", "planned");
+    mockMvc
+        .perform(
+            put("/v1/library/" + entryId)
+                .header("Authorization", bearer(tokens))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"status\":\"planned\",\"review\":\"" + "x".repeat(2001) + "\"}"))
+        .andExpect(status().isBadRequest());
+  }
+
+  @Test
+  void deletedAccountTokenCannotReadTheDetail() throws Exception {
+    TokenResponse tokens = setup();
+    UUID entryId = seedEntry("deleted-account", "Dune", "planned");
+    mockMvc
+        .perform(delete("/v1/account").header("Authorization", bearer(tokens)))
+        .andExpect(status().isNoContent());
+    mockMvc
+        .perform(get("/v1/library/" + entryId).header("Authorization", bearer(tokens)))
+        .andExpect(status().isNotFound());
   }
 
   @Test
