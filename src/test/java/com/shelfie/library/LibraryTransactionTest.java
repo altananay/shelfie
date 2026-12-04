@@ -23,7 +23,6 @@ import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Import;
 import org.springframework.context.annotation.Primary;
-import org.springframework.dao.DataIntegrityViolationException;
 
 @Tag("integration")
 @Import(LibraryTransactionTest.Config.class)
@@ -49,7 +48,7 @@ class LibraryTransactionTest extends AuthIntegrationTestSupport {
             libraryService.add(
                 UUID.randomUUID(),
                 new AddRequest(Provider.TMDB, CatalogType.MOVIE, "rollback-test")))
-        .isInstanceOf(DataIntegrityViolationException.class);
+        .isInstanceOf(LibraryUnauthorizedException.class);
 
     assertThat(jdbc.queryForObject("SELECT count(*) FROM catalog_entries", Integer.class)).isZero();
     assertThat(jdbc.queryForObject("SELECT count(*) FROM library_entries", Integer.class)).isZero();

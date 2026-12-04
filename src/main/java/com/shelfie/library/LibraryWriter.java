@@ -4,6 +4,7 @@ import com.shelfie.catalog.CatalogDraft;
 import com.shelfie.catalog.CatalogEntry;
 import com.shelfie.catalog.CatalogService;
 import java.util.UUID;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -31,6 +32,8 @@ public class LibraryWriter {
           .orElseThrow(LibraryNotFoundException::new);
     } catch (DuplicateKeyException exception) {
       throw new LibraryEntryExistsException();
+    } catch (DataIntegrityViolationException exception) {
+      throw new LibraryUnauthorizedException();
     }
   }
 }

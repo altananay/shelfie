@@ -103,6 +103,40 @@ struct CatalogViewModelTests {
   }
 
   @Test
+  func staleLibraryResponseDoesNotReplaceTheNewFilter() async {
+    let client = FakeCatalogClient()
+    let secondItem = LibraryItem(
+      id: UUID(uuidString: "00000000-0000-0000-0000-000000000605")!,
+      provider: .tmdb,
+      mediaType: .tv,
+      externalId: "605",
+      title: "Severance",
+      year: 2022,
+      creator: nil,
+      coverUrl: nil,
+      status: .planned,
+      addedAt: "2026-01-03T00:00:00Z",
+      updatedAt: "2026-01-03T00:00:00Z"
+    )
+    client.libraryResults = [
+      .success(LibraryListResponse(items: [.fixture], offset: 0, limit: 50, total: 1)),
+      .success(LibraryListResponse(items: [secondItem], offset: 0, limit: 50, total: 1)),
+    ]
+    client.libraryDelays = [.milliseconds(150), nil]
+    let viewModel = LibraryViewModel(client: client, accessToken: "token")
+
+    let first = Task { await viewModel.load() }
+    while client.libraryCalls == 0 {
+      await Task.yield()
+    }
+    let second = Task { await viewModel.load() }
+    await second.value
+    await first.value
+
+    #expect(viewModel.items.first?.title == "Severance")
+  }
+
+  @Test
   func libraryLoadsTheNextPage() async {
     let client = FakeCatalogClient()
     client.libraryResults = [
@@ -149,5 +183,6 @@ struct CatalogViewModelTests {
 
     #expect(viewModel.items.isEmpty)
     #expect(!viewModel.canSearch)
+    #expect(client.searchCalls == 0)
   }
 }

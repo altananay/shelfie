@@ -8,6 +8,7 @@ import jakarta.validation.ConstraintViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
@@ -59,6 +60,12 @@ public class LibraryExceptionHandler {
   @ExceptionHandler(ConstraintViolationException.class)
   public ResponseEntity<ProblemDetail> constraint(ConstraintViolationException exception) {
     return problem(HttpStatus.BAD_REQUEST, "VALIDATION_FAILED", "İstek doğrulanamadı.");
+  }
+
+  @ExceptionHandler(MissingServletRequestParameterException.class)
+  public ResponseEntity<ProblemDetail> missingParameter(
+      MissingServletRequestParameterException exception) {
+    return problem(HttpStatus.BAD_REQUEST, "INVALID_REQUEST", "Zorunlu parametre eksik.");
   }
 
   private static ResponseEntity<ProblemDetail> problem(

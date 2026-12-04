@@ -12,6 +12,7 @@ final class LibraryViewModel {
   private(set) var items: [ShelfieKit.LibraryItem] = []
   private(set) var total = 0
   private var nextOffset = 0
+  private var requestGeneration = 0
   private(set) var isLoading = false
   private(set) var error: CatalogError?
   var typeFilter: MediaType?
@@ -28,21 +29,28 @@ final class LibraryViewModel {
   }
 
   func load() async {
+    requestGeneration += 1
+    let generation = requestGeneration
     isLoading = true
     error = nil
-    defer { isLoading = false }
     do {
       let response = try await run { token in
         try await client.library(
           type: typeFilter, status: statusFilter, offset: 0, limit: 50, accessToken: token)
       }
+      guard generation == requestGeneration else { return }
       items = response.items
       total = response.total
       nextOffset = response.offset + response.items.count
     } catch let catalogError as CatalogError {
+      guard generation == requestGeneration else { return }
       error = catalogError
     } catch {
+      guard generation == requestGeneration else { return }
       self.error = .server
+    }
+    if generation == requestGeneration {
+      isLoading = false
     }
   }
 
@@ -52,22 +60,29 @@ final class LibraryViewModel {
 
   func loadMore() async {
     guard hasMore, !isLoading else { return }
+    requestGeneration += 1
+    let generation = requestGeneration
     isLoading = true
     error = nil
-    defer { isLoading = false }
     do {
       let response = try await run { token in
         try await client.library(
           type: typeFilter, status: statusFilter, offset: nextOffset, limit: 50,
           accessToken: token)
       }
+      guard generation == requestGeneration else { return }
       items.append(contentsOf: response.items)
       total = response.total
       nextOffset = response.offset + response.items.count
     } catch let catalogError as CatalogError {
+      guard generation == requestGeneration else { return }
       error = catalogError
     } catch {
+      guard generation == requestGeneration else { return }
       self.error = .server
+    }
+    if generation == requestGeneration {
+      isLoading = false
     }
   }
 

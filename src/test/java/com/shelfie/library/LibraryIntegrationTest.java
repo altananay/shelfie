@@ -134,6 +134,18 @@ class LibraryIntegrationTest extends AuthIntegrationTestSupport {
   @Test
   void requiresAuthentication() throws Exception {
     mockMvc.perform(get("/v1/library")).andExpect(status().isUnauthorized());
+    mockMvc
+        .perform(
+            post("/v1/library")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"provider\":\"tmdb\",\"mediaType\":\"movie\",\"externalId\":\"603\"}"))
+        .andExpect(status().isUnauthorized());
+    mockMvc
+        .perform(
+            patch("/v1/library/00000000-0000-0000-0000-000000000603")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"status\":\"completed\"}"))
+        .andExpect(status().isUnauthorized());
   }
 
   @Test
@@ -141,7 +153,8 @@ class LibraryIntegrationTest extends AuthIntegrationTestSupport {
     TokenResponse tokens = setup();
     mockMvc
         .perform(get("/v1/search").header("Authorization", bearer(tokens)))
-        .andExpect(status().isBadRequest());
+        .andExpect(status().isBadRequest())
+        .andExpect(jsonPath("$.code").value("INVALID_REQUEST"));
   }
 
   @Test
@@ -163,6 +176,14 @@ class LibraryIntegrationTest extends AuthIntegrationTestSupport {
 
     assertThat(jdbc.queryForObject("SELECT count(*) FROM library_entries", Integer.class)).isZero();
     assertThat(jdbc.queryForObject("SELECT count(*) FROM catalog_entries", Integer.class)).isOne();
+
+    mockMvc
+        .perform(
+            post("/v1/library")
+                .header("Authorization", bearer(tokens))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"provider\":\"tmdb\",\"mediaType\":\"movie\",\"externalId\":\"603\"}"))
+        .andExpect(status().isUnauthorized());
   }
 
   private UUID seedMovie() {

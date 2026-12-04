@@ -60,10 +60,13 @@ final class FakeCatalogClient: CatalogProviding, @unchecked Sendable {
   var addResults: [Result<LibraryItem, CatalogError>] = [.success(.fixture)]
   var updateResults: [Result<LibraryItem, CatalogError>] = [.success(.fixture)]
   var searchThrowsCancellation = false
+  var libraryDelays: [Duration?] = []
 
   private(set) var lastSearchType: MediaType?
+  private(set) var searchCalls = 0
   private(set) var lastLibraryType: MediaType?
   private(set) var lastLibraryStatus: LibraryStatus?
+  private(set) var libraryCalls = 0
   private(set) var addCalls = 0
   private(set) var lastAddAccessToken: String?
 
@@ -71,6 +74,7 @@ final class FakeCatalogClient: CatalogProviding, @unchecked Sendable {
     query: String, type: MediaType?, limit: Int, accessToken: String
   ) async throws -> SearchResponse {
     lastSearchType = type
+    searchCalls += 1
     if searchThrowsCancellation {
       throw CancellationError()
     }
@@ -82,7 +86,13 @@ final class FakeCatalogClient: CatalogProviding, @unchecked Sendable {
   ) async throws -> LibraryListResponse {
     lastLibraryType = type
     lastLibraryStatus = status
-    return try pop(&libraryResults)
+    libraryCalls += 1
+    let result = try pop(&libraryResults)
+    let delay = libraryDelays.isEmpty ? nil : libraryDelays.removeFirst()
+    if let delay {
+      try? await Task.sleep(for: delay)
+    }
+    return result
   }
 
   func add(

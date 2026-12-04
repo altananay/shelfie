@@ -64,22 +64,64 @@ class CatalogProviderClientsTest {
       assertThat(items.get(0).externalId()).isEqualTo("/works/OL1W");
       assertThat(items.get(0).creator()).isEqualTo("Frank Herbert");
       assertThat(items.get(0).coverUrl()).contains("covers.openlibrary.org");
+
+      ProviderDetails details = client.details(CatalogType.BOOK, "/works/OL1W");
+      assertThat(details.item().title()).isEqualTo("Dune");
+      assertThat(details.item().creator()).isEqualTo("Frank Herbert");
+    }
+  }
+
+  @Test
+  void tmdbTvSearchAndDetailsAreNormalized() throws Exception {
+    try (ProviderHttpServer server =
+        new ProviderHttpServer((path, query) -> {
+          if (path.endsWith("/search/tv")) {
+            return """
+            {"results":[{"id":1396,"name":"Breaking Bad","first_air_date":"2008-01-20",
+            "poster_path":"/bb.jpg"}]}
+            """;
+          }
+          if (path.endsWith("/tv/1396")) {
+            return """
+            {"id":1396,"name":"Breaking Bad","first_air_date":"2008-01-20",
+             "poster_path":"/bb.jpg","created_by":[{"name":"Vince Gilligan"}]}
+            """;
+          }
+          return "{}";
+        })) {
+      TmdbProviderClient client =
+          new TmdbProviderClient(properties(server.baseUrl(), "token", null));
+      List<CatalogItem> items = client.search("breaking", CatalogType.TV, 10);
+      assertThat(items.get(0).mediaType()).isEqualTo(CatalogType.TV);
+      assertThat(items.get(0).title()).isEqualTo("Breaking Bad");
+      ProviderDetails details = client.details(CatalogType.TV, "1396");
+      assertThat(details.item().creator()).isEqualTo("Vince Gilligan");
     }
   }
 
   @Test
   void rawgSearchAndMissingKeyBehave() throws Exception {
     try (ProviderHttpServer server =
-        new ProviderHttpServer((path, query) ->
-            """
-            {"results":[{"id":3328,"name":"The Witcher 3","released":"2015-05-19",
-            "background_image":"https://img/rawg.jpg"}]}
-            """)) {
+        new ProviderHttpServer((path, query) -> {
+          if (path.equals("/games/3328")) {
+            return """
+            {"id":3328,"name":"The Witcher 3","released":"2015-05-19",
+             "background_image":"https://img/rawg.jpg",
+             "developers":[{"name":"CD Projekt Red"}]}
+            """;
+          }
+          return """
+          {"results":[{"id":3328,"name":"The Witcher 3","released":"2015-05-19",
+          "background_image":"https://img/rawg.jpg"}]}
+          """;
+        })) {
       RawgProviderClient client =
           new RawgProviderClient(properties(server.baseUrl(), null, "rawg-key"));
       List<CatalogItem> items = client.search("witcher", CatalogType.GAME, 10);
       assertThat(items.get(0).title()).isEqualTo("The Witcher 3");
       assertThat(items.get(0).year()).isEqualTo(2015);
+      ProviderDetails details = client.details(CatalogType.GAME, "3328");
+      assertThat(details.item().creator()).isEqualTo("CD Projekt Red");
     }
 
     RawgProviderClient withoutKey =
@@ -106,6 +148,29 @@ class CatalogProviderClientsTest {
       org.assertj.core.api.Assertions.assertThatThrownBy(
               () -> client.details(CatalogType.MOVIE, "missing"))
           .isInstanceOf(ProviderNotFoundException.class);
+    } finally {
+      server.stop(0);
+    }
+  }
+
+  @Test
+  void mapsProvider503ToUnavailableError() throws Exception {
+    HttpServer server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
+    server.createContext(
+        "/",
+        exchange -> {
+          exchange.sendResponseHeaders(503, -1);
+          exchange.close();
+        });
+    server.start();
+    try {
+      TmdbProviderClient client =
+          new TmdbProviderClient(
+              properties("http://127.0.0.1:" + server.getAddress().getPort(), "token", null));
+      org.assertj.core.api.Assertions.assertThatThrownBy(
+              () -> client.search("matrix", CatalogType.MOVIE, 10))
+          .isInstanceOf(ProviderException.class)
+          .isNotInstanceOf(ProviderNotFoundException.class);
     } finally {
       server.stop(0);
     }
