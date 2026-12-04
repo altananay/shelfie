@@ -5,10 +5,4 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 
 @ConfigurationProperties("shelfie.catalog")
 public record CatalogProperties(
-    String tmdbAccessToken,
-    String rawgApiKey,
-    String openLibraryUserAgent,
-    Duration timeout,
-    String tmdbBaseUrl,
-    String openLibraryBaseUrl,
-    String rawgBaseUrl) {}
+    Duration timeout, String tmdbBaseUrl, String openLibraryBaseUrl, String rawgBaseUrl) {}

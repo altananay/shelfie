@@ -20,7 +20,7 @@ ve tek puan kuralı senkron ve deterministik kalmalıdır.
 | `library` | Kullanıcı-eser kaydı, durum, arama kompozisyonu, ekleme/listeleme | `library_entries`; `catalog`'a bağımlı |
 | `ratings` | Puan ve yorum | `ratings` |
 | `lists` | Ranked/collection listeler, sıralama | `lists`, `list_items` |
-| `shared` | Ortak tipler ve altyapı: kimlik tipleri, `MediaType`, `Clock`, hata kodları | — (tablo sahibi değil) |
+| `shared` | Ortak tipler/altyapı: kimlik tipleri, `MediaType`, `Clock`, hata kodları, DB parametreleri | `parameters` |
 
 İzinli bağımlılıklar:
 

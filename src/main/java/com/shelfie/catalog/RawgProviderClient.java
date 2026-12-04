@@ -10,11 +10,11 @@ import tools.jackson.databind.JsonNode;
 @Component
 class RawgProviderClient extends RestCatalogProvider {
 
-  private final CatalogProperties properties;
+  private final CatalogCredentials credentials;
 
-  RawgProviderClient(CatalogProperties properties) {
-    super(properties.rawgBaseUrl(), "Shelfie/0.1", properties.timeout(), null);
-    this.properties = properties;
+  RawgProviderClient(CatalogProperties properties, CatalogCredentials credentials) {
+    super(properties.rawgBaseUrl(), properties.timeout());
+    this.credentials = credentials;
   }
 
   @Override
@@ -29,7 +29,7 @@ class RawgProviderClient extends RestCatalogProvider {
 
   @Override
   public List<CatalogItem> search(String query, CatalogType type, int limit) {
-    requireKey();
+    String key = requireKey();
     if (type != CatalogType.GAME) {
       throw new ProviderException("RAWG yalnız oyun destekler.");
     }
@@ -40,7 +40,7 @@ class RawgProviderClient extends RestCatalogProvider {
               .uri(builder ->
                   builder
                       .path("/games")
-                      .queryParam("key", properties.rawgApiKey())
+                      .queryParam("key", key)
                       .queryParam("search", query)
                       .queryParam("page_size", limit)
                       .queryParam("search_precise", true)
@@ -72,7 +72,7 @@ class RawgProviderClient extends RestCatalogProvider {
 
   @Override
   public ProviderDetails details(CatalogType type, String externalId) {
-    requireKey();
+    String key = requireKey();
     if (type != CatalogType.GAME) {
       throw new ProviderException("RAWG yalnız oyun destekler.");
     }
@@ -80,11 +80,7 @@ class RawgProviderClient extends RestCatalogProvider {
       JsonNode node =
           client
               .get()
-              .uri(builder ->
-                  builder
-                      .path("/games/{id}")
-                      .queryParam("key", properties.rawgApiKey())
-                      .build(externalId))
+              .uri(builder -> builder.path("/games/{id}").queryParam("key", key).build(externalId))
               .retrieve()
               .body(JsonNode.class);
       if (node == null) {
@@ -121,10 +117,12 @@ class RawgProviderClient extends RestCatalogProvider {
         nullIfBlank(text(node, "background_image")));
   }
 
-  private void requireKey() {
-    if (properties.rawgApiKey() == null || properties.rawgApiKey().isBlank()) {
+  private String requireKey() {
+    String key = credentials.rawgApiKey();
+    if (key == null || key.isBlank()) {
       throw new ProviderException("RAWG anahtarı tanımlı değil.");
     }
+    return key.trim();
   }
 
   private static ProviderException providerFailure(

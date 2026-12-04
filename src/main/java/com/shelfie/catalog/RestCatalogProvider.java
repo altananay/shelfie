@@ -11,21 +11,17 @@ abstract class RestCatalogProvider implements CatalogProvider {
   protected final RestClient client;
   protected final Duration timeout;
 
-  protected RestCatalogProvider(
-      String baseUrl, String userAgent, Duration timeout, String authorization) {
+  protected RestCatalogProvider(String baseUrl, Duration timeout) {
     this.timeout = timeout == null ? Duration.ofSeconds(4) : timeout;
     HttpClient httpClient = HttpClient.newBuilder().connectTimeout(this.timeout).build();
     JdkClientHttpRequestFactory requestFactory = new JdkClientHttpRequestFactory(httpClient);
     requestFactory.setReadTimeout(this.timeout);
-    RestClient.Builder builder =
+    this.client =
         RestClient.builder()
             .baseUrl(baseUrl)
             .requestFactory(requestFactory)
-            .defaultHeader("User-Agent", userAgent);
-    if (authorization != null && !authorization.isBlank()) {
-      builder.defaultHeader("Authorization", authorization);
-    }
-    this.client = builder.build();
+            .defaultHeader("User-Agent", "Shelfie/0.1")
+            .build();
   }
 
   protected JsonNode get(

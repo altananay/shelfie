@@ -31,8 +31,10 @@ yalnız backend env'inde; iOS hiçbir sağlayıcı anahtarı taşımaz.
   kütüphanede varsa "Eklendi" görünür.
 - R7 — Sağlayıcı hatası: en az bir sağlayıcı yanıt verirse sonuçlar + `warnings`; hepsi başarısızsa
   `503 PROVIDER_UNAVAILABLE`; başarısız eklemede yarım catalog/library kaydı yok. Zaman aşımı 4 s.
-- R8 — Anahtar güvenliği: `TMDB_ACCESS_TOKEN` / `RAWG_API_KEY` yalnız backend env'inde; loglarda,
-  hata yanıtlarında ve iOS'ta yok. Open Library anahtarsız; User-Agent uygulama adı içerir.
+- R8 — Sağlayıcı anahtarları **`parameters` (id, name, value)** tablosunda; backend her sağlayıcı
+  çağrısında DB'den dinamik okur (cache yok), env kullanmaz. `tmdb_access_token`, `rawg_api_key`;
+  Open Library anahtarsız, `open_library_user_agent` opsiyonel. Değerler iOS'ta, logda, hata
+  yanıtında ve API'de yok; tablo yalnız yerel DB erişimiyle okunur/yazılır.
 - R9 — iOS ana kabuğu iki sekme: **Kütüphane** ve **Ara**; Listeler/En İyiler bu dilimde yok (ölü
   sekme gösterilmez). Açık tema/auth kabuğu korunur; hesap menüsü erişilebilir.
 - R10 — Veri bütünlüğü: `catalog_entries` `(provider, media_type, external_id)` tekil;
@@ -61,14 +63,15 @@ yalnız backend env'inde; iOS hiçbir sağlayıcı anahtarı taşımaz.
   Books, çevrimdışı kuyruk, arka plan yenileme, metadata düzenleme, çoklu kullanıcı.
 - **Provider kapsamı:** TMDB film+dizi, Open Library kitap, RAWG oyun. Anahtarlar ücretsiz kişisel
   kullanım; attribution zorunlu (TMDB/RAWG); ticari dağıtım yok.
-- **Veri:** PostgreSQL 18, Flyway; yeni migration mevcut V1/V2'nin üzerine. API offset pagination.
+- **Veri:** PostgreSQL 18, Flyway; V3 katalog/kütüphane, V4 `parameters`. API offset pagination.
+  Parametre değerleri yerel DB'de düz metin; DB erişimi güven sınırıdır, API'ye açılmaz.
 - **Test:** CI'da gerçek sağlayıcı çağrısı yok; adapter'lar stub/fixture ile test edilir. Canlı
   doğrulama anahtarlarla manuel.
 - **Kapsam sınırı:** 0004 tek dilim; 10 AC. Puan/yorum ve listeler ayrı spec.
 
 ## Acceptance criteria
 - [ ] AC-1 — Tümü/Film/Dizi/Kitap/Oyun araması normalize sonuç döner; 2 karakterden kısa sorgu istek atmaz; boş/yükleniyor/sonuç yok durumları görünür.
-- [ ] AC-2 — Film/dizi TMDB, kitap Open Library, oyun RAWG'den gelir; sağlayıcı anahtarları yalnız backend env'indedir ve istemci/log/yanıtta görünmez.
+- [ ] AC-2 — Film/dizi TMDB, kitap Open Library, oyun RAWG'den gelir; anahtarlar `parameters` tablosundan dinamik okunur; env/iOS/log/yanıt/API'de görünmez.
 - [ ] AC-3 — "Ekle" yalnız provider+mediaType+externalId ile çalışır; backend detayı çeker, catalog ve Planlandı kütüphane kaydı oluşturur; istemci metadata'sına güvenmez.
 - [ ] AC-4 — Aynı sağlayıcı kaydı tekrar eklenince 409 `LIBRARY_ENTRY_EXISTS`; aramada "Eklendi" durumu gösterilir; yarım kayıt oluşmaz.
 - [ ] AC-5 — Kütüphane yalnız oturum sahibinin kayıtlarını tür/durum filtresiyle listeler; boş ve filtreli boş durumları; yeni eklenen üstte.
@@ -76,7 +79,7 @@ yalnız backend env'inde; iOS hiçbir sağlayıcı anahtarı taşımaz.
 - [ ] AC-7 — Sağlayıcı kısmi hatasında başarılı sonuçlar + `warnings` döner; tümü başarısızsa 503 `PROVIDER_UNAVAILABLE`; başarısız ekleme catalog/library yazmaz.
 - [ ] AC-8 — Ara/Ekle ve Kütüphane ekranları 02/01 tasarımlarının palet/düzenini izler; iki sekme; ölü Listeler/En İyiler sekmesi yok; satır içeriği tek VoiceOver öğesi, ekle/durum eylemi ayrı öğe; Dynamic Type.
 - [ ] AC-9 — Tüm katalog/kütüphane uçları auth ister; başka kullanıcı verisi sızmaz; kullanıcı silme kütüphane kayıtlarını cascade siler.
-- [ ] AC-10 — Migration/tekil kısıtlar; `scripts/check` yeşil; sağlayıcı adapter testleri ağsız; Open Library anahtarsız; attribution görünür.
+- [ ] AC-10 — V4 `parameters` (3 kolon) + katalog/kütüphane migration/tekil kısıtlar; `scripts/check` yeşil; adapter testleri ağsız; Open Library anahtarsız; attribution görünür.
 
 ## Definition of Done
 - [ ] Every acceptance criterion mapped to proof (test or reproducible observation)

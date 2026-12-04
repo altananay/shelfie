@@ -11,8 +11,9 @@ iki farklı kaynaktan gelirse katalogda çoğalmamalı.
 ## Decision
 - Film/dizi **TMDB**, kitap **Open Library**, oyun **RAWG** üzerinden gelir. IGDB/Google Books
   sonradan adapter olarak eklenebilir.
-- Tüm sağlayıcı çağrıları backend'den; `TMDB_ACCESS_TOKEN` ve `RAWG_API_KEY`
-  yalnız sunucu env'inde. Open Library anahtarsız; User-Agent uygulama adı taşır.
+- Tüm sağlayıcı çağrıları backend'den; anahtarlar `parameters` (id, name, value) tablosundan her
+  çağrıda dinamik okunur (`tmdb_access_token`, `rawg_api_key`). Env kullanılmaz. Open Library
+  anahtarsız; `open_library_user_agent` opsiyonel.
 - Katalog kimliği `(provider, media_type, external_id)`. `media_type` seçicidir; TMDB film/dizi
   ID'leri çakışabildiği için ekleme isteği `provider + mediaType + externalId` taşır. İstemci
   başlık/kapak göndermez; backend sağlayıcı detayını çeker ve `catalog_entries`'e yazar.
@@ -28,7 +29,9 @@ iki farklı kaynaktan gelirse katalogda çoğalmamalı.
   olmayan kullanım için kontrol edilir.
 
 ## Consequences
-- Sağlayıcı anahtarı sızsa bile iOS binary'sinde değildir; anahtar rotasyonu yalnız env değişimidir.
+- Sağlayıcı anahtarı sızsa bile iOS binary'sinde değildir; anahtar rotasyonu yalnız DB satırı
+  güncellemesidir (restart gerekmez). Parametre değerleri DB'de düz metindir; yerel DB erişimi
+  güven sınırıdır ve API'ye açılmaz.
 - Sağlayıcı kesintisi tüm katalogu değil ilgili türü etkiler; UI uyarı gösterir.
 - TMDB/RAWG anahtarı yoksa uygulama açılır, o sağlayıcı atlanır; canlı doğrulama anahtarla manuel.
 - Metadata şeması sağlayıcı değişimlerine karşı adapter/fixture testleriyle korunur.

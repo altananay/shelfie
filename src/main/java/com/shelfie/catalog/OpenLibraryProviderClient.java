@@ -12,17 +12,11 @@ class OpenLibraryProviderClient extends RestCatalogProvider {
 
   private static final String COVER_BASE = "https://covers.openlibrary.org/b/id/";
 
-  private final CatalogProperties properties;
+  private final CatalogCredentials credentials;
 
-  OpenLibraryProviderClient(CatalogProperties properties) {
-    super(
-        properties.openLibraryBaseUrl(),
-        properties.openLibraryUserAgent() == null
-            ? "Shelfie/0.1 (personal catalog)"
-            : properties.openLibraryUserAgent(),
-        properties.timeout(),
-        null);
-    this.properties = properties;
+  OpenLibraryProviderClient(CatalogProperties properties, CatalogCredentials credentials) {
+    super(properties.openLibraryBaseUrl(), properties.timeout());
+    this.credentials = credentials;
   }
 
   @Override

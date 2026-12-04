@@ -34,7 +34,8 @@ class CatalogProviderClientsTest {
           return "{}";
         })) {
       TmdbProviderClient client =
-          new TmdbProviderClient(properties(server.baseUrl(), "token", null));
+          new TmdbProviderClient(
+              properties(server.baseUrl()), credentials("token", null, "Shelfie test"));
       List<CatalogItem> items = client.search("matrix", CatalogType.MOVIE, 10);
       assertThat(items).hasSize(1);
       assertThat(items.get(0).externalId()).isEqualTo("603");
@@ -59,7 +60,8 @@ class CatalogProviderClientsTest {
           """;
         })) {
       OpenLibraryProviderClient client =
-          new OpenLibraryProviderClient(properties(server.baseUrl(), null, null));
+          new OpenLibraryProviderClient(
+              properties(server.baseUrl()), credentials(null, null, "Shelfie test"));
       List<CatalogItem> items = client.search("dune", CatalogType.BOOK, 10);
       assertThat(items.get(0).externalId()).isEqualTo("/works/OL1W");
       assertThat(items.get(0).creator()).isEqualTo("Frank Herbert");
@@ -90,7 +92,8 @@ class CatalogProviderClientsTest {
           return "{}";
         })) {
       TmdbProviderClient client =
-          new TmdbProviderClient(properties(server.baseUrl(), "token", null));
+          new TmdbProviderClient(
+              properties(server.baseUrl()), credentials("token", null, "Shelfie test"));
       List<CatalogItem> items = client.search("breaking", CatalogType.TV, 10);
       assertThat(items.get(0).mediaType()).isEqualTo(CatalogType.TV);
       assertThat(items.get(0).title()).isEqualTo("Breaking Bad");
@@ -116,7 +119,7 @@ class CatalogProviderClientsTest {
           """;
         })) {
       RawgProviderClient client =
-          new RawgProviderClient(properties(server.baseUrl(), null, "rawg-key"));
+          new RawgProviderClient(properties(server.baseUrl()), credentials(null, "rawg-key", null));
       List<CatalogItem> items = client.search("witcher", CatalogType.GAME, 10);
       assertThat(items.get(0).title()).isEqualTo("The Witcher 3");
       assertThat(items.get(0).year()).isEqualTo(2015);
@@ -125,7 +128,7 @@ class CatalogProviderClientsTest {
     }
 
     RawgProviderClient withoutKey =
-        new RawgProviderClient(properties("http://127.0.0.1:1", null, null));
+        new RawgProviderClient(properties("http://127.0.0.1:1"), credentials(null, null, null));
     assertThatThrownBy(() -> withoutKey.search("witcher", CatalogType.GAME, 10))
         .isInstanceOf(ProviderException.class)
         .hasMessageContaining("anahtarı");
@@ -144,7 +147,8 @@ class CatalogProviderClientsTest {
     try {
       TmdbProviderClient client =
           new TmdbProviderClient(
-              properties("http://127.0.0.1:" + server.getAddress().getPort(), "token", null));
+              properties("http://127.0.0.1:" + server.getAddress().getPort()),
+              credentials("token", null, "Shelfie test"));
       org.assertj.core.api.Assertions.assertThatThrownBy(
               () -> client.details(CatalogType.MOVIE, "missing"))
           .isInstanceOf(ProviderNotFoundException.class);
@@ -166,7 +170,8 @@ class CatalogProviderClientsTest {
     try {
       TmdbProviderClient client =
           new TmdbProviderClient(
-              properties("http://127.0.0.1:" + server.getAddress().getPort(), "token", null));
+              properties("http://127.0.0.1:" + server.getAddress().getPort()),
+              credentials("token", null, "Shelfie test"));
       org.assertj.core.api.Assertions.assertThatThrownBy(
               () -> client.search("matrix", CatalogType.MOVIE, 10))
           .isInstanceOf(ProviderException.class)
@@ -184,7 +189,8 @@ class CatalogProviderClientsTest {
             {"docs":[{"key":"/works/OTHER","title":"Dune","first_publish_year":1965}]}
             """)) {
       OpenLibraryProviderClient client =
-          new OpenLibraryProviderClient(properties(server.baseUrl(), null, null));
+          new OpenLibraryProviderClient(
+              properties(server.baseUrl()), credentials(null, null, "Shelfie test"));
       org.assertj.core.api.Assertions.assertThatThrownBy(
               () -> client.details(CatalogType.BOOK, "/works/OL1W"))
           .isInstanceOf(ProviderNotFoundException.class);
@@ -194,7 +200,8 @@ class CatalogProviderClientsTest {
   @Test
   void rawgFailureDoesNotLeakTheKey() {
     RawgProviderClient client =
-        new RawgProviderClient(properties("http://127.0.0.1:1", null, "super-secret"));
+        new RawgProviderClient(
+            properties("http://127.0.0.1:1"), credentials(null, "super-secret", null));
     org.assertj.core.api.Assertions.assertThatThrownBy(
             () -> client.search("witcher", CatalogType.GAME, 10))
         .isInstanceOf(ProviderException.class)
@@ -204,14 +211,33 @@ class CatalogProviderClientsTest {
   @Test
   void openLibraryRejectsAnInvalidWorkIdBeforeSearching() {
     OpenLibraryProviderClient client =
-        new OpenLibraryProviderClient(properties("http://127.0.0.1:1", null, null));
+        new OpenLibraryProviderClient(
+            properties("http://127.0.0.1:1"), credentials(null, null, "Shelfie test"));
     org.assertj.core.api.Assertions.assertThatThrownBy(
             () -> client.details(CatalogType.BOOK, "bad;drop"))
         .isInstanceOf(ProviderNotFoundException.class);
   }
 
-  private static CatalogProperties properties(String baseUrl, String token, String rawgKey) {
-    return new CatalogProperties(
-        token, rawgKey, "Shelfie test", Duration.ofSeconds(2), baseUrl, baseUrl, baseUrl);
+  private static CatalogProperties properties(String baseUrl) {
+    return new CatalogProperties(Duration.ofSeconds(2), baseUrl, baseUrl, baseUrl);
+  }
+
+  private static CatalogCredentials credentials(String token, String rawgKey, String userAgent) {
+    return new CatalogCredentials() {
+      @Override
+      public String tmdbAccessToken() {
+        return token;
+      }
+
+      @Override
+      public String rawgApiKey() {
+        return rawgKey;
+      }
+
+      @Override
+      public String openLibraryUserAgent() {
+        return userAgent == null ? "Shelfie test" : userAgent;
+      }
+    };
   }
 }

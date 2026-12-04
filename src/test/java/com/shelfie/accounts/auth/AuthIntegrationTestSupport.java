@@ -45,6 +45,7 @@ public abstract class AuthIntegrationTestSupport {
   protected void cleanDatabaseAndLimiter() {
     jdbc.update("DELETE FROM library_entries");
     jdbc.update("DELETE FROM catalog_entries");
+    jdbc.update("DELETE FROM parameters");
     jdbc.update("DELETE FROM sessions");
     jdbc.update("DELETE FROM users");
     rateLimiter.reset();

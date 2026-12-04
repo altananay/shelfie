@@ -35,11 +35,22 @@ docker compose up -d db
 
 ## Katalog API anahtarları
 
-- **TMDB:** Settings → API → **Read Access Token (v4)**; backend env `TMDB_ACCESS_TOKEN`.
-- **RAWG:** API Docs → Get API Key; backend env `RAWG_API_KEY`.
-- **Open Library:** anahtar gerekmez; `OPEN_LIBRARY_USER_AGENT` opsiyonel.
-- Anahtarlar repo'ya/iOS'a girmez; CI gerçek sağlayıcı çağırmaz. Anahtar yoksa ilgili sağlayıcı
-  uyarıyla atlanır.
+Anahtarlar env'de değil, yerel PostgreSQL'deki **`parameters`** tablosundadır. Backend her
+sağlayıcı çağrısında DB'den okur; değişiklik için restart gerekmez. V4 migration tabloyu oluşturur.
+
+```sql
+INSERT INTO parameters (name, value) VALUES
+  ('tmdb_access_token', '<v4 Read Access Token>'),
+  ('rawg_api_key', '<RAWG API Key>')
+ON CONFLICT (name) DO UPDATE SET value = EXCLUDED.value;
+```
+
+- `tmdb_access_token` — zorunlu (TMDB v4 Read Access Token)
+- `rawg_api_key` — zorunlu (RAWG)
+- `open_library_user_agent` — opsiyonel; yoksa `Shelfie/0.1 (personal catalog)`
+- Tablo 3 kolon: `id`, `name`, `value`; değerler düz metindir, API'ye/loga çıkmaz.
+- Anahtar yoksa ilgili sağlayıcı uyarıyla atlanır; Open Library anahtarsız çalışır.
+- `JWT_SECRET` auth için env'de kalır.
 
 ## Komutlar
 

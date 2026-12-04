@@ -12,17 +12,11 @@ class TmdbProviderClient extends RestCatalogProvider {
 
   private static final String IMAGE_BASE = "https://image.tmdb.org/t/p/w500";
 
-  private final CatalogProperties properties;
+  private final CatalogCredentials credentials;
 
-  TmdbProviderClient(CatalogProperties properties) {
-    super(
-        properties.tmdbBaseUrl(),
-        "Shelfie/0.1",
-        properties.timeout(),
-        properties.tmdbAccessToken() == null || properties.tmdbAccessToken().isBlank()
-            ? null
-            : "Bearer " + properties.tmdbAccessToken());
-    this.properties = properties;
+  TmdbProviderClient(CatalogProperties properties, CatalogCredentials credentials) {
+    super(properties.tmdbBaseUrl(), properties.timeout());
+    this.credentials = credentials;
   }
 
   @Override
@@ -37,7 +31,7 @@ class TmdbProviderClient extends RestCatalogProvider {
 
   @Override
   public List<CatalogItem> search(String query, CatalogType type, int limit) {
-    requireCredentials();
+    String token = requireCredentials();
     if (type != CatalogType.MOVIE && type != CatalogType.TV) {
       throw new ProviderException("TMDB yalnız film ve dizi destekler.");
     }
@@ -45,15 +39,15 @@ class TmdbProviderClient extends RestCatalogProvider {
       JsonNode response =
           client
               .get()
-              .uri(builder -> {
-                return builder
-                    .path("/search/" + (type == CatalogType.MOVIE ? "movie" : "tv"))
-                    .queryParam("query", query)
-                    .queryParam("language", "tr-TR")
-                    .queryParam("page", 1)
-                    .queryParam("include_adult", false)
-                    .build();
-              })
+              .uri(builder ->
+                  builder
+                      .path("/search/" + (type == CatalogType.MOVIE ? "movie" : "tv"))
+                      .queryParam("query", query)
+                      .queryParam("language", "tr-TR")
+                      .queryParam("page", 1)
+                      .queryParam("include_adult", false)
+                      .build())
+              .header("Authorization", "Bearer " + token)
               .retrieve()
               .body(JsonNode.class);
 
@@ -82,7 +76,7 @@ class TmdbProviderClient extends RestCatalogProvider {
 
   @Override
   public ProviderDetails details(CatalogType type, String externalId) {
-    requireCredentials();
+    String token = requireCredentials();
     if (type != CatalogType.MOVIE && type != CatalogType.TV) {
       throw new ProviderException("TMDB yalnız film ve dizi destekler.");
     }
@@ -90,13 +84,13 @@ class TmdbProviderClient extends RestCatalogProvider {
       JsonNode node =
           client
               .get()
-              .uri(builder -> {
-                return builder
-                    .path("/" + (type == CatalogType.MOVIE ? "movie" : "tv") + "/{id}")
-                    .queryParam("language", "tr-TR")
-                    .queryParam("append_to_response", "credits")
-                    .build(externalId);
-              })
+              .uri(builder ->
+                  builder
+                      .path("/" + (type == CatalogType.MOVIE ? "movie" : "tv") + "/{id}")
+                      .queryParam("language", "tr-TR")
+                      .queryParam("append_to_response", "credits")
+                      .build(externalId))
+              .header("Authorization", "Bearer " + token)
               .retrieve()
               .body(JsonNode.class);
       if (node == null) {
@@ -146,14 +140,12 @@ class TmdbProviderClient extends RestCatalogProvider {
         poster == null ? null : IMAGE_BASE + poster);
   }
 
-  private void requireCredentials() {
-    if (isBlank(properties.tmdbAccessToken())) {
+  private String requireCredentials() {
+    String token = credentials.tmdbAccessToken();
+    if (token == null || token.isBlank()) {
       throw new ProviderException("TMDB access token tanımlı değil.");
     }
-  }
-
-  private static boolean isBlank(String value) {
-    return value == null || value.isBlank();
+    return token.trim();
   }
 
   private static ProviderException providerFailure(
