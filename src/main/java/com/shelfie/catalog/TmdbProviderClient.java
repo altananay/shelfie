@@ -46,17 +46,13 @@ class TmdbProviderClient extends RestCatalogProvider {
           client
               .get()
               .uri(builder -> {
-                var uri =
-                    builder
-                        .path("/search/" + (type == CatalogType.MOVIE ? "movie" : "tv"))
-                        .queryParam("query", query)
-                        .queryParam("language", "tr-TR")
-                        .queryParam("page", 1)
-                        .queryParam("include_adult", false);
-                if (isBlank(properties.tmdbAccessToken())) {
-                  uri.queryParam("api_key", properties.tmdbApiKey());
-                }
-                return uri.build();
+                return builder
+                    .path("/search/" + (type == CatalogType.MOVIE ? "movie" : "tv"))
+                    .queryParam("query", query)
+                    .queryParam("language", "tr-TR")
+                    .queryParam("page", 1)
+                    .queryParam("include_adult", false)
+                    .build();
               })
               .retrieve()
               .body(JsonNode.class);
@@ -77,8 +73,10 @@ class TmdbProviderClient extends RestCatalogProvider {
       return items;
     } catch (ProviderException exception) {
       throw exception;
+    } catch (org.springframework.web.client.RestClientResponseException exception) {
+      throw providerFailure(exception, "TMDB");
     } catch (RuntimeException exception) {
-      throw new ProviderException("TMDB isteği başarısız.", exception);
+      throw new ProviderException("TMDB isteği başarısız.");
     }
   }
 
@@ -93,16 +91,11 @@ class TmdbProviderClient extends RestCatalogProvider {
           client
               .get()
               .uri(builder -> {
-                var uri =
-                    builder
-                        .path("/" + (type == CatalogType.MOVIE ? "movie" : "tv") + "/{id}")
-                        .queryParam("language", "tr-TR")
-                        .queryParam("append_to_response", "credits")
-                        .build(externalId);
-                if (isBlank(properties.tmdbAccessToken())) {
-                  uri = builder.queryParam("api_key", properties.tmdbApiKey()).build(externalId);
-                }
-                return uri;
+                return builder
+                    .path("/" + (type == CatalogType.MOVIE ? "movie" : "tv") + "/{id}")
+                    .queryParam("language", "tr-TR")
+                    .queryParam("append_to_response", "credits")
+                    .build(externalId);
               })
               .retrieve()
               .body(JsonNode.class);
@@ -112,8 +105,10 @@ class TmdbProviderClient extends RestCatalogProvider {
       return new ProviderDetails(toItem(node, type), node.toString());
     } catch (ProviderException exception) {
       throw exception;
+    } catch (org.springframework.web.client.RestClientResponseException exception) {
+      throw providerFailure(exception, "TMDB");
     } catch (RuntimeException exception) {
-      throw new ProviderException("TMDB isteği başarısız.", exception);
+      throw new ProviderException("TMDB isteği başarısız.");
     }
   }
 
@@ -152,12 +147,21 @@ class TmdbProviderClient extends RestCatalogProvider {
   }
 
   private void requireCredentials() {
-    if (isBlank(properties.tmdbAccessToken()) && isBlank(properties.tmdbApiKey())) {
-      throw new ProviderException("TMDB anahtarı tanımlı değil.");
+    if (isBlank(properties.tmdbAccessToken())) {
+      throw new ProviderException("TMDB access token tanımlı değil.");
     }
   }
 
   private static boolean isBlank(String value) {
     return value == null || value.isBlank();
+  }
+
+  private static ProviderException providerFailure(
+      org.springframework.web.client.RestClientResponseException exception, String provider) {
+    int status = exception.getStatusCode().value();
+    if (status == 404 || status == 400) {
+      return new ProviderNotFoundException(provider + " kaydı bulunamadı.");
+    }
+    return new ProviderException(provider + " isteği başarısız.");
   }
 }

@@ -84,6 +84,76 @@ class CatalogServiceTest {
     assertThat(entry).isSameAs(cached);
   }
 
+  @Test
+  void resolvesProviderDetailsAndUpsertsTheCatalogRow() {
+    CatalogItem item =
+        new CatalogItem(
+            Provider.OPEN_LIBRARY,
+            CatalogType.BOOK,
+            "/works/OL1W",
+            "Dune",
+            1965,
+            "Frank Herbert",
+            null);
+    CatalogEntry saved =
+        new CatalogEntry(
+            UUID.randomUUID(),
+            item,
+            "{\"title\":\"Dune\"}",
+            Instant.parse("2026-01-01T00:00:00Z"),
+            Instant.parse("2026-01-01T00:00:00Z"));
+    when(repository.find(Provider.OPEN_LIBRARY, CatalogType.BOOK, "/works/OL1W"))
+        .thenReturn(java.util.Optional.empty());
+    when(repository.upsert(
+            org.mockito.ArgumentMatchers.any(CatalogItem.class),
+            org.mockito.ArgumentMatchers.anyString(),
+            org.mockito.ArgumentMatchers.any()))
+        .thenReturn(saved);
+    CatalogService service =
+        new CatalogService(
+            List.of(new DetailProvider(Provider.OPEN_LIBRARY, CatalogType.BOOK, item)),
+            repository,
+            clock);
+
+    CatalogEntry entry = service.resolve(Provider.OPEN_LIBRARY, CatalogType.BOOK, "/works/OL1W");
+
+    assertThat(entry).isSameAs(saved);
+    org.mockito.Mockito.verify(repository)
+        .upsert(item, "{\"title\":\"Dune\"}", Instant.parse("2026-01-01T00:00:00Z"));
+  }
+
+  private static final class DetailProvider implements CatalogProvider {
+    private final Provider provider;
+    private final CatalogType type;
+    private final CatalogItem item;
+
+    private DetailProvider(Provider provider, CatalogType type, CatalogItem item) {
+      this.provider = provider;
+      this.type = type;
+      this.item = item;
+    }
+
+    @Override
+    public Provider provider() {
+      return provider;
+    }
+
+    @Override
+    public Set<CatalogType> supportedTypes() {
+      return Set.of(type);
+    }
+
+    @Override
+    public List<CatalogItem> search(String query, CatalogType ignored, int limit) {
+      return List.of();
+    }
+
+    @Override
+    public ProviderDetails details(CatalogType ignored, String externalId) {
+      return new ProviderDetails(item, "{\"title\":\"Dune\"}");
+    }
+  }
+
   private static final class FakeProvider implements CatalogProvider {
     private final Provider provider;
     private final Set<CatalogType> types;

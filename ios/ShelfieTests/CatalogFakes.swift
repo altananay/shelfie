@@ -39,6 +39,7 @@ final class FakeCatalogClient: CatalogProviding, @unchecked Sendable {
   ]
   var addResults: [Result<LibraryItem, CatalogError>] = [.success(.fixture)]
   var updateResults: [Result<LibraryItem, CatalogError>] = [.success(.fixture)]
+  var searchThrowsCancellation = false
 
   private(set) var lastSearchType: MediaType?
   private(set) var lastLibraryType: MediaType?
@@ -50,6 +51,9 @@ final class FakeCatalogClient: CatalogProviding, @unchecked Sendable {
     query: String, type: MediaType?, limit: Int, accessToken: String
   ) async throws -> SearchResponse {
     lastSearchType = type
+    if searchThrowsCancellation {
+      throw CancellationError()
+    }
     return try pop(&searchResults)
   }
 

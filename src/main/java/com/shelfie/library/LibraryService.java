@@ -15,6 +15,7 @@ import java.util.Set;
 import java.util.UUID;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class LibraryService {
@@ -27,6 +28,7 @@ public class LibraryService {
     this.repository = repository;
   }
 
+  @Transactional
   public LibraryItem add(UUID userId, AddRequest request) {
     CatalogEntry catalogEntry =
         catalog.resolve(request.provider(), request.mediaType(), request.externalId());
@@ -44,7 +46,7 @@ public class LibraryService {
   public SearchResponse search(UUID userId, String query, String typeValue, int limit) {
     CatalogType type = parseType(typeValue);
     CatalogSearchResult result = catalog.search(query, type, limit);
-    Set<LibraryKey> existing = repository.existingKeys(userId);
+    Set<LibraryKey> existing = repository.existingKeys(userId, result.items());
     List<SearchItem> items =
         result.items().stream()
             .map(item -> toSearchItem(item, existing.contains(key(item))))

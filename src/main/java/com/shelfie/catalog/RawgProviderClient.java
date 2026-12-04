@@ -63,8 +63,10 @@ class RawgProviderClient extends RestCatalogProvider {
       return items;
     } catch (ProviderException exception) {
       throw exception;
+    } catch (org.springframework.web.client.RestClientResponseException exception) {
+      throw providerFailure(exception, "RAWG");
     } catch (RuntimeException exception) {
-      throw new ProviderException("RAWG isteği başarısız.", exception);
+      throw new ProviderException("RAWG isteği başarısız.");
     }
   }
 
@@ -91,8 +93,10 @@ class RawgProviderClient extends RestCatalogProvider {
       return new ProviderDetails(toItem(node), node.toString());
     } catch (ProviderException exception) {
       throw exception;
+    } catch (org.springframework.web.client.RestClientResponseException exception) {
+      throw providerFailure(exception, "RAWG");
     } catch (RuntimeException exception) {
-      throw new ProviderException("RAWG isteği başarısız.", exception);
+      throw new ProviderException("RAWG isteği başarısız.");
     }
   }
 
@@ -121,5 +125,14 @@ class RawgProviderClient extends RestCatalogProvider {
     if (properties.rawgApiKey() == null || properties.rawgApiKey().isBlank()) {
       throw new ProviderException("RAWG anahtarı tanımlı değil.");
     }
+  }
+
+  private static ProviderException providerFailure(
+      org.springframework.web.client.RestClientResponseException exception, String provider) {
+    int status = exception.getStatusCode().value();
+    if (status == 404 || status == 400) {
+      return new ProviderNotFoundException(provider + " kaydı bulunamadı.");
+    }
+    return new ProviderException(provider + " isteği başarısız.");
   }
 }

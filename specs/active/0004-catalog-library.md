@@ -17,8 +17,8 @@ yalnız backend env'inde; iOS hiçbir sağlayıcı anahtarı taşımaz.
 - R1 — Katalog araması dört türü kapsar: film ve dizi **TMDB**, kitap **Open Library**, oyun
   **RAWG**. Sağlayıcı çağrıları yalnız backend'den yapılır.
 - R2 — Arama tek alanda; `Tümü/Film/Dizi/Kitap/Oyun` filtresi; en az 2 karakter; debounce;
-  normalize edilmiş sonuç: tür, başlık, yıl, yaratıcı (yönetmen/yazar/oyun stüdyosu), kapak,
-  provider, external id, kütüphanede mi.
+  normalize edilmiş sonuç: tür, başlık, yıl, yaratıcı (kitap yazarı; film/dizi/oyun için
+  detay/ekleme metadata'sında geldiğinde), kapak, provider, external id, kütüphanede mi.
 - R3 — "Ekle" istemciden yalnız `provider + mediaType + externalId` alır (TMDB film/dizi ID'leri
   çakışabildiği için tür seçicidir); backend sağlayıcıdan taze/önbellekli detayı çeker,
   `catalog_entries`'e yazar ve kütüphaneye **Planlandı** durumuyla ekler. İstemcinin gönderdiği
@@ -74,7 +74,7 @@ yalnız backend env'inde; iOS hiçbir sağlayıcı anahtarı taşımaz.
 - [ ] AC-5 — Kütüphane yalnız oturum sahibinin kayıtlarını tür/durum filtresiyle listeler; boş ve filtreli boş durumları; yeni eklenen üstte.
 - [ ] AC-6 — Durum Planlandı/Devam ediyor/Bitirdim/Bıraktım arasında güncellenir, kalıcıdır; geçersiz durum 400 döner.
 - [ ] AC-7 — Sağlayıcı kısmi hatasında başarılı sonuçlar + `warnings` döner; tümü başarısızsa 503 `PROVIDER_UNAVAILABLE`; başarısız ekleme catalog/library yazmaz.
-- [ ] AC-8 — Ara/Ekle ve Kütüphane ekranları 02/01 tasarımlarının palet/düzenini izler; iki sekme; ölü Listeler/En İyiler sekmesi yok; VoiceOver etiketleri ve Dynamic Type.
+- [ ] AC-8 — Ara/Ekle ve Kütüphane ekranları 02/01 tasarımlarının palet/düzenini izler; iki sekme; ölü Listeler/En İyiler sekmesi yok; satır içeriği tek VoiceOver öğesi, ekle/durum eylemi ayrı öğe; Dynamic Type.
 - [ ] AC-9 — Tüm katalog/kütüphane uçları auth ister; başka kullanıcı verisi sızmaz; kullanıcı silme kütüphane kayıtlarını cascade siler.
 - [ ] AC-10 — Migration/tekil kısıtlar; `scripts/check` yeşil; sağlayıcı adapter testleri ağsız; Open Library anahtarsız; attribution görünür.
 

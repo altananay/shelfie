@@ -10,6 +10,7 @@ final class LibraryViewModel {
   private let refresh: @MainActor () async -> String?
 
   private(set) var items: [ShelfieKit.LibraryItem] = []
+  private(set) var total = 0
   private(set) var isLoading = false
   private(set) var error: CatalogError?
   var typeFilter: MediaType?
@@ -35,6 +36,31 @@ final class LibraryViewModel {
           type: typeFilter, status: statusFilter, offset: 0, limit: 50, accessToken: token)
       }
       items = response.items
+      total = response.total
+    } catch let catalogError as CatalogError {
+      error = catalogError
+    } catch {
+      self.error = .server
+    }
+  }
+
+  var hasMore: Bool {
+    items.count < total
+  }
+
+  func loadMore() async {
+    guard hasMore, !isLoading else { return }
+    isLoading = true
+    error = nil
+    defer { isLoading = false }
+    do {
+      let response = try await run { token in
+        try await client.library(
+          type: typeFilter, status: statusFilter, offset: items.count, limit: 50,
+          accessToken: token)
+      }
+      items.append(contentsOf: response.items)
+      total = response.total
     } catch let catalogError as CatalogError {
       error = catalogError
     } catch {
@@ -47,7 +73,10 @@ final class LibraryViewModel {
       let updated = try await run { token in
         try await client.updateStatus(id: item.id, status: status, accessToken: token)
       }
-      if let index = items.firstIndex(where: { $0.id == item.id }) {
+      if statusFilter != nil && updated.status != statusFilter {
+        items.removeAll { $0.id == item.id }
+        total = max(0, total - 1)
+      } else if let index = items.firstIndex(where: { $0.id == item.id }) {
         items[index] = updated
       }
     } catch let catalogError as CatalogError {

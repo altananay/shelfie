@@ -87,15 +87,42 @@ class CatalogProviderClientsTest {
         .hasMessageContaining("anahtarı");
   }
 
+  @Test
+  void openLibraryRejectsAResultWithADifferentKey() throws Exception {
+    try (ProviderHttpServer server =
+        new ProviderHttpServer((path, query) ->
+            """
+            {"docs":[{"key":"/works/OTHER","title":"Dune","first_publish_year":1965}]}
+            """)) {
+      OpenLibraryProviderClient client =
+          new OpenLibraryProviderClient(properties(server.baseUrl(), null, null));
+      org.assertj.core.api.Assertions.assertThatThrownBy(
+              () -> client.details(CatalogType.BOOK, "/works/OL1W"))
+          .isInstanceOf(ProviderNotFoundException.class);
+    }
+  }
+
+  @Test
+  void rawgFailureDoesNotLeakTheKey() {
+    RawgProviderClient client =
+        new RawgProviderClient(properties("http://127.0.0.1:1", null, "super-secret"));
+    org.assertj.core.api.Assertions.assertThatThrownBy(
+            () -> client.search("witcher", CatalogType.GAME, 10))
+        .isInstanceOf(ProviderException.class)
+        .hasMessageNotContaining("super-secret");
+  }
+
+  @Test
+  void openLibraryRejectsAnInvalidWorkIdBeforeSearching() {
+    OpenLibraryProviderClient client =
+        new OpenLibraryProviderClient(properties("http://127.0.0.1:1", null, null));
+    org.assertj.core.api.Assertions.assertThatThrownBy(
+            () -> client.details(CatalogType.BOOK, "bad;drop"))
+        .isInstanceOf(ProviderNotFoundException.class);
+  }
+
   private static CatalogProperties properties(String baseUrl, String token, String rawgKey) {
     return new CatalogProperties(
-        token,
-        token == null ? "tmdb-key" : "",
-        rawgKey,
-        "Shelfie test",
-        Duration.ofSeconds(2),
-        baseUrl,
-        baseUrl,
-        baseUrl);
+        token, rawgKey, "Shelfie test", Duration.ofSeconds(2), baseUrl, baseUrl, baseUrl);
   }
 }

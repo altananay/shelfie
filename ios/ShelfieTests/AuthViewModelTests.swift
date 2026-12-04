@@ -126,6 +126,40 @@ struct AuthViewModelTests {
   }
 
   @Test
+  func refreshedAccessTokenReturnsTheRotatedToken() async {
+    let client = FakeAuthClient()
+    client.refreshResult =
+      .success(
+        TokenPair(
+          accessToken: "refreshed-access",
+          refreshToken: "rotated-refresh",
+          tokenType: "Bearer",
+          expiresIn: 900,
+          account: .fixture))
+    let viewModel = makeViewModel(client: client)
+    await viewModel.setup(email: "a@b.com", username: "alice", password: "password123")
+
+    let token = await viewModel.refreshedAccessToken()
+
+    #expect(token == "refreshed-access")
+    #expect(client.refreshCalls == 1)
+    #expect(client.lastRefreshToken == "refresh-token")
+  }
+
+  @Test
+  func refreshedAccessTokenReturnsNilWhenRefreshFails() async {
+    let client = FakeAuthClient()
+    client.refreshResult = .failure(.sessionExpired)
+    let viewModel = makeViewModel(client: client)
+    await viewModel.setup(email: "a@b.com", username: "alice", password: "password123")
+
+    let token = await viewModel.refreshedAccessToken()
+
+    #expect(token == nil)
+    #expect(client.refreshCalls == 1)
+  }
+
+  @Test
   func logoutClearsTheSession() async {
     let client = FakeAuthClient()
     let store = InMemoryRefreshTokenStore()

@@ -111,7 +111,24 @@ public class LibraryRepository {
     }
   }
 
-  public Set<LibraryKey> existingKeys(UUID userId) {
+  public Set<LibraryKey> existingKeys(UUID userId, List<CatalogItem> items) {
+    if (items.isEmpty()) {
+      return Set.of();
+    }
+    List<Object> args = new ArrayList<>();
+    args.add(userId);
+    StringBuilder where = new StringBuilder(" AND (");
+    for (int index = 0; index < items.size(); index++) {
+      CatalogItem item = items.get(index);
+      if (index > 0) {
+        where.append(" OR ");
+      }
+      where.append("(ce.provider = ? AND ce.media_type = ? AND ce.external_id = ?)");
+      args.add(item.provider().value());
+      args.add(item.mediaType().value());
+      args.add(item.externalId());
+    }
+    where.append(")");
     List<LibraryKey> rows =
         jdbc.query(
             """
@@ -119,13 +136,14 @@ public class LibraryRepository {
             FROM library_entries le
             JOIN catalog_entries ce ON ce.id = le.catalog_id
             WHERE le.user_id = ?
-            """,
+            """
+                + where,
             (rs, rowNum) ->
                 new LibraryKey(
                     Provider.from(rs.getString("provider")),
                     CatalogType.from(rs.getString("media_type")),
                     rs.getString("external_id")),
-            userId);
+            args.toArray());
     return new HashSet<>(rows);
   }
 

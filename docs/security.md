@@ -40,7 +40,7 @@
 - Lisans: MIT / Apache-2.0 / BSD uyumlu; GPL/AGPL yasak.
 
 ## Catalog providers
-- TMDB/RAWG anahtarları yalnız backend env'inde; iOS, log ve hata yanıtlarında yok. Open Library
+- TMDB access token/RAWG anahtarı yalnız backend env'inde; iOS, log ve hata yanıtlarında yok. Open Library
   anahtarsız; User-Agent uygulama adı taşır. Dış çağrılar HTTPS, 4 s timeout; sağlayıcı hatası
   anahtar/URL sızdırmadan `PROVIDER_UNAVAILABLE`'a eşlenir.
 - Arama dışında kullanıcı kimliği sağlayıcıya gönderilmez; metadata sunucuda normalize edilir.

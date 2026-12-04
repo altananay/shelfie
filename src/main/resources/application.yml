@@ -28,7 +28,6 @@ shelfie:
     failure-window: 1m
   catalog:
     tmdb-access-token: ${TMDB_ACCESS_TOKEN:}
-    tmdb-api-key: ${TMDB_API_KEY:}
     rawg-api-key: ${RAWG_API_KEY:}
     open-library-user-agent: ${OPEN_LIBRARY_USER_AGENT:Shelfie/0.1 (personal catalog)}
     timeout: 4s

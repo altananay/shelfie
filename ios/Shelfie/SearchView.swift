@@ -16,6 +16,14 @@ struct SearchView: View {
         searchField
         typeChips
 
+        if !viewModel.warnings.isEmpty {
+          ForEach(viewModel.warnings, id: \.self) { warning in
+            Text(warning)
+              .font(AuthTheme.small)
+              .foregroundStyle(AuthTheme.statusWarning)
+          }
+        }
+
         if viewModel.isSearching {
           ProgressView("Aranıyor…")
             .frame(maxWidth: .infinity)
@@ -36,11 +44,6 @@ struct SearchView: View {
             .foregroundStyle(AuthTheme.secondary)
             .padding(.top, 30)
         } else {
-          ForEach(viewModel.warnings, id: \.self) { warning in
-            Text(warning)
-              .font(AuthTheme.small)
-              .foregroundStyle(AuthTheme.statusWarning)
-          }
           LazyVStack(spacing: 10) {
             ForEach(viewModel.items) { item in
               SearchRow(item: item, isAdding: viewModel.addingID == item.id) {
@@ -153,20 +156,24 @@ struct SearchRow: View {
 
   var body: some View {
     HStack(alignment: .top, spacing: 12) {
-      CatalogArtwork(title: item.title, mediaType: item.mediaType, coverUrl: item.coverUrl)
+      HStack(alignment: .top, spacing: 12) {
+        CatalogArtwork(title: item.title, mediaType: item.mediaType, coverUrl: item.coverUrl)
 
-      VStack(alignment: .leading, spacing: 4) {
-        Text(item.title)
-          .font(.headline)
-          .foregroundStyle(AuthTheme.ink)
-          .lineLimit(2)
-        Text(metadata)
-          .font(AuthTheme.small)
-          .foregroundStyle(AuthTheme.secondary)
-          .lineLimit(2)
+        VStack(alignment: .leading, spacing: 4) {
+          Text(item.title)
+            .font(.headline)
+            .foregroundStyle(AuthTheme.ink)
+            .lineLimit(2)
+          Text(metadata)
+            .font(AuthTheme.small)
+            .foregroundStyle(AuthTheme.secondary)
+            .lineLimit(2)
+        }
+
+        Spacer(minLength: 0)
       }
-
-      Spacer(minLength: 4)
+      .accessibilityElement(children: .combine)
+      .accessibilityLabel("\(item.title), \(metadata)")
 
       Button(action: onAdd) {
         Group {

@@ -16,7 +16,7 @@ struct LibraryView: View {
         filterChips
 
         HStack {
-          Text("\(viewModel.items.count) kayıt")
+          Text("\(viewModel.total) kayıt")
             .font(AuthTheme.small)
             .foregroundStyle(AuthTheme.secondary)
           Spacer()
@@ -116,6 +116,20 @@ struct LibraryView: View {
             Task { await viewModel.updateStatus(item, to: status) }
           }
         }
+        if viewModel.hasMore {
+          Button {
+            Task { await viewModel.loadMore() }
+          } label: {
+            if viewModel.isLoading {
+              ProgressView().tint(AuthTheme.accent)
+            } else {
+              Text("Daha fazla")
+            }
+          }
+          .buttonStyle(.bordered)
+          .tint(AuthTheme.accent)
+          .padding(.top, 8)
+        }
       }
     }
   }
@@ -144,20 +158,24 @@ struct LibraryRow: View {
 
   var body: some View {
     HStack(alignment: .top, spacing: 12) {
-      CatalogArtwork(title: item.title, mediaType: item.mediaType, coverUrl: item.coverUrl)
+      HStack(alignment: .top, spacing: 12) {
+        CatalogArtwork(title: item.title, mediaType: item.mediaType, coverUrl: item.coverUrl)
 
-      VStack(alignment: .leading, spacing: 4) {
-        Text(item.title)
-          .font(.headline)
-          .foregroundStyle(AuthTheme.ink)
-          .lineLimit(2)
-        Text(metadata)
-          .font(AuthTheme.small)
-          .foregroundStyle(AuthTheme.secondary)
-          .lineLimit(2)
+        VStack(alignment: .leading, spacing: 4) {
+          Text(item.title)
+            .font(.headline)
+            .foregroundStyle(AuthTheme.ink)
+            .lineLimit(2)
+          Text(metadata)
+            .font(AuthTheme.small)
+            .foregroundStyle(AuthTheme.secondary)
+            .lineLimit(2)
+        }
+
+        Spacer(minLength: 0)
       }
-
-      Spacer(minLength: 4)
+      .accessibilityElement(children: .combine)
+      .accessibilityLabel("\(item.title), \(metadata)")
 
       Menu {
         ForEach(LibraryStatus.allCases, id: \.self) { status in
@@ -175,7 +193,6 @@ struct LibraryRow: View {
     }
     .padding(10)
     .background(AuthTheme.field, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-    .accessibilityElement(children: .contain)
   }
 
   private var metadata: String {

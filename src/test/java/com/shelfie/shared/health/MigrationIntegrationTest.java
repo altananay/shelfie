@@ -12,6 +12,7 @@ import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.dao.DuplicateKeyException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
@@ -58,6 +59,20 @@ class MigrationIntegrationTest {
     assertThat(flyway.info().pending()).isEmpty();
     flyway.validate();
     assertThat(jdbcTemplate.queryForObject("SELECT count(*) FROM users", Integer.class)).isZero();
+  }
+
+  @Test
+  void catalogIdentityIncludesMediaType() {
+    String insert =
+        """
+        INSERT INTO catalog_entries
+            (media_type, provider, external_id, title, metadata, fetched_at)
+        VALUES ('movie', 'tmdb', 'unique-test', 'Test', '{}'::jsonb, now())
+        """;
+    jdbcTemplate.update(insert);
+    org.assertj.core.api.Assertions.assertThatThrownBy(() -> jdbcTemplate.update(insert))
+        .isInstanceOf(DuplicateKeyException.class);
+    jdbcTemplate.update("DELETE FROM catalog_entries WHERE external_id = 'unique-test'");
   }
 
   @Test

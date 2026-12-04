@@ -90,8 +90,58 @@ class LibraryIntegrationTest extends AuthIntegrationTestSupport {
   }
 
   @Test
+  void filtersToAnEmptyLibraryAndRejectsInvalidPagination() throws Exception {
+    TokenResponse tokens = setup();
+    seedMovie();
+
+    mockMvc
+        .perform(get("/v1/library?type=game").header("Authorization", bearer(tokens)))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.total").value(0))
+        .andExpect(jsonPath("$.items").isEmpty());
+
+    mockMvc
+        .perform(get("/v1/library?limit=0").header("Authorization", bearer(tokens)))
+        .andExpect(status().isBadRequest());
+  }
+
+  @Test
+  void rejectsAnInvalidStatus() throws Exception {
+    TokenResponse tokens = setup();
+    seedMovie();
+    MvcResult result =
+        mockMvc
+            .perform(
+                post("/v1/library")
+                    .header("Authorization", bearer(tokens))
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content(
+                        "{\"provider\":\"tmdb\",\"mediaType\":\"movie\",\"externalId\":\"603\"}"))
+            .andExpect(status().isCreated())
+            .andReturn();
+    String entryId =
+        objectMapper.readTree(result.getResponse().getContentAsString()).get("id").asText();
+
+    mockMvc
+        .perform(
+            patch("/v1/library/" + entryId)
+                .header("Authorization", bearer(tokens))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"status\":\"bogus\"}"))
+        .andExpect(status().isBadRequest());
+  }
+
+  @Test
   void requiresAuthentication() throws Exception {
     mockMvc.perform(get("/v1/library")).andExpect(status().isUnauthorized());
+  }
+
+  @Test
+  void searchRequiresAQuery() throws Exception {
+    TokenResponse tokens = setup();
+    mockMvc
+        .perform(get("/v1/search").header("Authorization", bearer(tokens)))
+        .andExpect(status().isBadRequest());
   }
 
   @Test

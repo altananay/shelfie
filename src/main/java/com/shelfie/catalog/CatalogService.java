@@ -17,6 +17,7 @@ import org.springframework.stereotype.Service;
 public class CatalogService {
 
   private static final int MAX_LIMIT = 50;
+  private static final long SEARCH_DEADLINE_NANOS = java.time.Duration.ofSeconds(4).toNanos();
 
   private final List<CatalogProvider> providers;
   private final CatalogRepository repository;
@@ -53,6 +54,7 @@ public class CatalogService {
     List<List<CatalogItem>> successful = new ArrayList<>();
     List<String> warnings = new ArrayList<>();
     int successes = 0;
+    long deadline = System.nanoTime() + SEARCH_DEADLINE_NANOS;
     try (var executor = Executors.newVirtualThreadPerTaskExecutor()) {
       List<Future<CallOutcome>> futures = new ArrayList<>();
       for (ProviderCall call : calls) {
@@ -71,7 +73,8 @@ public class CatalogService {
       }
       for (Future<CallOutcome> future : futures) {
         try {
-          CallOutcome outcome = future.get(6, TimeUnit.SECONDS);
+          long remaining = Math.max(0, deadline - System.nanoTime());
+          CallOutcome outcome = future.get(remaining, TimeUnit.NANOSECONDS);
           if (outcome.success()) {
             successes++;
             successful.add(outcome.items());

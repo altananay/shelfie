@@ -58,8 +58,10 @@ class OpenLibraryProviderClient extends RestCatalogProvider {
       return items;
     } catch (ProviderException exception) {
       throw exception;
+    } catch (org.springframework.web.client.RestClientResponseException exception) {
+      throw providerFailure(exception, "Open Library");
     } catch (RuntimeException exception) {
-      throw new ProviderException("Open Library isteği başarısız.", exception);
+      throw new ProviderException("Open Library isteği başarısız.");
     }
   }
 
@@ -68,6 +70,9 @@ class OpenLibraryProviderClient extends RestCatalogProvider {
     if (type != CatalogType.BOOK) {
       throw new ProviderException("Open Library yalnız kitap destekler.");
     }
+    if (externalId == null || !externalId.matches("^/works/[A-Za-z0-9]+$")) {
+      throw new ProviderNotFoundException("Geçersiz kitap kimliği.");
+    }
     try {
       JsonNode response = searchDocs("key:\"" + externalId + "\"", 1);
       JsonNode docs = response == null ? null : response.get("docs");
@@ -75,6 +80,9 @@ class OpenLibraryProviderClient extends RestCatalogProvider {
         throw new ProviderException("Kitap kaydı bulunamadı.");
       }
       JsonNode node = docs.get(0);
+      if (!externalId.equals(text(node, "key"))) {
+        throw new ProviderNotFoundException("Kitap kaydı eşleşmedi.");
+      }
       CatalogItem item = toItem(node);
       if (item == null) {
         throw new ProviderException("Kitap kaydı eksik.");
@@ -82,8 +90,10 @@ class OpenLibraryProviderClient extends RestCatalogProvider {
       return new ProviderDetails(item, node.toString());
     } catch (ProviderException exception) {
       throw exception;
+    } catch (org.springframework.web.client.RestClientResponseException exception) {
+      throw providerFailure(exception, "Open Library");
     } catch (RuntimeException exception) {
-      throw new ProviderException("Open Library isteği başarısız.", exception);
+      throw new ProviderException("Open Library isteği başarısız.");
     }
   }
 
@@ -124,5 +134,14 @@ class OpenLibraryProviderClient extends RestCatalogProvider {
             : null,
         creator,
         coverUrl);
+  }
+
+  private static ProviderException providerFailure(
+      org.springframework.web.client.RestClientResponseException exception, String provider) {
+    int status = exception.getStatusCode().value();
+    if (status == 404 || status == 400) {
+      return new ProviderNotFoundException(provider + " kaydı bulunamadı.");
+    }
+    return new ProviderException(provider + " isteği başarısız.");
   }
 }

@@ -58,6 +58,8 @@ final class SearchViewModel {
       }
       items = response.items
       warnings = response.warnings
+    } catch is CancellationError {
+      return
     } catch let catalogError as CatalogError {
       items = []
       error = catalogError

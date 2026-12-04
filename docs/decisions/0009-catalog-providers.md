@@ -11,7 +11,7 @@ iki farklı kaynaktan gelirse katalogda çoğalmamalı.
 ## Decision
 - Film/dizi **TMDB**, kitap **Open Library**, oyun **RAWG** üzerinden gelir. IGDB/Google Books
   sonradan adapter olarak eklenebilir.
-- Tüm sağlayıcı çağrıları backend'den; `TMDB_ACCESS_TOKEN`/`TMDB_API_KEY` ve `RAWG_API_KEY`
+- Tüm sağlayıcı çağrıları backend'den; `TMDB_ACCESS_TOKEN` ve `RAWG_API_KEY`
   yalnız sunucu env'inde. Open Library anahtarsız; User-Agent uygulama adı taşır.
 - Katalog kimliği `(provider, media_type, external_id)`. `media_type` seçicidir; TMDB film/dizi
   ID'leri çakışabildiği için ekleme isteği `provider + mediaType + externalId` taşır. İstemci
