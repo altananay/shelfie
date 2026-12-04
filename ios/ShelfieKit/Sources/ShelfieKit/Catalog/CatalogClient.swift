@@ -1,0 +1,161 @@
+import Foundation
+
+public protocol CatalogProviding: Sendable {
+  func search(
+    query: String, type: MediaType?, limit: Int, accessToken: String
+  ) async throws -> SearchResponse
+  func library(
+    type: MediaType?, status: LibraryStatus?, offset: Int, limit: Int, accessToken: String
+  ) async throws -> LibraryListResponse
+  func add(
+    provider: MetadataProvider, mediaType: MediaType, externalId: String,
+    status: LibraryStatus?, accessToken: String
+  ) async throws -> LibraryItem
+  func updateStatus(
+    id: UUID, status: LibraryStatus, accessToken: String
+  ) async throws -> LibraryItem
+}
+
+public struct CatalogClient: CatalogProviding {
+  private struct Problem: Decodable {
+    let code: String?
+    let detail: String?
+  }
+
+  private struct AddBody: Encodable {
+    let provider: MetadataProvider
+    let mediaType: MediaType
+    let externalId: String
+    let status: LibraryStatus?
+  }
+
+  private struct StatusBody: Encodable {
+    let status: LibraryStatus
+  }
+
+  private let baseURL: URL
+  private let session: URLSession
+
+  public init(baseURL: URL = AppConfig.apiBaseURL, session: URLSession = .shared) {
+    self.baseURL = baseURL
+    self.session = session
+  }
+
+  public func search(
+    query: String, type: MediaType?, limit: Int = 20, accessToken: String
+  ) async throws -> SearchResponse {
+    var components = URLComponents(
+      url: baseURL.appending(path: "v1/search"), resolvingAgainstBaseURL: false)!
+    components.queryItems = [
+      URLQueryItem(name: "q", value: query),
+      URLQueryItem(name: "type", value: type?.rawValue ?? "all"),
+      URLQueryItem(name: "limit", value: String(limit)),
+    ]
+    let (data, _) = try await send(url: components.url!, accessToken: accessToken)
+    do {
+      return try JSONDecoder().decode(SearchResponse.self, from: data)
+    } catch {
+      throw CatalogError.server
+    }
+  }
+
+  public func library(
+    type: MediaType?, status: LibraryStatus?, offset: Int = 0, limit: Int = 50,
+    accessToken: String
+  ) async throws -> LibraryListResponse {
+    var components = URLComponents(
+      url: baseURL.appending(path: "v1/library"), resolvingAgainstBaseURL: false)!
+    var items = [
+      URLQueryItem(name: "offset", value: String(offset)),
+      URLQueryItem(name: "limit", value: String(limit)),
+    ]
+    if let type { items.append(URLQueryItem(name: "type", value: type.rawValue)) }
+    if let status { items.append(URLQueryItem(name: "status", value: status.rawValue)) }
+    components.queryItems = items
+    let (data, _) = try await send(url: components.url!, accessToken: accessToken)
+    do {
+      return try JSONDecoder().decode(LibraryListResponse.self, from: data)
+    } catch {
+      throw CatalogError.server
+    }
+  }
+
+  public func add(
+    provider: MetadataProvider, mediaType: MediaType, externalId: String,
+    status: LibraryStatus?, accessToken: String
+  ) async throws -> LibraryItem {
+    let body = try JSONEncoder().encode(
+      AddBody(provider: provider, mediaType: mediaType, externalId: externalId, status: status))
+    let (data, _) = try await send(
+      url: baseURL.appending(path: "v1/library"),
+      method: "POST", body: body, accessToken: accessToken)
+    do {
+      return try JSONDecoder().decode(LibraryItem.self, from: data)
+    } catch {
+      throw CatalogError.server
+    }
+  }
+
+  public func updateStatus(
+    id: UUID, status: LibraryStatus, accessToken: String
+  ) async throws -> LibraryItem {
+    let body = try JSONEncoder().encode(StatusBody(status: status))
+    let (data, _) = try await send(
+      url: baseURL.appending(path: "v1/library/\(id.uuidString)"),
+      method: "PATCH", body: body, accessToken: accessToken)
+    do {
+      return try JSONDecoder().decode(LibraryItem.self, from: data)
+    } catch {
+      throw CatalogError.server
+    }
+  }
+
+  private func send(
+    url: URL, method: String = "GET", body: Data? = nil, accessToken: String
+  ) async throws -> (Data, HTTPURLResponse) {
+    var request = URLRequest(url: url)
+    request.httpMethod = method
+    request.timeoutInterval = 5
+    request.cachePolicy = .reloadIgnoringLocalCacheData
+    request.setValue("Bearer \(accessToken)", forHTTPHeaderField: "Authorization")
+    if let body {
+      request.httpBody = body
+      request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+    }
+
+    let data: Data
+    let response: URLResponse
+    do {
+      (data, response) = try await session.data(for: request)
+    } catch is CancellationError {
+      throw CancellationError()
+    } catch let error as URLError where error.code == .cancelled {
+      throw CancellationError()
+    } catch {
+      throw CatalogError.unreachable
+    }
+    guard let http = response as? HTTPURLResponse else {
+      throw CatalogError.unreachable
+    }
+    guard (200..<300).contains(http.statusCode) else {
+      throw mapError(status: http.statusCode, data: data)
+    }
+    return (data, http)
+  }
+
+  private func mapError(status: Int, data: Data) -> CatalogError {
+    let problem = try? JSONDecoder().decode(Problem.self, from: data)
+    switch status {
+    case 401, 403:
+      return .unauthorized
+    case 409:
+      return problem?.code == "LIBRARY_ENTRY_EXISTS" ? .duplicate : .server
+    case 503:
+      return .providerUnavailable
+    case 400:
+      return .validation(problem?.detail ?? "Girdiler geçersiz.")
+    default:
+      return .server
+    }
+  }
+}

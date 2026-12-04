@@ -4,10 +4,10 @@ Kişisel film, dizi, kitap ve oyun kataloğu: puanla, yorumla, kendi sırana diz
 iOS istemci (SwiftUI), REST API (Java 26 / Spring Boot 4.2) ve PostgreSQL 18. Yerel çalışır:
 backend Mac'te, uygulama kişisel iPhone'da; mağaza yayını yok.
 
-**Durum:** Walking skeleton + yerel kimlik doğrulama tamamlandı ve gerçek iPhone'da doğrulandı:
-tek hesap (e-posta veya kullanıcı adı + parola), Face ID ile oturum açma, sağlık ucu. Sıradaki:
-auth tasarım geçişi (0003) tamamlandı; VoiceOver turu B-11, karanlık tema B-13 ve şifre
-sıfırlama uygulaması B-8 olarak açık. Ardından katalog, kütüphane, puan/yorum, listeler.
+**Durum:** Walking skeleton, yerel kimlik doğrulama ve auth tasarım geçişi (0003) tamamlandı;
+katalog arama/ekleme + kütüphane (0004) tamamlandı. Açık: VoiceOver turu B-11, karanlık tema
+B-13, şifre sıfırlama B-8 ve dağıtım öncesi TMDB/RAWG attribution lisansı B-14. Sıradaki ürün
+dilimi: puan/yorum (0005).
 
 ## Çalıştırma
 
@@ -32,6 +32,25 @@ docker compose up -d db
   Developer Mode ve yerel ağ izni gerekir.
 - İlk açılışta kurulum (e-posta, kullanıcı adı, parola); sonrasında parola veya Face ID.
 - Yerel ağ HTTP'dir; TLS backlog B-7. Ev ağı dışına açma.
+
+## Katalog API anahtarları
+
+Anahtarlar env'de değil, yerel PostgreSQL'deki **`parameters`** tablosundadır. Backend her
+sağlayıcı çağrısında DB'den okur; değişiklik için restart gerekmez. V4 migration tabloyu oluşturur.
+
+```sql
+INSERT INTO parameters (name, value) VALUES
+  ('tmdb_access_token', '<v4 Read Access Token>'),
+  ('rawg_api_key', '<RAWG API Key>')
+ON CONFLICT (name) DO UPDATE SET value = EXCLUDED.value;
+```
+
+- `tmdb_access_token` — zorunlu (TMDB v4 Read Access Token)
+- `rawg_api_key` — zorunlu (RAWG)
+- `open_library_user_agent` — opsiyonel; yoksa `Shelfie/0.1 (personal catalog)`
+- Tablo 3 kolon: `id`, `name`, `value`; değerler düz metindir, API'ye/loga çıkmaz.
+- Anahtar yoksa ilgili sağlayıcı uyarıyla atlanır; Open Library anahtarsız çalışır.
+- `JWT_SECRET` auth için env'de kalır.
 
 ## Komutlar
 

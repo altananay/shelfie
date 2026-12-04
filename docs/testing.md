@@ -38,7 +38,8 @@ DerivedData'yı `.build/ios` altında tutar); `--fast` onu atlar.
 - Yerel ayar: testler `Locale.ROOT`, `TimeZone UTC`; CI `TZ=UTC`.
 - Rastgelelik: test verisi sabit; testler sıradan bağımsız ve tekrar edilebilir.
 - Ağ: testlerde gerçek HTTP yok; sağlayıcılar arayüz arkasında Mockito ile, iOS tarafında
-  `URLProtocol`/sahte protokollerle sahtelenir. Auth entegrasyon testleri test JWT sırrı ve
+  `URLProtocol`/sahte protokollerle sahtelenir. Katalog adapter'ları JDK `HttpServer`/fixture
+  ile; CI gerçek TMDB/Open Library/RAWG çağırmaz. Auth entegrasyon testleri test JWT sırrı ve
   Testcontainers kullanır; hız sınırı birim testinde sabit `Clock` ile doğrulanır.
 - Sıralama testleri: puan eşitliğinde `created_at`, sonra `id` tie-breaker'ı açıkça doğrulanır.
 

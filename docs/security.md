@@ -39,6 +39,18 @@
 - iOS: v1'de üçüncü taraf bağımlılık yok; LocalAuthentication ve Security sistem çerçeveleri.
 - Lisans: MIT / Apache-2.0 / BSD uyumlu; GPL/AGPL yasak.
 
+## Catalog providers
+- TMDB access token/RAWG anahtarı yalnız backend'in okuduğu `parameters` tablosunda; iOS, log,
+  hata yanıtı ve API'de yok. Her çağrıda DB'den dinamik okunur; env kullanılmaz. Open Library
+  anahtarsız; `open_library_user_agent` opsiyonel. Dış çağrılar HTTPS, 4 s timeout; sağlayıcı
+  hatası anahtar/URL sızdırmadan `PROVIDER_UNAVAILABLE`'a eşlenir. Parametre değerleri DB'de düz
+  metindir; DB erişimi güven sınırıdır, yedekler/erişimler korunmalıdır.
+- Arama dışında kullanıcı kimliği sağlayıcıya gönderilmez; metadata sunucuda normalize edilir.
+  UI'da kaynak etiketi/attribution gösterilmez (kullanıcı kararı); kişisel/dağıtılmayan kullanım.
+  App Store/ticari dağıtım öncesi TMDB/RAWG attribution yeniden değerlendirilmelidir.
+- Sağlayıcı sonuçları katalog snapshot'ına yazılır; istemci başlık/kapak gönderemez. CI gerçek
+  sağlayıcıya çıkmaz; fixture/stub kullanır.
+
 ## Personal data
 - Saklanan: e-posta, kullanıcı adı, Argon2id parola hash'i, oturum kayıtları (family, refresh
   özeti, son kullanma/rotasyon/iptal zamanları), kütüphane/puan/yorum/liste verileri.

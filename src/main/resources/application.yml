@@ -26,3 +26,8 @@ shelfie:
     refresh-token-ttl: 30d
     max-failed-logins: 5
     failure-window: 1m
+  catalog:
+    timeout: 4s
+    tmdb-base-url: https://api.themoviedb.org/3
+    open-library-base-url: https://openlibrary.org
+    rawg-base-url: https://api.rawg.io/api

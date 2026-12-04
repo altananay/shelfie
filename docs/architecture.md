@@ -16,11 +16,11 @@ ve tek puan kuralı senkron ve deterministik kalmalıdır.
 | Module | Responsibility | Owns |
 |---|---|---|
 | `accounts` | Yerel hesap, parola doğrulaması, oturumlar, token üretimi/iptali, hesap silme | `users`, `sessions`; JWT üretimi |
-| `catalog` | Dış sağlayıcılarda arama/çözme, eser snapshot'ı | `catalog_entries`, provider adapters |
-| `library` | Kullanıcı-eser kaydı, durum, ekleme/silme | `library_entries` |
+| `catalog` | TMDB/Open Library/RAWG arama/çözme, normalize eser snapshot'ı | `catalog_entries`, provider adapters |
+| `library` | Kullanıcı-eser kaydı, durum, arama kompozisyonu, ekleme/listeleme | `library_entries`; `catalog`'a bağımlı |
 | `ratings` | Puan ve yorum | `ratings` |
 | `lists` | Ranked/collection listeler, sıralama | `lists`, `list_items` |
-| `shared` | Ortak tipler ve altyapı: kimlik tipleri, `MediaType`, `Clock`, hata kodları | — (tablo sahibi değil) |
+| `shared` | Ortak tipler/altyapı: kimlik tipleri, `MediaType`, `Clock`, hata kodları, DB parametreleri | `parameters` |
 
 İzinli bağımlılıklar:
 
@@ -54,6 +54,10 @@ ve tek puan kuralı senkron ve deterministik kalmalıdır.
 - `users`: `id`, `email`, `username`, `password_hash` (Argon2id), `singleton` (tek satır kısıtı),
   `created_at`; e-posta/kullanıcı adı `lower()` üzerinde tekil indeks. `sessions`: cihaz
   ailesi, refresh özeti, son kullanma/rotasyon/iptal; `user_id` FK `ON DELETE CASCADE`.
+- `catalog_entries`: sağlayıcı, medya türü, dış kimlik, başlık/yıl/yaratıcı/kapak, `jsonb`
+  metadata, `fetched_at`; tekil `(provider, media_type, external_id)`. `library_entries`:
+  kullanıcı + katalog, durum, eklenme/güncelleme; tekil `(user_id, catalog_id)`, kullanıcı
+  silinince cascade.
 - Birincil anahtarlar `uuid`, varsayılan `uuidv7()`; dış API'de string. Zamanlar `timestamptz`,
   UTC.
 - Sahiplik: kullanıcıya ait her satır `user_id` ile bağlıdır (doğrudan ya da `library_entries`

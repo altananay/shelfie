@@ -41,6 +41,10 @@ kendi sırasına dizdiği ve listelediği kişisel bir katalogdur. Veri kullanı
 - **BR-16** — Face ID isteğe bağlıdır: ilk giriş parolayla yapılır, sonraki açılışlarda biyometri saklanan refresh'i açar; çıkış/silme anahtarı siler.
 - **BR-17** — Hesap silme kalıcıdır: kullanıcı ve oturumlar silinir; gelecek kullanıcıya bağlı tablolar FK cascade ile aynı silmeye katılır.
 - **BR-18** — Bir dakikada 5 hatalı girişten sonra giriş reddedilir; kimlik ve parola loglanmaz.
+- **BR-19** — Katalog kaydı sağlayıcı + medya türü + dış kimlikle tekildir; başlık/kapak istemciden değil sağlayıcıdan gelir.
+- **BR-20** — Kütüphanede aynı katalog kaydı bir kez bulunur; durum Planlandı, Devam ediyor, Bitirdim veya Bıraktım'dır; ekleme varsayılanı Planlandı'dır.
+- **BR-21** — Sağlayıcı arızası kısmi sonuç/uyarı üretir; tümü arızalıysa arama başarısızdır ve yarım kütüphane kaydı oluşmaz.
+- **BR-22** — Sağlayıcı anahtarları yalnız sunucuda; arama dışında kullanıcı verisi sağlayıcıya gönderilmez; TMDB/RAWG attribution'ı görünür.
 
 ## Sensitive areas
 - **Kimlik ve oturum** — yerel parola doğrulaması, Argon2id, access/refresh token, Face ID Keychain anahtarı ve oturum iptali.

@@ -18,6 +18,8 @@ final class AuthViewModel {
   private(set) var isBusy = false
   private(set) var account: Account?
 
+  var currentAccessToken: String? { accessToken }
+
   private var accessToken: String?
   private var refreshToken: String?
 
@@ -167,6 +169,25 @@ final class AuthViewModel {
     } catch {
       self.error = .server
       faceIDEnabled = true
+    }
+  }
+
+  func refreshedAccessToken() async -> String? {
+    guard let refreshToken else { return nil }
+    do {
+      let tokens = try await client.refresh(refreshToken: refreshToken)
+      apply(tokens)
+      if faceIDEnabled {
+        do {
+          try tokenStore.save(tokens.refreshToken)
+        } catch {
+          faceIDEnabled = false
+          try? tokenStore.clear()
+        }
+      }
+      return tokens.accessToken
+    } catch {
+      return nil
     }
   }
 

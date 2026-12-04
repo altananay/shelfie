@@ -7,6 +7,14 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		A1B2C3D4E5F60718293A4D02 /* CatalogFakes.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F60718293A4D01 /* CatalogFakes.swift */; };
+		A1B2C3D4E5F60718293A4D04 /* CatalogClientTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F60718293A4D03 /* CatalogClientTests.swift */; };
+		A1B2C3D4E5F60718293A4D06 /* CatalogViewModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F60718293A4D05 /* CatalogViewModelTests.swift */; };
+		A1B2C3D4E5F60718293A4C02 /* CatalogMessages.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F60718293A4C01 /* CatalogMessages.swift */; };
+		A1B2C3D4E5F60718293A4C04 /* LibraryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F60718293A4C03 /* LibraryView.swift */; };
+		A1B2C3D4E5F60718293A4C06 /* SearchView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F60718293A4C05 /* SearchView.swift */; };
+		A1B2C3D4E5F60718293A4C08 /* LibraryViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F60718293A4C07 /* LibraryViewModel.swift */; };
+		A1B2C3D4E5F60718293A4C0A /* SearchViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F60718293A4C09 /* SearchViewModel.swift */; };
 		A1B2C3D4E5F60718293A4B5C /* AuthTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F60718293A4B5D /* AuthTheme.swift */; };
 		08E294B535884E80C004A01C /* AuthClientTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 210F5DE596AF7926D0D200B4 /* AuthClientTests.swift */; };
 		19B78ECD5A34B3FFAFED1909 /* Fakes.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2557E944D06AB2D831CD2ECE /* Fakes.swift */; };
@@ -47,6 +55,14 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
+		A1B2C3D4E5F60718293A4D01 /* CatalogFakes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CatalogFakes.swift; sourceTree = "<group>"; };
+		A1B2C3D4E5F60718293A4D03 /* CatalogClientTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CatalogClientTests.swift; sourceTree = "<group>"; };
+		A1B2C3D4E5F60718293A4D05 /* CatalogViewModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CatalogViewModelTests.swift; sourceTree = "<group>"; };
+		A1B2C3D4E5F60718293A4C01 /* CatalogMessages.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CatalogMessages.swift; sourceTree = "<group>"; };
+		A1B2C3D4E5F60718293A4C03 /* LibraryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LibraryView.swift; sourceTree = "<group>"; };
+		A1B2C3D4E5F60718293A4C05 /* SearchView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SearchView.swift; sourceTree = "<group>"; };
+		A1B2C3D4E5F60718293A4C07 /* LibraryViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LibraryViewModel.swift; sourceTree = "<group>"; };
+		A1B2C3D4E5F60718293A4C09 /* SearchViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SearchViewModel.swift; sourceTree = "<group>"; };
 		A1B2C3D4E5F60718293A4B5D /* AuthTheme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AuthTheme.swift; sourceTree = "<group>"; };
 		1667649DC208ED3B2439F5BC /* AuthViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AuthViewModel.swift; sourceTree = "<group>"; };
 		210F5DE596AF7926D0D200B4 /* AuthClientTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AuthClientTests.swift; sourceTree = "<group>"; };
@@ -117,6 +133,11 @@
 			children = (
 				5A173FE37616FDB1C4B37EB5 /* AuthenticatedView.swift */,
 				FB3C1207994CC8DBEAEA0FD2 /* AuthMessages.swift */,
+				A1B2C3D4E5F60718293A4C01 /* CatalogMessages.swift */,
+				A1B2C3D4E5F60718293A4C03 /* LibraryView.swift */,
+				A1B2C3D4E5F60718293A4C05 /* SearchView.swift */,
+				A1B2C3D4E5F60718293A4C07 /* LibraryViewModel.swift */,
+				A1B2C3D4E5F60718293A4C09 /* SearchViewModel.swift */,
 				A1B2C3D4E5F60718293A4B5D /* AuthTheme.swift */,
 				2684DACF3D70036B9B68AAB8 /* AuthRootView.swift */,
 				1667649DC208ED3B2439F5BC /* AuthViewModel.swift */,
@@ -138,6 +159,9 @@
 				FF18514AB97CAB8685DD7B16 /* AuthClientRequestTests.swift */,
 				210F5DE596AF7926D0D200B4 /* AuthClientTests.swift */,
 				8B1962285E4DD8C3F554C4D5 /* AuthViewModelTests.swift */,
+				A1B2C3D4E5F60718293A4D01 /* CatalogFakes.swift */,
+				A1B2C3D4E5F60718293A4D03 /* CatalogClientTests.swift */,
+				A1B2C3D4E5F60718293A4D05 /* CatalogViewModelTests.swift */,
 				2557E944D06AB2D831CD2ECE /* Fakes.swift */,
 				B115B831867C9A0C9899E8DF /* HealthClientTests.swift */,
 				C38A2B3079807163907E1C4B /* HealthViewModelTests.swift */,
@@ -265,6 +289,9 @@
 			buildActionMask = 2147483647;
 			files = (
 				4F6D99828A9F6844197D5568 /* AuthClientFlowTests.swift in Sources */,
+				A1B2C3D4E5F60718293A4D02 /* CatalogFakes.swift in Sources */,
+				A1B2C3D4E5F60718293A4D04 /* CatalogClientTests.swift in Sources */,
+				A1B2C3D4E5F60718293A4D06 /* CatalogViewModelTests.swift in Sources */,
 				EE2ABC3BE703323488F4E49A /* AuthClientRequestTests.swift in Sources */,
 				08E294B535884E80C004A01C /* AuthClientTests.swift in Sources */,
 				DE5246B63663140CEFC0633E /* AuthViewModelTests.swift in Sources */,
@@ -279,6 +306,11 @@
 			buildActionMask = 2147483647;
 			files = (
 				E6829B9BD4099721D0B528AA /* AuthMessages.swift in Sources */,
+				A1B2C3D4E5F60718293A4C02 /* CatalogMessages.swift in Sources */,
+				A1B2C3D4E5F60718293A4C04 /* LibraryView.swift in Sources */,
+				A1B2C3D4E5F60718293A4C06 /* SearchView.swift in Sources */,
+				A1B2C3D4E5F60718293A4C08 /* LibraryViewModel.swift in Sources */,
+				A1B2C3D4E5F60718293A4C0A /* SearchViewModel.swift in Sources */,
 				A1B2C3D4E5F60718293A4B5C /* AuthTheme.swift in Sources */,
 				BF0947BA34839FC537F7FB81 /* AuthRootView.swift in Sources */,
 				95937FBF2B6067A7CFBBD3F3 /* AuthViewModel.swift in Sources */,

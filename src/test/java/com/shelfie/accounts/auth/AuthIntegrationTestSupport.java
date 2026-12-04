@@ -20,7 +20,7 @@ import tools.jackson.databind.ObjectMapper;
 
 @SpringBootTest
 @AutoConfigureMockMvc
-abstract class AuthIntegrationTestSupport {
+public abstract class AuthIntegrationTestSupport {
 
   // Deliberately not @Container: the database must stay up across the auth test classes.
   static final PostgreSQLContainer POSTGRES = new PostgreSQLContainer("postgres:18-alpine");
@@ -30,7 +30,7 @@ abstract class AuthIntegrationTestSupport {
   }
 
   @DynamicPropertySource
-  static void datasource(DynamicPropertyRegistry registry) {
+  protected static void datasource(DynamicPropertyRegistry registry) {
     registry.add("spring.datasource.url", POSTGRES::getJdbcUrl);
     registry.add("spring.datasource.username", POSTGRES::getUsername);
     registry.add("spring.datasource.password", POSTGRES::getPassword);
@@ -42,7 +42,10 @@ abstract class AuthIntegrationTestSupport {
   @Autowired protected LoginRateLimiter rateLimiter;
 
   @BeforeEach
-  void cleanDatabaseAndLimiter() {
+  protected void cleanDatabaseAndLimiter() {
+    jdbc.update("DELETE FROM library_entries");
+    jdbc.update("DELETE FROM catalog_entries");
+    jdbc.update("DELETE FROM parameters");
     jdbc.update("DELETE FROM sessions");
     jdbc.update("DELETE FROM users");
     rateLimiter.reset();

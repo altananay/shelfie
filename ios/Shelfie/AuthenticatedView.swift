@@ -6,6 +6,25 @@ struct AuthenticatedView: View {
   let viewModel: AuthViewModel
 
   @State private var confirmDelete = false
+  @State private var selectedTab: AppTab = .library
+  @State private var libraryViewModel: LibraryViewModel
+  @State private var searchViewModel: SearchViewModel
+
+  private enum AppTab: Hashable {
+    case library
+    case search
+  }
+
+  init(account: Account, viewModel: AuthViewModel) {
+    self.account = account
+    self.viewModel = viewModel
+    let token = viewModel.currentAccessToken ?? ""
+    let refresh: @MainActor () async -> String? = { await viewModel.refreshedAccessToken() }
+    _libraryViewModel = State(
+      initialValue: LibraryViewModel(client: CatalogClient(), accessToken: token, refresh: refresh))
+    _searchViewModel = State(
+      initialValue: SearchViewModel(client: CatalogClient(), accessToken: token, refresh: refresh))
+  }
 
   var body: some View {
     VStack(spacing: 0) {
@@ -13,11 +32,25 @@ struct AuthenticatedView: View {
       Rectangle()
         .fill(AuthTheme.divider)
         .frame(height: 1)
-      ScrollView {
-        HealthView()
-          .frame(maxWidth: .infinity)
+
+      TabView(selection: $selectedTab) {
+        LibraryView(viewModel: libraryViewModel) {
+          selectedTab = .search
+        }
+        .tabItem {
+          Label("Kütüphane", systemImage: "rectangle.stack")
+        }
+        .tag(AppTab.library)
+
+        SearchView(viewModel: searchViewModel) {
+          await libraryViewModel.load()
+        }
+        .tabItem {
+          Label("Ara", systemImage: "magnifyingglass")
+        }
+        .tag(AppTab.search)
       }
-      .scrollIndicators(.hidden)
+      .tint(AuthTheme.accent)
     }
     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
     .background(AuthTheme.background.ignoresSafeArea())
