@@ -26,3 +26,12 @@ shelfie:
     refresh-token-ttl: 30d
     max-failed-logins: 5
     failure-window: 1m
+  catalog:
+    tmdb-access-token: ${TMDB_ACCESS_TOKEN:}
+    tmdb-api-key: ${TMDB_API_KEY:}
+    rawg-api-key: ${RAWG_API_KEY:}
+    open-library-user-agent: ${OPEN_LIBRARY_USER_AGENT:Shelfie/0.1 (personal catalog)}
+    timeout: 4s
+    tmdb-base-url: https://api.themoviedb.org/3
+    open-library-base-url: https://openlibrary.org
+    rawg-base-url: https://api.rawg.io/api

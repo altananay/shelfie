@@ -1,0 +1,101 @@
+package com.shelfie.catalog;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
+import java.time.Duration;
+import java.util.List;
+import org.junit.jupiter.api.Tag;
+import org.junit.jupiter.api.Test;
+
+@Tag("unit")
+class CatalogProviderClientsTest {
+
+  @Test
+  void tmdbSearchAndDetailsAreNormalized() throws Exception {
+    try (ProviderHttpServer server =
+        new ProviderHttpServer((path, query) -> {
+          if (path.endsWith("/search/movie")) {
+            assertThat(query).contains("query=matrix").contains("language=tr-TR");
+            return """
+            {"results":[{"id":603,"title":"The Matrix","release_date":"1999-03-31",
+            "poster_path":"/matrix.jpg"}]}
+            """;
+          }
+          if (path.endsWith("/movie/603")) {
+            return """
+            {"id":603,"title":"The Matrix","release_date":"1999-03-31",
+             "poster_path":"/matrix.jpg",
+             "credits":{"crew":[{"job":"Director","name":"Lana Wachowski"}]}}
+            """;
+          }
+          return "{}";
+        })) {
+      TmdbProviderClient client =
+          new TmdbProviderClient(properties(server.baseUrl(), "token", null));
+      List<CatalogItem> items = client.search("matrix", CatalogType.MOVIE, 10);
+      assertThat(items).hasSize(1);
+      assertThat(items.get(0).externalId()).isEqualTo("603");
+      assertThat(items.get(0).year()).isEqualTo(1999);
+      assertThat(items.get(0).coverUrl()).contains("image.tmdb.org");
+
+      ProviderDetails details = client.details(CatalogType.MOVIE, "603");
+      assertThat(details.item().creator()).isEqualTo("Lana Wachowski");
+      assertThat(details.metadataJson()).contains("The Matrix");
+    }
+  }
+
+  @Test
+  void openLibrarySearchAndDetailsAreNormalized() throws Exception {
+    try (ProviderHttpServer server =
+        new ProviderHttpServer((path, query) -> {
+          assertThat(path).isEqualTo("/search.json");
+          return """
+          {"docs":[{"key":"/works/OL1W","title":"Dune",
+          "author_name":["Frank Herbert"],"first_publish_year":1965,
+          "cover_i":42}]}
+          """;
+        })) {
+      OpenLibraryProviderClient client =
+          new OpenLibraryProviderClient(properties(server.baseUrl(), null, null));
+      List<CatalogItem> items = client.search("dune", CatalogType.BOOK, 10);
+      assertThat(items.get(0).externalId()).isEqualTo("/works/OL1W");
+      assertThat(items.get(0).creator()).isEqualTo("Frank Herbert");
+      assertThat(items.get(0).coverUrl()).contains("covers.openlibrary.org");
+    }
+  }
+
+  @Test
+  void rawgSearchAndMissingKeyBehave() throws Exception {
+    try (ProviderHttpServer server =
+        new ProviderHttpServer((path, query) ->
+            """
+            {"results":[{"id":3328,"name":"The Witcher 3","released":"2015-05-19",
+            "background_image":"https://img/rawg.jpg"}]}
+            """)) {
+      RawgProviderClient client =
+          new RawgProviderClient(properties(server.baseUrl(), null, "rawg-key"));
+      List<CatalogItem> items = client.search("witcher", CatalogType.GAME, 10);
+      assertThat(items.get(0).title()).isEqualTo("The Witcher 3");
+      assertThat(items.get(0).year()).isEqualTo(2015);
+    }
+
+    RawgProviderClient withoutKey =
+        new RawgProviderClient(properties("http://127.0.0.1:1", null, null));
+    assertThatThrownBy(() -> withoutKey.search("witcher", CatalogType.GAME, 10))
+        .isInstanceOf(ProviderException.class)
+        .hasMessageContaining("anahtarı");
+  }
+
+  private static CatalogProperties properties(String baseUrl, String token, String rawgKey) {
+    return new CatalogProperties(
+        token,
+        token == null ? "tmdb-key" : "",
+        rawgKey,
+        "Shelfie test",
+        Duration.ofSeconds(2),
+        baseUrl,
+        baseUrl,
+        baseUrl);
+  }
+}
