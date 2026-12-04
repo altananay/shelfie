@@ -34,7 +34,7 @@ class CatalogServiceTest {
     CatalogSearchResult result = service.search("dune", null, 20);
 
     assertThat(result.items()).extracting(CatalogItem::title).contains("The Matrix", "Dune");
-    assertThat(result.warnings()).hasSize(1).first().asString().contains("RAWG");
+    assertThat(result.warnings()).containsExactly("Bir katalog kaynağı kullanılamıyor.");
   }
 
   @Test

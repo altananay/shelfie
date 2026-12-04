@@ -51,14 +51,14 @@ class SearchIntegrationTest extends AuthIntegrationTestSupport {
         .thenReturn(
             new CatalogSearchResult(
                 List.of(item("603", "The Matrix"), item("604", "The Matrix Reloaded")),
-                List.of("RAWG: anahtar tanımlı değil.")));
+                List.of("Bir katalog kaynağı kullanılamıyor.")));
 
     mockMvc
         .perform(get("/v1/search?q=matrix&type=all").header("Authorization", bearer(tokens)))
         .andExpect(status().isOk())
         .andExpect(jsonPath("$.items[0].inLibrary").value(true))
         .andExpect(jsonPath("$.items[1].inLibrary").value(false))
-        .andExpect(jsonPath("$.warnings[0]").value("RAWG: anahtar tanımlı değil."));
+        .andExpect(jsonPath("$.warnings[0]").value("Bir katalog kaynağı kullanılamıyor."));
 
     assertThat(secondId).isNotNull();
   }

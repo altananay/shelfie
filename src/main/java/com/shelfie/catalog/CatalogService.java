@@ -66,10 +66,7 @@ public class CatalogService {
                 return new CallOutcome(
                     true, call.provider().search(normalized, call.type(), effectiveLimit), null);
               } catch (ProviderException exception) {
-                return new CallOutcome(
-                    false,
-                    List.of(),
-                    call.provider().provider().displayName() + ": " + exception.getMessage());
+                return new CallOutcome(false, List.of(), "Bir katalog kaynağı kullanılamıyor.");
               }
             }));
       }

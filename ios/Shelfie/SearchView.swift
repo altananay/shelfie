@@ -198,7 +198,10 @@ struct SearchRow: View {
       }
       .disabled(item.inLibrary || isAdding)
       .accessibilityLabel(item.inLibrary ? "Kütüphanede" : "Kütüphaneye ekle")
-      .accessibilityHint("Uzun basarak durum seç")
+      .accessibilityHint(
+        item.inLibrary
+          ? "Durumu kütüphaneden değiştir"
+          : isAdding ? "Ekleniyor" : "Uzun basarak durum seç")
     }
     .padding(10)
     .background(AuthTheme.field, in: RoundedRectangle(cornerRadius: 16, style: .continuous))

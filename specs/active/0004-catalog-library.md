@@ -21,8 +21,8 @@ yalnız backend env'inde; iOS hiçbir sağlayıcı anahtarı taşımaz.
   detay/ekleme metadata'sında geldiğinde), kapak, provider, external id, kütüphanede mi.
 - R3 — "Ekle" istemciden `provider + mediaType + externalId` ve opsiyonel `status` alır (TMDB
   film/dizi ID'leri çakışabildiği için tür seçicidir); backend sağlayıcıdan taze/önbellekli detayı
-  çeker, `catalog_entries`'e yazar ve kütüphaneye **Planlandı** durumuyla ekler. Tek dokunuş
-  Planlandı; uzun basış durum menüsü açar. İstemcinin gönderdiği başlık/kapak metadata'sına
+  çeker, `catalog_entries`'e yazar ve kütüphaneye ekler: `status` yoksa **Planlandı**, verilmişse
+  o durum. Tek dokunuş Planlandı; uzun basış durum menüsü açar. İstemcinin gönderdiği başlık/kapak metadata'sına
   güvenilmez.
 - R4 — Kütüphane yalnız oturum sahibinin kayıtlarını listeler; tür ve durum filtresi; yeni eklenen
   üstte; boş durum; kapak yoksa baş harfli renkli blok.
