@@ -1,0 +1,135 @@
+import Foundation
+import ShelfieKit
+import Testing
+
+@Suite(.serialized)
+struct CatalogClientTests {
+
+  @Test
+  func searchSendsQueryTypeAndBearer() async throws {
+    let client = makeClient { request in
+      CatalogStubURLProtocol.lastRequest = request
+      return Self.response(
+        status: 200,
+        body: """
+          {"items":[{"provider":"tmdb","mediaType":"movie","externalId":"603",
+          "title":"The Matrix","year":1999,"creator":null,"coverUrl":null,"inLibrary":false}],
+          "warnings":[]}
+          """)
+    }
+
+    let response = try await client.search(
+      query: "matrix", type: .movie, accessToken: "token")
+
+    #expect(response.items.count == 1)
+    #expect(response.items[0].title == "The Matrix")
+    #expect(CatalogStubURLProtocol.lastRequest?.url?.path == "/v1/search")
+    #expect(CatalogStubURLProtocol.lastRequest?.url?.query?.contains("q=matrix") == true)
+    #expect(CatalogStubURLProtocol.lastRequest?.url?.query?.contains("type=movie") == true)
+    #expect(
+      CatalogStubURLProtocol.lastRequest?.value(forHTTPHeaderField: "Authorization")
+        == "Bearer token")
+  }
+
+  @Test
+  func libraryDecodesTheList() async throws {
+    let client = makeClient { _ in
+      Self.response(
+        status: 200,
+        body: """
+          {"items":[{"id":"00000000-0000-0000-0000-000000000603",
+          "provider":"tmdb","mediaType":"movie","externalId":"603","title":"The Matrix",
+          "year":1999,"creator":null,"coverUrl":null,"status":"planned",
+          "addedAt":"2026-01-01T00:00:00Z","updatedAt":"2026-01-01T00:00:00Z"}],
+          "offset":0,"limit":50,"total":1}
+          """)
+    }
+
+    let response = try await client.library(
+      type: nil, status: .planned, accessToken: "token")
+    #expect(response.items[0].title == "The Matrix")
+    #expect(response.items[0].status == .planned)
+  }
+
+  @Test
+  func addDuplicateMapsToDuplicateError() async {
+    let client = makeClient { _ in
+      Self.response(
+        status: 409, body: #"{"code":"LIBRARY_ENTRY_EXISTS","detail":"exists"}"#)
+    }
+
+    do {
+      _ = try await client.add(
+        provider: .tmdb, mediaType: .movie, externalId: "603", accessToken: "token")
+      Issue.record("expected duplicate")
+    } catch let error as CatalogError {
+      #expect(error == .duplicate)
+    } catch {
+      Issue.record("unexpected error: \(error)")
+    }
+  }
+
+  @Test
+  func providerUnavailableMapsToProviderError() async {
+    let client = makeClient { _ in
+      Self.response(status: 503, body: #"{"code":"PROVIDER_UNAVAILABLE"}"#)
+    }
+
+    do {
+      _ = try await client.search(query: "dune", type: nil, accessToken: "token")
+      Issue.record("expected provider error")
+    } catch let error as CatalogError {
+      #expect(error == .providerUnavailable)
+    } catch {
+      Issue.record("unexpected error: \(error)")
+    }
+  }
+
+  private func makeClient(
+    handler: @escaping (URLRequest) throws -> (HTTPURLResponse, Data)
+  ) -> CatalogClient {
+    CatalogStubURLProtocol.handler = handler
+    CatalogStubURLProtocol.lastRequest = nil
+    let configuration = URLSessionConfiguration.ephemeral
+    configuration.protocolClasses = [CatalogStubURLProtocol.self]
+    let session = URLSession(configuration: configuration)
+    return CatalogClient(baseURL: URL(string: "http://example.test")!, session: session)
+  }
+
+  private static func response(
+    status: Int, body: String, headers: [String: String] = [:]
+  ) -> (HTTPURLResponse, Data) {
+    let response = HTTPURLResponse(
+      url: URL(string: "http://example.test")!,
+      statusCode: status,
+      httpVersion: nil,
+      headerFields: headers
+    )!
+    return (response, Data(body.utf8))
+  }
+}
+
+final class CatalogStubURLProtocol: URLProtocol, @unchecked Sendable {
+  nonisolated(unsafe) static var handler: ((URLRequest) throws -> (HTTPURLResponse, Data))?
+  nonisolated(unsafe) static var lastRequest: URLRequest?
+
+  override class func canInit(with request: URLRequest) -> Bool { true }
+  override class func canonicalRequest(for request: URLRequest) -> URLRequest { request }
+
+  override func startLoading() {
+    guard let handler = Self.handler else {
+      client?.urlProtocol(self, didFailWithError: URLError(.unknown))
+      return
+    }
+    do {
+      let (response, data) = try handler(request)
+      client?.urlProtocol(self, didReceive: response, cacheStoragePolicy: .notAllowed)
+      client?.urlProtocol(self, didLoad: data)
+      client?.urlProtocolDidFinishLoading(self)
+    } catch {
+      client?.urlProtocol(self, didFailWithError: error)
+    }
+  }
+
+  override func stopLoading() {}
+}

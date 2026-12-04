@@ -1,0 +1,227 @@
+import ShelfieKit
+import SwiftUI
+
+struct LibraryView: View {
+  let viewModel: LibraryViewModel
+  let onSearch: () -> Void
+
+  var body: some View {
+    ScrollView {
+      VStack(alignment: .leading, spacing: 18) {
+        Text("Kütüphane")
+          .font(AuthTheme.title)
+          .foregroundStyle(AuthTheme.ink)
+          .padding(.top, 18)
+
+        filterChips
+
+        HStack {
+          Text("\(viewModel.items.count) kayıt")
+            .font(AuthTheme.small)
+            .foregroundStyle(AuthTheme.secondary)
+          Spacer()
+          statusMenu
+        }
+
+        content
+      }
+      .padding(.horizontal, 20)
+      .padding(.bottom, 24)
+      .frame(maxWidth: .infinity, alignment: .leading)
+    }
+    .scrollIndicators(.hidden)
+    .background(AuthTheme.background.ignoresSafeArea())
+    .refreshable { await viewModel.load() }
+    .task { await viewModel.load() }
+    .onChange(of: viewModel.typeFilter) { _, _ in
+      Task { await viewModel.load() }
+    }
+    .onChange(of: viewModel.statusFilter) { _, _ in
+      Task { await viewModel.load() }
+    }
+  }
+
+  private var filterChips: some View {
+    ScrollView(.horizontal, showsIndicators: false) {
+      HStack(spacing: 8) {
+        typeChip(nil, "Tümü")
+        ForEach(MediaType.allCases, id: \.self) { type in
+          typeChip(type, type.label)
+        }
+      }
+    }
+  }
+
+  private func typeChip(_ type: MediaType?, _ label: String) -> some View {
+    let selected = viewModel.typeFilter == type
+    return Button {
+      viewModel.typeFilter = type
+    } label: {
+      Text(label)
+        .font(.subheadline.weight(.semibold))
+        .padding(.horizontal, 16)
+        .padding(.vertical, 9)
+        .foregroundStyle(selected ? .white : AuthTheme.ink)
+        .background(selected ? AuthTheme.ink : AuthTheme.field, in: Capsule())
+    }
+    .buttonStyle(.plain)
+    .accessibilityLabel("Tür filtresi: \(label)")
+    .accessibilityAddTraits(selected ? .isSelected : [])
+  }
+
+  private var statusMenu: some View {
+    Menu {
+      Button("Tümü") { viewModel.statusFilter = nil }
+      ForEach(LibraryStatus.allCases, id: \.self) { status in
+        Button(status.label) { viewModel.statusFilter = status }
+      }
+    } label: {
+      HStack(spacing: 4) {
+        Text(viewModel.statusFilter?.label ?? "Tüm durumlar")
+        Image(systemName: "chevron.down")
+          .font(.caption2)
+      }
+      .font(.subheadline.weight(.semibold))
+      .foregroundStyle(AuthTheme.ink)
+      .padding(.horizontal, 12)
+      .padding(.vertical, 8)
+      .background(AuthTheme.field, in: Capsule())
+    }
+    .accessibilityLabel("Durum filtresi")
+  }
+
+  @ViewBuilder
+  private var content: some View {
+    if viewModel.isLoading && viewModel.items.isEmpty {
+      ProgressView("Kütüphane yükleniyor…")
+        .frame(maxWidth: .infinity)
+        .padding(.top, 40)
+        .tint(AuthTheme.accent)
+        .foregroundStyle(AuthTheme.secondary)
+    } else if let error = viewModel.error {
+      VStack(alignment: .leading, spacing: 12) {
+        AuthErrorText(message: error.message)
+        Button("Yeniden dene") {
+          Task { await viewModel.load() }
+        }
+        .buttonStyle(.borderedProminent)
+      }
+      .padding(.top, 20)
+    } else if viewModel.items.isEmpty {
+      emptyState
+    } else {
+      LazyVStack(spacing: 10) {
+        ForEach(viewModel.items) { item in
+          LibraryRow(item: item) { status in
+            Task { await viewModel.updateStatus(item, to: status) }
+          }
+        }
+      }
+    }
+  }
+
+  private var emptyState: some View {
+    VStack(alignment: .leading, spacing: 12) {
+      Text(viewModel.typeFilter == nil && viewModel.statusFilter == nil
+        ? "Henüz bir şey eklemedin."
+        : "Bu filtrelerde kayıt yok.")
+        .font(.headline)
+        .foregroundStyle(AuthTheme.ink)
+      Text("Film, dizi, kitap veya oyun eklemek için Ara sekmesini kullan.")
+        .font(AuthTheme.body)
+        .foregroundStyle(AuthTheme.secondary)
+      Button("Ara") { onSearch() }
+        .buttonStyle(.borderedProminent)
+        .tint(AuthTheme.accent)
+    }
+    .padding(.top, 30)
+  }
+}
+
+struct LibraryRow: View {
+  let item: ShelfieKit.LibraryItem
+  let onStatus: (LibraryStatus) -> Void
+
+  var body: some View {
+    HStack(alignment: .top, spacing: 12) {
+      CatalogArtwork(title: item.title, mediaType: item.mediaType, coverUrl: item.coverUrl)
+
+      VStack(alignment: .leading, spacing: 4) {
+        Text(item.title)
+          .font(.headline)
+          .foregroundStyle(AuthTheme.ink)
+          .lineLimit(2)
+        Text(metadata)
+          .font(AuthTheme.small)
+          .foregroundStyle(AuthTheme.secondary)
+          .lineLimit(2)
+      }
+
+      Spacer(minLength: 4)
+
+      Menu {
+        ForEach(LibraryStatus.allCases, id: \.self) { status in
+          Button(status.label) { onStatus(status) }
+        }
+      } label: {
+        Text(item.status.label)
+          .font(.caption.weight(.semibold))
+          .foregroundStyle(AuthTheme.ink)
+          .padding(.horizontal, 10)
+          .padding(.vertical, 6)
+          .background(AuthTheme.field, in: Capsule())
+      }
+      .accessibilityLabel("Durum: \(item.status.label)")
+    }
+    .padding(10)
+    .background(AuthTheme.field, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+    .accessibilityElement(children: .contain)
+  }
+
+  private var metadata: String {
+    [item.mediaType.label, item.year.map(String.init), item.creator]
+      .compactMap { $0 }
+      .joined(separator: " · ")
+  }
+}
+
+struct CatalogArtwork: View {
+  let title: String
+  let mediaType: MediaType
+  let coverUrl: String?
+
+  var body: some View {
+    Group {
+      if let coverUrl, let url = URL(string: coverUrl) {
+        AsyncImage(url: url) { phase in
+          if let image = phase.image {
+            image.resizable().scaledToFill()
+          } else {
+            fallback
+          }
+        }
+      } else {
+        fallback
+      }
+    }
+    .frame(width: 64, height: 88)
+    .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+    .accessibilityHidden(true)
+  }
+
+  private var fallback: some View {
+    ZStack(alignment: .bottomLeading) {
+      mediaType.tint
+      Text(initials)
+        .font(.caption.weight(.bold))
+        .foregroundStyle(.white)
+        .padding(6)
+    }
+  }
+
+  private var initials: String {
+    let words = title.split(separator: " ").prefix(2)
+    let letters = words.compactMap(\.first)
+    return letters.isEmpty ? "?" : String(letters).uppercased()
+  }
+}
