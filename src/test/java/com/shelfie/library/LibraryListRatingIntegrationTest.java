@@ -59,6 +59,7 @@ class LibraryListRatingIntegrationTest extends AuthIntegrationTestSupport {
         .perform(
             get("/v1/library?sort=rating&offset=1&limit=1").header("Authorization", bearer(tokens)))
         .andExpect(status().isOk())
+        .andExpect(jsonPath("$.items[0].id").value(older.toString()))
         .andExpect(jsonPath("$.total").value(3));
   }
 

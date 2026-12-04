@@ -73,6 +73,11 @@ class RatingIntegrationTest extends AuthIntegrationTestSupport {
     assertThatThrownBy(
             () -> jdbc.update("INSERT INTO ratings (library_entry_id) VALUES (?)", entryId))
         .isInstanceOf(DataIntegrityViolationException.class);
+
+    jdbc.update("INSERT INTO ratings (library_entry_id, score) VALUES (?, 7.0)", entryId);
+    assertThatThrownBy(() ->
+            jdbc.update("INSERT INTO ratings (library_entry_id, score) VALUES (?, 6.0)", entryId))
+        .isInstanceOf(DataIntegrityViolationException.class);
   }
 
   @Test
