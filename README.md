@@ -33,6 +33,15 @@ docker compose up -d db
 - İlk açılışta kurulum (e-posta, kullanıcı adı, parola); sonrasında parola veya Face ID.
 - Yerel ağ HTTP'dir; TLS backlog B-7. Ev ağı dışına açma.
 
+## Katalog API anahtarları
+
+- **TMDB:** Settings → API → Read Access Token; backend env `TMDB_ACCESS_TOKEN` (veya v3
+  `TMDB_API_KEY`).
+- **RAWG:** API Docs → Get API Key; backend env `RAWG_API_KEY`.
+- **Open Library:** anahtar gerekmez; `OPEN_LIBRARY_USER_AGENT` opsiyonel.
+- Anahtarlar repo'ya/iOS'a girmez; CI gerçek sağlayıcı çağırmaz. Anahtar yoksa ilgili sağlayıcı
+  uyarıyla atlanır.
+
 ## Komutlar
 
 - `./scripts/doctor` — çalışma alanı sağlığı

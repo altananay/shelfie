@@ -47,6 +47,9 @@
   `RATING_OUT_OF_RANGE`, `LIST_TYPE_MISMATCH`, `LIST_ITEM_ORDER_INVALID`,
   `PROVIDER_UNAVAILABLE`, `VALIDATION_FAILED`, `INVALID_REQUEST`, `PAYLOAD_TOO_LARGE`,
   `NOT_FOUND`, `FORBIDDEN`.
+- Katalog kimliği `(provider, media_type, external_id)`; kütüphane durumu
+  `planned|in_progress|completed|dropped`. Ekleme `provider + mediaType + externalId` taşır;
+  başlık/kapak istemciden alınmaz.
 - iOS `code`'a göre yerel metin seçer; `detail` yalnız `VALIDATION_FAILED` durumunda kullanıcıya
   gösterilir, diğer hata ayrıntıları ham gösterilmez.
 - Doğrulama: 400 + `errors[]` (`field`, `code`). 401 oturum yok/expired; 403 sahiplik;

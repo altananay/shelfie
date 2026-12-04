@@ -1,0 +1,40 @@
+# ADR 0009 — Katalog metadata sağlayıcıları
+
+- Status: Accepted
+- Date: 2026-12-04
+
+## Context
+Kütüphane için film/dizi, kitap ve oyun metadata'sı gerekir. Üç ayrı alanın veri modeli ve
+kimlik uzayı farklı; sağlayıcı anahtarları istemcide tutulmamalı, CI ağa çıkmamalı ve aynı eser
+iki farklı kaynaktan gelirse katalogda çoğalmamalı.
+
+## Decision
+- Film/dizi **TMDB**, kitap **Open Library**, oyun **RAWG** üzerinden gelir. IGDB/Google Books
+  sonradan adapter olarak eklenebilir.
+- Tüm sağlayıcı çağrıları backend'den; `TMDB_ACCESS_TOKEN`/`TMDB_API_KEY` ve `RAWG_API_KEY`
+  yalnız sunucu env'inde. Open Library anahtarsız; User-Agent uygulama adı taşır.
+- Katalog kimliği `(provider, media_type, external_id)`. `media_type` seçicidir; TMDB film/dizi
+  ID'leri çakışabildiği için ekleme isteği `provider + mediaType + externalId` taşır. İstemci
+  başlık/kapak göndermez; backend sağlayıcı detayını çeker ve `catalog_entries`'e yazar.
+- Sağlayıcı araması sonuçları normalize edilir; kısmi arızada başarılı sağlayıcıların sonuçları
+  `warnings` ile döner, tümü arızalıysa 503. Ekleme sağlayıcı hatasında yarım kayıt bırakmaz.
+- Metadata `catalog_entries`'te snapshot olarak saklanır; aynı kayıt tekrar eklenirse önbellek
+  kullanılır. Arama sonuçları kalıcı önbelleklenmez.
+- TMDB ve RAWG attribution'ı istemcide görünür; sağlayıcı kullanım koşulları kişisel/ticari
+  olmayan kullanım için kontrol edilir.
+
+## Consequences
+- Sağlayıcı anahtarı sızsa bile iOS binary'sinde değildir; anahtar rotasyonu yalnız env değişimidir.
+- Sağlayıcı kesintisi tüm katalogu değil ilgili türü etkiler; UI uyarı gösterir.
+- TMDB/RAWG anahtarı yoksa uygulama açılır, o sağlayıcı atlanır; canlı doğrulama anahtarla manuel.
+- Metadata şeması sağlayıcı değişimlerine karşı adapter/fixture testleriyle korunur.
+
+## Alternatives considered
+- **IGDB**: daha iyi oyun verisi; Twitch OAuth ve token yönetimi ek yük (v1 için reddedildi).
+- **Google Books**: daha geniş kitap kapsamı; API key/kota; tasarım Open Library diyor (reddedildi).
+- **İstemciden doğrudan API**: anahtar sızıntısı ve CORS/ATT; reddedildi.
+
+## Revisit triggers
+- TMDB/RAWG kotası veya veri kalitesi yetmezse.
+- Oyun kataloğu IGDB'ye taşınırsa.
+- Ticari dağıtım/App Store yayını gündeme gelirse lisans/attribution yeniden değerlendirilir.
