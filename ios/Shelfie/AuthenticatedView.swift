@@ -9,42 +9,18 @@ struct AuthenticatedView: View {
 
   var body: some View {
     VStack(spacing: 0) {
-      HStack {
-        VStack(alignment: .leading, spacing: 2) {
-          Text(account.username)
-            .font(.headline)
-          Text(account.email)
-            .font(.caption)
-            .foregroundStyle(.secondary)
-        }
-        Spacer()
-        Menu {
-          if viewModel.faceIDEnabled {
-            Button("Face ID ile girişi kapat") {
-              viewModel.disableFaceID()
-            }
-          } else {
-            Button("Face ID ile girişi aç") {
-              Task { await viewModel.enableFaceID() }
-            }
-          }
-          Button("Çıkış yap") {
-            Task { await viewModel.logout() }
-          }
-          Button("Hesabı sil", role: .destructive) {
-            confirmDelete = true
-          }
-        } label: {
-          Image(systemName: "person.crop.circle")
-            .font(.title2)
-            .accessibilityLabel("Hesap menüsü")
-        }
-        .disabled(viewModel.isBusy)
+      accountBar
+      Rectangle()
+        .fill(AuthTheme.divider)
+        .frame(height: 1)
+      ScrollView {
+        HealthView()
+          .frame(maxWidth: .infinity)
       }
-      .padding()
-      Divider()
-      HealthView()
+      .scrollIndicators(.hidden)
     }
+    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+    .background(AuthTheme.background.ignoresSafeArea())
     .alert("Hesabı sil?", isPresented: $confirmDelete) {
       Button("Vazgeç", role: .cancel) {}
       Button("Kalıcı olarak sil", role: .destructive) {
@@ -56,13 +32,51 @@ struct AuthenticatedView: View {
     }
     .overlay(alignment: .bottom) {
       if let message = viewModel.error?.message {
-        Text(message)
-          .font(.footnote)
+        AuthErrorText(message: message)
           .padding(12)
-          .background(.thinMaterial, in: Capsule())
+          .background(AuthTheme.field, in: RoundedRectangle(cornerRadius: 14))
           .padding()
-          .accessibilityLabel("Hata: \(message)")
       }
     }
+  }
+
+  private var accountBar: some View {
+    HStack(spacing: 12) {
+      VStack(alignment: .leading, spacing: 2) {
+        Text(account.username)
+          .font(.headline)
+          .foregroundStyle(AuthTheme.ink)
+        Text(account.email)
+          .font(.caption)
+          .foregroundStyle(AuthTheme.secondary)
+      }
+      Spacer()
+      Menu {
+        if viewModel.faceIDEnabled {
+          Button("Face ID ile girişi kapat") {
+            viewModel.disableFaceID()
+          }
+        } else {
+          Button("Face ID ile girişi aç") {
+            Task { await viewModel.enableFaceID() }
+          }
+        }
+        Button("Çıkış yap") {
+          Task { await viewModel.logout() }
+        }
+        Button("Hesabı sil", role: .destructive) {
+          confirmDelete = true
+        }
+      } label: {
+        Image(systemName: "person.crop.circle.fill")
+          .font(.system(size: 28))
+          .foregroundStyle(AuthTheme.ink)
+          .accessibilityLabel("Hesap menüsü")
+      }
+      .disabled(viewModel.isBusy)
+    }
+    .padding(.horizontal, 20)
+    .padding(.vertical, 14)
+    .background(AuthTheme.background)
   }
 }

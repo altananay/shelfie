@@ -6,8 +6,8 @@ backend Mac'te, uygulama kişisel iPhone'da; mağaza yayını yok.
 
 **Durum:** Walking skeleton + yerel kimlik doğrulama tamamlandı ve gerçek iPhone'da doğrulandı:
 tek hesap (e-posta veya kullanıcı adı + parola), Face ID ile oturum açma, sağlık ucu. Sıradaki:
-auth tasarım geçişi (B-10/B-11/B-12; giriş/şifremi unuttum ekranları tasarımda hazır) ve
-şifre sıfırlama uygulaması (B-8); ardından katalog, kütüphane, puan/yorum, listeler.
+auth tasarım geçişi (0003) tamamlandı; VoiceOver turu B-11, karanlık tema B-13 ve şifre
+sıfırlama uygulaması B-8 olarak açık. Ardından katalog, kütüphane, puan/yorum, listeler.
 
 ## Çalıştırma
 
@@ -27,7 +27,7 @@ docker compose up -d db
 ### iOS
 
 - `ios/Shelfie.xcodeproj` (kaynak: `ios/project.yml` + XcodeGen). Bu makinede `API_BASE_URL`
-  `http://192.168.18.43:8080`; Mac IP'si değişirse build setting'i güncelle.
+  `http://Altan-MacBook-Pro.local:8080`; `.local` çözümlenmezse Mac IP'sini kullan.
 - Ücretsiz Apple ID kişisel imza yeterli; uygulama 7 günde bir yeniden imzalanmalı. iPhone'da
   Developer Mode ve yerel ağ izni gerekir.
 - İlk açılışta kurulum (e-posta, kullanıcı adı, parola); sonrasında parola veya Face ID.
