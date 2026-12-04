@@ -61,6 +61,8 @@ final class FakeCatalogClient: CatalogProviding, @unchecked Sendable {
   var updateResults: [Result<LibraryItem, CatalogError>] = [.success(.fixture)]
   var searchThrowsCancellation = false
   var libraryDelays: [Duration?] = []
+  var manualLibraryResponses = false
+  private var pendingLibrary: [(result: LibraryListResponse, continuation: CheckedContinuation<LibraryListResponse, Error>)] = []
 
   private(set) var lastSearchType: MediaType?
   private(set) var searchCalls = 0
@@ -89,6 +91,11 @@ final class FakeCatalogClient: CatalogProviding, @unchecked Sendable {
     lastLibraryStatus = status
     libraryCalls += 1
     let result = try pop(&libraryResults)
+    if manualLibraryResponses {
+      return try await withCheckedThrowingContinuation { continuation in
+        pendingLibrary.append((result, continuation))
+      }
+    }
     let delay = libraryDelays.isEmpty ? nil : libraryDelays.removeFirst()
     if let delay {
       try? await Task.sleep(for: delay)
@@ -132,6 +139,14 @@ final class FakeCatalogClient: CatalogProviding, @unchecked Sendable {
       updatedAt: item.updatedAt
     )
     return item
+  }
+
+  var pendingLibraryCount: Int { pendingLibrary.count }
+
+  func resumeLibrary(at index: Int) {
+    guard index < pendingLibrary.count else { return }
+    let pending = pendingLibrary[index]
+    pending.continuation.resume(returning: pending.result)
   }
 
   private func pop<T>(_ results: inout [Result<T, CatalogError>]) throws -> T {

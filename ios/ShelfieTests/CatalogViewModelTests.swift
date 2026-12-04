@@ -135,16 +135,21 @@ struct CatalogViewModelTests {
       .success(LibraryListResponse(items: [.fixture], offset: 0, limit: 50, total: 1)),
       .success(LibraryListResponse(items: [secondItem], offset: 0, limit: 50, total: 1)),
     ]
-    client.libraryDelays = [.milliseconds(150), nil]
+    client.manualLibraryResponses = true
     let viewModel = LibraryViewModel(client: client, accessToken: "token")
 
     let first = Task { await viewModel.load() }
-    while client.libraryCalls == 0 {
+    while client.pendingLibraryCount < 1 {
       await Task.yield()
     }
     viewModel.typeFilter = .tv
     let second = Task { await viewModel.load() }
+    while client.pendingLibraryCount < 2 {
+      await Task.yield()
+    }
+    client.resumeLibrary(at: 1)
     await second.value
+    client.resumeLibrary(at: 0)
     await first.value
 
     #expect(client.lastLibraryType == .tv)
@@ -186,16 +191,22 @@ struct CatalogViewModelTests {
       .success(LibraryListResponse(items: [secondPage], offset: 1, limit: 50, total: 2)),
       .success(LibraryListResponse(items: [filteredPage], offset: 0, limit: 50, total: 1)),
     ]
-    client.libraryDelays = [nil, .milliseconds(150), nil]
     let viewModel = LibraryViewModel(client: client, accessToken: "token")
 
     await viewModel.load()
+    client.manualLibraryResponses = true
     let more = Task { await viewModel.loadMore() }
-    while client.libraryCalls < 2 {
+    while client.pendingLibraryCount < 1 {
       await Task.yield()
     }
     viewModel.typeFilter = .tv
-    await viewModel.load()
+    let filtered = Task { await viewModel.load() }
+    while client.pendingLibraryCount < 2 {
+      await Task.yield()
+    }
+    client.resumeLibrary(at: 1)
+    await filtered.value
+    client.resumeLibrary(at: 0)
     await more.value
 
     #expect(viewModel.items.first?.title == "New filter")
