@@ -329,7 +329,7 @@
 		51C2D30F4CD3B0EDFE60A0BD /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
-				API_BASE_URL = "http://192.168.18.43:8080";
+				API_BASE_URL = "http://Altan-MacBook-Pro.local:8080";
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
@@ -491,7 +491,7 @@
 		7108847CF2FFD6D711431990 /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
-				API_BASE_URL = "http://192.168.18.43:8080";
+				API_BASE_URL = "http://Altan-MacBook-Pro.local:8080";
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;

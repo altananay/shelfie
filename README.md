@@ -27,7 +27,7 @@ docker compose up -d db
 ### iOS
 
 - `ios/Shelfie.xcodeproj` (kaynak: `ios/project.yml` + XcodeGen). Bu makinede `API_BASE_URL`
-  `http://192.168.18.43:8080`; Mac IP'si değişirse build setting'i güncelle.
+  `http://Altan-MacBook-Pro.local:8080`; `.local` çözümlenmezse Mac IP'sini kullan.
 - Ücretsiz Apple ID kişisel imza yeterli; uygulama 7 günde bir yeniden imzalanmalı. iPhone'da
   Developer Mode ve yerel ağ izni gerekir.
 - İlk açılışta kurulum (e-posta, kullanıcı adı, parola); sonrasında parola veya Face ID.
