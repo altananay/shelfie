@@ -66,6 +66,7 @@ class CatalogProviderClientsTest {
       assertThat(items.get(0).externalId()).isEqualTo("/works/OL1W");
       assertThat(items.get(0).creator()).isEqualTo("Frank Herbert");
       assertThat(items.get(0).coverUrl()).contains("covers.openlibrary.org");
+      assertThat(server.lastUserAgent()).isEqualTo("Shelfie test");
 
       ProviderDetails details = client.details(CatalogType.BOOK, "/works/OL1W");
       assertThat(details.item().title()).isEqualTo("Dune");

@@ -12,6 +12,7 @@ final class ProviderHttpServer implements AutoCloseable {
   }
 
   private final HttpServer server;
+  private volatile String lastUserAgent;
 
   ProviderHttpServer(Responder responder) throws IOException {
     server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
@@ -19,6 +20,7 @@ final class ProviderHttpServer implements AutoCloseable {
         "/",
         exchange -> {
           try {
+            lastUserAgent = exchange.getRequestHeaders().getFirst("User-Agent");
             String body =
                 responder.respond(
                     exchange.getRequestURI().getPath(), exchange.getRequestURI().getQuery());
@@ -40,6 +42,10 @@ final class ProviderHttpServer implements AutoCloseable {
 
   String baseUrl() {
     return "http://127.0.0.1:" + server.getAddress().getPort();
+  }
+
+  String lastUserAgent() {
+    return lastUserAgent;
   }
 
   @Override

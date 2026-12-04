@@ -102,6 +102,7 @@ class OpenLibraryProviderClient extends RestCatalogProvider {
                 .queryParam(
                     "fields", "key,title,author_name,first_publish_year,cover_i,edition_count")
                 .build())
+        .header("User-Agent", credentials.openLibraryUserAgent())
         .retrieve()
         .body(JsonNode.class);
   }
