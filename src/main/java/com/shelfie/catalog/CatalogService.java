@@ -7,6 +7,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.concurrent.ExecutionException;
+import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
@@ -55,7 +56,8 @@ public class CatalogService {
     List<String> warnings = new ArrayList<>();
     int successes = 0;
     long deadline = System.nanoTime() + SEARCH_DEADLINE_NANOS;
-    try (var executor = Executors.newVirtualThreadPerTaskExecutor()) {
+    ExecutorService executor = Executors.newVirtualThreadPerTaskExecutor();
+    try {
       List<Future<CallOutcome>> futures = new ArrayList<>();
       for (ProviderCall call : calls) {
         futures.add(
@@ -89,6 +91,8 @@ public class CatalogService {
           warnings.add("Sağlayıcı yanıt vermedi.");
         }
       }
+    } finally {
+      executor.shutdownNow();
     }
 
     if (successes == 0) {
