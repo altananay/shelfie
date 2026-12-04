@@ -5,6 +5,8 @@ struct SearchView: View {
   let viewModel: SearchViewModel
   let onAdded: @MainActor () async -> Void
 
+  @FocusState private var searchFocused: Bool
+
   var body: some View {
     ScrollView {
       VStack(alignment: .leading, spacing: 18) {
@@ -47,6 +49,7 @@ struct SearchView: View {
           LazyVStack(spacing: 10) {
             ForEach(viewModel.items) { item in
               SearchRow(item: item, isAdding: viewModel.addingID == item.id) {
+                searchFocused = false
                 Task {
                   if await viewModel.add(item) {
                     await onAdded()
@@ -64,6 +67,7 @@ struct SearchView: View {
       .frame(maxWidth: .infinity, alignment: .leading)
     }
     .scrollIndicators(.hidden)
+    .scrollDismissesKeyboard(.interactively)
     .background(AuthTheme.background.ignoresSafeArea())
     .task(id: searchKey) {
       viewModel.clearIfNeeded()
@@ -87,6 +91,7 @@ struct SearchView: View {
         text: Binding(
           get: { viewModel.query },
           set: { viewModel.query = $0 }))
+        .focused($searchFocused)
         .textInputAutocapitalization(.never)
         .autocorrectionDisabled()
         .font(AuthTheme.body)

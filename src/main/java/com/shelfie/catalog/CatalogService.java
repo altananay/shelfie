@@ -120,7 +120,7 @@ public class CatalogService {
         break;
       }
     }
-    return new CatalogSearchResult(List.copyOf(merged), List.copyOf(warnings));
+    return new CatalogSearchResult(List.copyOf(merged), warnings.stream().distinct().toList());
   }
 
   /**

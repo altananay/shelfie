@@ -182,12 +182,19 @@ struct LibraryRow: View {
           Button(status.label) { onStatus(status) }
         }
       } label: {
-        Text(item.status.label)
-          .font(.caption.weight(.semibold))
-          .foregroundStyle(AuthTheme.ink)
-          .padding(.horizontal, 10)
-          .padding(.vertical, 6)
-          .background(AuthTheme.field, in: Capsule())
+        HStack(spacing: 4) {
+          Text(item.status.label)
+          Image(systemName: "chevron.down")
+            .font(.caption2)
+        }
+        .font(.caption.weight(.semibold))
+        .foregroundStyle(AuthTheme.ink)
+        .padding(.horizontal, 10)
+        .padding(.vertical, 6)
+        .background(AuthTheme.field, in: Capsule())
+        .overlay {
+          Capsule().stroke(AuthTheme.border, lineWidth: 1)
+        }
       }
       .accessibilityLabel("Durum: \(item.status.label)")
     }
