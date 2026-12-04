@@ -4,10 +4,10 @@ Kişisel film, dizi, kitap ve oyun kataloğu: puanla, yorumla, kendi sırana diz
 iOS istemci (SwiftUI), REST API (Java 26 / Spring Boot 4.2) ve PostgreSQL 18. Yerel çalışır:
 backend Mac'te, uygulama kişisel iPhone'da; mağaza yayını yok.
 
-**Durum:** Walking skeleton + yerel kimlik doğrulama tamamlandı ve gerçek iPhone'da doğrulandı:
-tek hesap (e-posta veya kullanıcı adı + parola), Face ID ile oturum açma, sağlık ucu. Sıradaki:
-auth tasarım geçişi (0003) tamamlandı; VoiceOver turu B-11, karanlık tema B-13 ve şifre
-sıfırlama uygulaması B-8 olarak açık. Ardından katalog, kütüphane, puan/yorum, listeler.
+**Durum:** Walking skeleton, yerel kimlik doğrulama ve auth tasarım geçişi (0003) tamamlandı;
+katalog arama/ekleme + kütüphane (0004) tamamlandı. Açık: VoiceOver turu B-11, karanlık tema
+B-13, şifre sıfırlama B-8 ve dağıtım öncesi TMDB/RAWG attribution lisansı B-14. Sıradaki ürün
+dilimi: puan/yorum (0005).
 
 ## Çalıştırma
 
