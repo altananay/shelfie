@@ -60,7 +60,7 @@ struct CatalogClientTests {
 
     do {
       _ = try await client.add(
-        provider: .tmdb, mediaType: .movie, externalId: "603", accessToken: "token")
+        provider: .tmdb, mediaType: .movie, externalId: "603", status: nil, accessToken: "token")
       Issue.record("expected duplicate")
     } catch let error as CatalogError {
       #expect(error == .duplicate)

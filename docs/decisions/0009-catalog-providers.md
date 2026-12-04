@@ -25,8 +25,10 @@ iki farklı kaynaktan gelirse katalogda çoğalmamalı.
   yönetmen/stüdyosu ekleme detayında gelir. UI alanı opsiyonel gösterir.
 - RAWG anahtarı API sözleşmesi gereği outbound query'de taşınır; uygulama request URL'ini loglamaz,
   exception cause'ını dışarı vermez. Ters proxy/access-log kullanılmaması operasyonel gerekliliktir.
-- TMDB ve RAWG attribution'ı istemcide görünür; sağlayıcı kullanım koşulları kişisel/ticari
-  olmayan kullanım için kontrol edilir.
+- **Ürün kararı (2026-12-05):** UI'da kaynak satırı/attribution gösterilmez; kullanıcı bunu
+  açıkça istedi. TMDB/RAWG attribution koşulları için lisans riski kabul edildi; kişisel,
+  dağıtılmayan kullanımda kalınmalı. App Store/dağıtım öncesi attribution yeniden eklenmeli
+  veya sağlayıcı lisansı alınmalı.
 
 ## Consequences
 - Sağlayıcı anahtarı sızsa bile iOS binary'sinde değildir; anahtar rotasyonu yalnız DB satırı

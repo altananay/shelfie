@@ -22,10 +22,12 @@ public class LibraryWriter {
   }
 
   @Transactional
-  public LibraryDtos.LibraryItem add(UUID userId, CatalogDraft draft) {
+  public LibraryDtos.LibraryItem add(UUID userId, CatalogDraft draft, LibraryStatus status) {
     CatalogEntry catalogEntry = catalog.commit(draft);
     try {
-      UUID entryId = repository.insert(userId, catalogEntry.id());
+      UUID entryId =
+          repository.insert(
+              userId, catalogEntry.id(), status == null ? LibraryStatus.PLANNED : status);
       return repository
           .findById(userId, entryId)
           .map(LibraryService::toItem)

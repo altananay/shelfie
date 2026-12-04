@@ -28,11 +28,11 @@ class LibraryWriterTest {
   void mapsOnlyTheUserForeignKeyToUnauthorized() {
     CatalogDraft draft = draft();
     when(catalog.commit(draft)).thenReturn(draft.cached());
-    when(repository.insert(any(), any()))
+    when(repository.insert(any(), any(), any()))
         .thenThrow(
             new DataIntegrityViolationException("insert failed: library_entries_user_id_fkey"));
 
-    assertThatThrownBy(() -> writer.add(UUID.randomUUID(), draft))
+    assertThatThrownBy(() -> writer.add(UUID.randomUUID(), draft, null))
         .isInstanceOf(LibraryUnauthorizedException.class);
   }
 
@@ -40,11 +40,11 @@ class LibraryWriterTest {
   void leavesOtherIntegrityFailuresAsServerErrors() {
     CatalogDraft draft = draft();
     when(catalog.commit(draft)).thenReturn(draft.cached());
-    when(repository.insert(any(), any()))
+    when(repository.insert(any(), any(), any()))
         .thenThrow(
             new DataIntegrityViolationException("insert failed: library_entries_catalog_id_fkey"));
 
-    assertThatThrownBy(() -> writer.add(UUID.randomUUID(), draft))
+    assertThatThrownBy(() -> writer.add(UUID.randomUUID(), draft, null))
         .isInstanceOf(DataIntegrityViolationException.class)
         .isNotInstanceOf(LibraryUnauthorizedException.class);
   }

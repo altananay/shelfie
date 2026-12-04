@@ -69,7 +69,7 @@ final class SearchViewModel {
     }
   }
 
-  func add(_ item: SearchItem) async -> Bool {
+  func add(_ item: SearchItem, status: LibraryStatus? = nil) async -> Bool {
     addingID = item.id
     error = nil
     defer { addingID = nil }
@@ -79,6 +79,7 @@ final class SearchViewModel {
           provider: item.provider,
           mediaType: item.mediaType,
           externalId: item.externalId,
+          status: status,
           accessToken: token)
       }
       markInLibrary(item)

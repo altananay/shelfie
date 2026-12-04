@@ -46,7 +46,8 @@
   hatası anahtar/URL sızdırmadan `PROVIDER_UNAVAILABLE`'a eşlenir. Parametre değerleri DB'de düz
   metindir; DB erişimi güven sınırıdır, yedekler/erişimler korunmalıdır.
 - Arama dışında kullanıcı kimliği sağlayıcıya gönderilmez; metadata sunucuda normalize edilir.
-  TMDB/RAWG attribution'ı istemcide görünür; ticari dağıtımda lisans yeniden değerlendirilir.
+  UI'da kaynak etiketi/attribution gösterilmez (kullanıcı kararı); kişisel/dağıtılmayan kullanım.
+  App Store/ticari dağıtım öncesi TMDB/RAWG attribution yeniden değerlendirilmelidir.
 - Sağlayıcı sonuçları katalog snapshot'ına yazılır; istemci başlık/kapak gönderemez. CI gerçek
   sağlayıcıya çıkmaz; fixture/stub kullanır.
 

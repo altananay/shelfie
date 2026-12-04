@@ -49,16 +49,17 @@ public class LibraryRepository {
     this.jdbc = jdbc;
   }
 
-  public UUID insert(UUID userId, UUID catalogId) {
+  public UUID insert(UUID userId, UUID catalogId, LibraryStatus status) {
     return jdbc.queryForObject(
         """
         INSERT INTO library_entries (user_id, catalog_id, status)
-        VALUES (?, ?, 'planned')
+        VALUES (?, ?, ?)
         RETURNING id
         """,
         (rs, rowNum) -> rs.getObject(1, UUID.class),
         userId,
-        catalogId);
+        catalogId,
+        status.value());
   }
 
   public List<LibraryEntry> list(

@@ -47,7 +47,7 @@ class LibraryTransactionTest extends AuthIntegrationTestSupport {
     assertThatThrownBy(() ->
             libraryService.add(
                 UUID.randomUUID(),
-                new AddRequest(Provider.TMDB, CatalogType.MOVIE, "rollback-test")))
+                new AddRequest(Provider.TMDB, CatalogType.MOVIE, "rollback-test", null)))
         .isInstanceOf(LibraryUnauthorizedException.class);
 
     assertThat(jdbc.queryForObject("SELECT count(*) FROM catalog_entries", Integer.class)).isZero();

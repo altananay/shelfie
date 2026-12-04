@@ -16,7 +16,8 @@ public final class LibraryDtos {
   public record AddRequest(
       @NotNull Provider provider,
       @NotNull CatalogType mediaType,
-      @NotBlank @Size(max = 128) String externalId) {}
+      @NotBlank @Size(max = 128) String externalId,
+      LibraryStatus status) {}
 
   public record UpdateStatusRequest(@NotNull LibraryStatus status) {}
 

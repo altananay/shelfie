@@ -66,6 +66,22 @@ class LibraryIntegrationTest extends AuthIntegrationTestSupport {
   }
 
   @Test
+  void addsWithAnExplicitStatus() throws Exception {
+    TokenResponse tokens = setup();
+    seedMovie();
+
+    mockMvc
+        .perform(
+            post("/v1/library")
+                .header("Authorization", bearer(tokens))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(
+                    "{\"provider\":\"tmdb\",\"mediaType\":\"movie\",\"externalId\":\"603\",\"status\":\"completed\"}"))
+        .andExpect(status().isCreated())
+        .andExpect(jsonPath("$.status").value("completed"));
+  }
+
+  @Test
   void rejectsADuplicateLibraryEntry() throws Exception {
     TokenResponse tokens = setup();
     seedMovie();

@@ -19,10 +19,11 @@ yalnız backend env'inde; iOS hiçbir sağlayıcı anahtarı taşımaz.
 - R2 — Arama tek alanda; `Tümü/Film/Dizi/Kitap/Oyun` filtresi; en az 2 karakter; debounce;
   normalize edilmiş sonuç: tür, başlık, yıl, yaratıcı (kitap yazarı; film/dizi/oyun için
   detay/ekleme metadata'sında geldiğinde), kapak, provider, external id, kütüphanede mi.
-- R3 — "Ekle" istemciden yalnız `provider + mediaType + externalId` alır (TMDB film/dizi ID'leri
-  çakışabildiği için tür seçicidir); backend sağlayıcıdan taze/önbellekli detayı çeker,
-  `catalog_entries`'e yazar ve kütüphaneye **Planlandı** durumuyla ekler. İstemcinin gönderdiği
-  başlık/kapak metadata'sına güvenilmez.
+- R3 — "Ekle" istemciden `provider + mediaType + externalId` ve opsiyonel `status` alır (TMDB
+  film/dizi ID'leri çakışabildiği için tür seçicidir); backend sağlayıcıdan taze/önbellekli detayı
+  çeker, `catalog_entries`'e yazar ve kütüphaneye **Planlandı** durumuyla ekler. Tek dokunuş
+  Planlandı; uzun basış durum menüsü açar. İstemcinin gönderdiği başlık/kapak metadata'sına
+  güvenilmez.
 - R4 — Kütüphane yalnız oturum sahibinin kayıtlarını listeler; tür ve durum filtresi; yeni eklenen
   üstte; boş durum; kapak yoksa baş harfli renkli blok.
 - R5 — Durumlar: `Planlandı`, `Devam ediyor`, `Bitirdim`, `Bıraktım`; ekleme varsayılanı
@@ -62,7 +63,8 @@ yalnız backend env'inde; iOS hiçbir sağlayıcı anahtarı taşımaz.
 - **Out of scope:** puan/yorum (0005), listeler/sıralama, katalog detay ekranı, web, IGDB/Google
   Books, çevrimdışı kuyruk, arka plan yenileme, metadata düzenleme, çoklu kullanıcı.
 - **Provider kapsamı:** TMDB film+dizi, Open Library kitap, RAWG oyun. Anahtarlar ücretsiz kişisel
-  kullanım; attribution zorunlu (TMDB/RAWG); ticari dağıtım yok.
+  kullanım; **UI'da kaynak etiketi/attribution gösterilmez (kullanıcı kararı); TMDB/RAWG
+  lisans riski ADR 0009'da; ticari dağıtım/App Store öncesi yeniden değerlendirilecek.**
 - **Veri:** PostgreSQL 18, Flyway; V3 katalog/kütüphane, V4 `parameters`. API offset pagination.
   Parametre değerleri yerel DB'de düz metin; DB erişimi güven sınırıdır, API'ye açılmaz.
 - **Test:** CI'da gerçek sağlayıcı çağrısı yok; adapter'lar stub/fixture ile test edilir. Canlı
@@ -72,14 +74,14 @@ yalnız backend env'inde; iOS hiçbir sağlayıcı anahtarı taşımaz.
 ## Acceptance criteria
 - [ ] AC-1 — Tümü/Film/Dizi/Kitap/Oyun araması normalize sonuç döner; 2 karakterden kısa sorgu istek atmaz; boş/yükleniyor/sonuç yok durumları görünür.
 - [ ] AC-2 — Film/dizi TMDB, kitap Open Library, oyun RAWG'den gelir; anahtarlar `parameters` tablosundan dinamik okunur; env/iOS/log/yanıt/API'de görünmez.
-- [ ] AC-3 — "Ekle" yalnız provider+mediaType+externalId ile çalışır; backend detayı çeker, catalog ve Planlandı kütüphane kaydı oluşturur; istemci metadata'sına güvenmez.
+- [ ] AC-3 — "Ekle" provider+mediaType+externalId (+opsiyonel durum) ile çalışır; tek dokunuş Planlandı, uzun basış durum seçtirir; backend detayı çeker, catalog ve kütüphane kaydı oluşturur; istemci metadata'sına güvenmez.
 - [ ] AC-4 — Aynı sağlayıcı kaydı tekrar eklenince 409 `LIBRARY_ENTRY_EXISTS`; aramada "Eklendi" durumu gösterilir; yarım kayıt oluşmaz.
 - [ ] AC-5 — Kütüphane yalnız oturum sahibinin kayıtlarını tür/durum filtresiyle listeler; boş ve filtreli boş durumları; yeni eklenen üstte.
 - [ ] AC-6 — Durum Planlandı/Devam ediyor/Bitirdim/Bıraktım arasında güncellenir, kalıcıdır; geçersiz durum 400 döner.
 - [ ] AC-7 — Sağlayıcı kısmi hatasında başarılı sonuçlar + `warnings` döner; tümü başarısızsa 503 `PROVIDER_UNAVAILABLE`; başarısız ekleme catalog/library yazmaz.
-- [ ] AC-8 — Ara/Ekle ve Kütüphane ekranları 02/01 tasarımlarının palet/düzenini izler; iki sekme; ölü Listeler/En İyiler sekmesi yok; satır içeriği tek VoiceOver öğesi, ekle/durum eylemi ayrı öğe; Dynamic Type.
+- [ ] AC-8 — Ara/Ekle ve Kütüphane ekranları 02/01 tasarımlarının palet/düzenini izler; iki sekme; ölü Listeler/En İyiler sekmesi yok; kaynak etiketi/attribution UI'da yok (kullanıcı kararı); satır içeriği tek VoiceOver öğesi, ekle/durum eylemi ayrı öğe; Dynamic Type.
 - [ ] AC-9 — Tüm katalog/kütüphane uçları auth ister; başka kullanıcı verisi sızmaz; kullanıcı silme kütüphane kayıtlarını cascade siler.
-- [ ] AC-10 — V4 `parameters` (3 kolon) + katalog/kütüphane migration/tekil kısıtlar; `scripts/check` yeşil; adapter testleri ağsız; Open Library anahtarsız; attribution görünür.
+- [ ] AC-10 — V4 `parameters` (3 kolon) + katalog/kütüphane migration/tekil kısıtlar; `scripts/check` yeşil; adapter testleri ağsız; Open Library anahtarsız; UI kaynak etiketi yok (lisans riski ADR 0009'da).
 
 ## Definition of Done
 - [ ] Every acceptance criterion mapped to proof (test or reproducible observation)

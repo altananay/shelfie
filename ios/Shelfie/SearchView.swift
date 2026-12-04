@@ -48,20 +48,21 @@ struct SearchView: View {
         } else {
           LazyVStack(spacing: 10) {
             ForEach(viewModel.items) { item in
-              SearchRow(item: item, isAdding: viewModel.addingID == item.id) {
-                searchFocused = false
-                Task {
-                  if await viewModel.add(item) {
-                    await onAdded()
+              SearchRow(
+                item: item,
+                isAdding: viewModel.addingID == item.id,
+                onAdd: { status in
+                  searchFocused = false
+                  Task {
+                    if await viewModel.add(item, status: status) {
+                      await onAdded()
+                    }
                   }
-                }
+                })
               }
             }
           }
         }
-
-        attribution
-      }
       .padding(.horizontal, 20)
       .padding(.bottom, 24)
       .frame(maxWidth: .infinity, alignment: .leading)
@@ -145,19 +146,13 @@ struct SearchView: View {
     .accessibilityAddTraits(selected ? .isSelected : [])
   }
 
-  private var attribution: some View {
-    Text("Metadata: TMDB · Open Library · RAWG")
-      .font(.caption2)
-      .foregroundStyle(AuthTheme.secondary)
-      .padding(.top, 12)
-      .accessibilityLabel("Katalog metadata kaynakları: TMDB, Open Library, RAWG")
-  }
+
 }
 
 struct SearchRow: View {
   let item: SearchItem
   let isAdding: Bool
-  let onAdd: () -> Void
+  let onAdd: (LibraryStatus?) -> Void
 
   var body: some View {
     HStack(alignment: .top, spacing: 12) {
@@ -180,7 +175,9 @@ struct SearchRow: View {
       .accessibilityElement(children: .combine)
       .accessibilityLabel("\(item.title), \(metadata)")
 
-      Button(action: onAdd) {
+      Button {
+        onAdd(nil)
+      } label: {
         Group {
           if isAdding {
             ProgressView().tint(.white)
@@ -194,15 +191,21 @@ struct SearchRow: View {
       .buttonStyle(.plain)
       .foregroundStyle(item.inLibrary ? AuthTheme.secondary : .white)
       .background(item.inLibrary ? AuthTheme.divider : AuthTheme.accent, in: Capsule())
+      .contextMenu {
+        ForEach(LibraryStatus.allCases, id: \.self) { status in
+          Button(status.label) { onAdd(status) }
+        }
+      }
       .disabled(item.inLibrary || isAdding)
       .accessibilityLabel(item.inLibrary ? "Kütüphanede" : "Kütüphaneye ekle")
+      .accessibilityHint("Uzun basarak durum seç")
     }
     .padding(10)
     .background(AuthTheme.field, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
   }
 
   private var metadata: String {
-    [item.mediaType.label, item.year.map(String.init), item.creator, item.provider.label]
+    [item.mediaType.label, item.year.map(String.init), item.creator]
       .compactMap { $0 }
       .joined(separator: " · ")
   }

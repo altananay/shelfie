@@ -8,7 +8,8 @@ public protocol CatalogProviding: Sendable {
     type: MediaType?, status: LibraryStatus?, offset: Int, limit: Int, accessToken: String
   ) async throws -> LibraryListResponse
   func add(
-    provider: MetadataProvider, mediaType: MediaType, externalId: String, accessToken: String
+    provider: MetadataProvider, mediaType: MediaType, externalId: String,
+    status: LibraryStatus?, accessToken: String
   ) async throws -> LibraryItem
   func updateStatus(
     id: UUID, status: LibraryStatus, accessToken: String
@@ -25,6 +26,7 @@ public struct CatalogClient: CatalogProviding {
     let provider: MetadataProvider
     let mediaType: MediaType
     let externalId: String
+    let status: LibraryStatus?
   }
 
   private struct StatusBody: Encodable {
@@ -79,10 +81,11 @@ public struct CatalogClient: CatalogProviding {
   }
 
   public func add(
-    provider: MetadataProvider, mediaType: MediaType, externalId: String, accessToken: String
+    provider: MetadataProvider, mediaType: MediaType, externalId: String,
+    status: LibraryStatus?, accessToken: String
   ) async throws -> LibraryItem {
     let body = try JSONEncoder().encode(
-      AddBody(provider: provider, mediaType: mediaType, externalId: externalId))
+      AddBody(provider: provider, mediaType: mediaType, externalId: externalId, status: status))
     let (data, _) = try await send(
       url: baseURL.appending(path: "v1/library"),
       method: "POST", body: body, accessToken: accessToken)

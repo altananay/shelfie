@@ -68,6 +68,7 @@ final class FakeCatalogClient: CatalogProviding, @unchecked Sendable {
   private(set) var lastLibraryStatus: LibraryStatus?
   private(set) var libraryCalls = 0
   private(set) var addCalls = 0
+  private(set) var lastAddStatus: LibraryStatus?
   private(set) var lastAddAccessToken: String?
 
   func search(
@@ -96,11 +97,21 @@ final class FakeCatalogClient: CatalogProviding, @unchecked Sendable {
   }
 
   func add(
-    provider: MetadataProvider, mediaType: MediaType, externalId: String, accessToken: String
+    provider: MetadataProvider, mediaType: MediaType, externalId: String,
+    status: LibraryStatus?, accessToken: String
   ) async throws -> LibraryItem {
     addCalls += 1
+    lastAddStatus = status
     lastAddAccessToken = accessToken
-    return try pop(&addResults)
+    var item = try pop(&addResults)
+    if let status {
+      item = LibraryItem(
+        id: item.id, provider: item.provider, mediaType: item.mediaType,
+        externalId: item.externalId, title: item.title, year: item.year,
+        creator: item.creator, coverUrl: item.coverUrl, status: status,
+        addedAt: item.addedAt, updatedAt: item.updatedAt)
+    }
+    return item
   }
 
   func updateStatus(

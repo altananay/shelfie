@@ -39,6 +39,19 @@ struct CatalogViewModelTests {
   }
 
   @Test
+  func addCarriesAnExplicitStatus() async {
+    let client = FakeCatalogClient()
+    let viewModel = SearchViewModel(client: client, accessToken: "token")
+    viewModel.query = "matrix"
+    await viewModel.search()
+
+    let added = await viewModel.add(viewModel.items[0], status: .completed)
+
+    #expect(added)
+    #expect(client.lastAddStatus == .completed)
+  }
+
+  @Test
   func duplicateAddStillMarksInLibrary() async {
     let client = FakeCatalogClient()
     client.addResults = [.failure(.duplicate)]

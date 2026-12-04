@@ -32,7 +32,7 @@ public class LibraryService {
   public LibraryItem add(UUID userId, AddRequest request) {
     CatalogDraft draft =
         catalog.prepare(request.provider(), request.mediaType(), request.externalId());
-    return writer.add(userId, draft);
+    return writer.add(userId, draft, request.status());
   }
 
   public SearchResponse search(UUID userId, String query, String typeValue, int limit) {
