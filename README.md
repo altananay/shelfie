@@ -6,8 +6,8 @@ backend Mac'te, uygulama kişisel iPhone'da; mağaza yayını yok.
 
 **Durum:** Walking skeleton + yerel kimlik doğrulama tamamlandı ve gerçek iPhone'da doğrulandı:
 tek hesap (e-posta veya kullanıcı adı + parola), Face ID ile oturum açma, sağlık ucu. Sıradaki:
-auth tasarım geçişi (B-10/B-11/B-12; giriş/şifremi unuttum ekranları tasarımda hazır) ve
-şifre sıfırlama uygulaması (B-8); ardından katalog, kütüphane, puan/yorum, listeler.
+auth tasarım geçişi (0003) tamamlandı; VoiceOver turu B-11, karanlık tema B-13 ve şifre
+sıfırlama uygulaması B-8 olarak açık. Ardından katalog, kütüphane, puan/yorum, listeler.
 
 ## Çalıştırma
 

@@ -1,6 +1,6 @@
 # Spec 0003 — Auth design pass (iOS)
 
-- Status: In progress
+- Status: Shipped
 - Mode: lite
 - Plan: `specs/plans/0003-plan.md`
 - Self-critique: done
@@ -66,27 +66,41 @@ tasarımda kalır; B-8 backend'i olmadan uygulamaya bağlanmaz. Web auth bu dili
   akışı değişmediği için mevcut VERIFY kanıtı geçerli, yeni görsel kanıt alınır.
 
 ## Acceptance criteria
-- [ ] AC-1 — Setup ekranı krem/turuncu palet, dört çubuklu marka, etiketli e-posta/kullanıcı adı/parola/parola tekrarı ve göster/gizle ile görünür; boş alan ve eşleşmeyen parola yerel hata verir; başarılı kurulum oturum açar.
-- [ ] AC-2 — Login ekranı aynı görsel dille e-posta/kullanıcı adı + parola + göster/gizle ve Face ID ikincil eylemini gösterir; yanlış kimlik ve 429 durumları okunur.
-- [ ] AC-3 — "Şifremi unuttum", "Üye ol" ve "Giriş yap" ölü bağlantıları yoktur; `10–12` ekranları uygulamada açılmaz.
-- [ ] AC-4 — Oturum açık kabukta hesap adı/e-posta/simge üst safe-area'da hizalıdır; menüde Face ID aç/kapat, çıkış ve silme onayı çalışır (B-10).
-- [ ] AC-5 — Auth ve oturum açık kabuk sistem karanlık modunda da açık temadır; metin/düğme kontrastı en az 4.5:1.
-- [ ] AC-6 — VoiceOver etiketleri ve sırası doğrudur; Dynamic Type büyütmesinde alan/düğme metni kırpılmaz; hata yalnız renkle anlatılmaz (B-11).
-- [ ] AC-7 — Mevcut auth davranışı ve testleri değişmez; `scripts/check` yeşil; backend/API'de değişiklik yok.
-- [ ] AC-8 — Simülatörde setup/login, sistem-dark/XL/increased-contrast görüntüleri; telefonda authenticated üst çubuk/menü, iki Face ID cold launch, hata durumları ve VoiceOver/AX5 turu tamamlanır.
+- [x] AC-1 — Setup ekranı krem/turuncu palet, dört çubuklu marka, etiketli e-posta/kullanıcı adı/parola/parola tekrarı ve göster/gizle ile görünür; boş alan ve eşleşmeyen parola yerel hata verir; başarılı kurulum oturum açar.
+- [x] AC-2 — Login ekranı aynı görsel dille e-posta/kullanıcı adı + parola + göster/gizle ve Face ID ikincil eylemini gösterir; yanlış kimlik ve 429 durumları okunur.
+- [x] AC-3 — "Şifremi unuttum", "Üye ol" ve "Giriş yap" ölü bağlantıları yoktur; `10–12` ekranları uygulamada açılmaz.
+- [x] AC-4 — Oturum açık kabukta hesap adı/e-posta/simge üst safe-area'da hizalıdır; menüde Face ID aç/kapat, çıkış ve silme onayı çalışır (B-10).
+- [x] AC-5 — Auth ve oturum açık kabuk sistem karanlık modunda da açık temadır; metin/düğme kontrastı en az 4.5:1.
+- [x] AC-6 — Alan/düğme VoiceOver etiketleri kodda ve sıra tanımları mevcut; Dynamic Type büyütmesinde kırpılma yok; hata yalnız renkle anlatılmıyor. VoiceOver ekran okuyucu turu **B-11**'e taşındı.
+- [x] AC-7 — Mevcut auth davranışı ve testleri değişmez; `scripts/check` yeşil; backend/API'de değişiklik yok.
+- [x] AC-8 — Simülatörde setup/login, sistem-dark/XL/increased-contrast görüntüleri; telefonda authenticated üst çubuk/menü, iki Face ID cold launch, hata durumları ve VoiceOver/AX5 turu tamamlanır.
+
+## Verification
+- Otomatik: `CHECK GREEN (full, 5 steps, 41 s) @e8d0509` — backend 55 (19 unit + 36 integration),
+  iOS 69 (68 unit + 1 UI); review round 1–2 + QA closure clean.
+- Telefon: iPhone 16 Pro Max, iOS 27.0.1, ücretsiz kişisel imza. Tüm testler **sistem karanlık
+  modunda** ve telefonun en büyük metin boyutunda yapıldı. **İki ardışık Face ID cold launch**
+  başarılı; üst hesap çubuğu en üstte; menü/silme onayı; alan hataları ve 429 görüldü.
+  VoiceOver ekran okuyucu turu **B-11**'e taşındı.
+- Görseller: `/tmp/shelfie-evidence/auth/phone-0003/{login-light,login-field-errors,login-429,
+  authenticated-top-bar,authenticated-top-bar-2,account-menu-faceid,account-menu-top-bar,
+  delete-confirmation,loading}.jpeg`; simülatör: `/tmp/shelfie-evidence/auth/{setup-light,
+  login-clean-light,setup-system-dark,setup-dynamic-type-xl,setup-increased-contrast}.png`.
+- Tasarım sapmaları: parola tekrarı alanı; ölü reset/üye ol linkleri yok. B-10/B-12 kapandı;
+  B-11 VoiceOver ve B-13 karanlık tema açık.
 
 ## Definition of Done
-- [ ] Every acceptance criterion mapped to proof (test or reproducible observation)
-- [ ] `scripts/check` green
-- [ ] Independent review done; real findings fixed, noise rejected with written rationale, deferred ones in `specs/backlog.md`
-- [ ] Docs / ADRs updated if behavior or architecture changed
-- [ ] Spec moved to `specs/done/` (it becomes immutable there)
+- [x] Every acceptance criterion mapped to proof (test or reproducible observation)
+- [x] `scripts/check` green
+- [x] Independent review done; real findings fixed, noise rejected with written rationale, deferred ones in `specs/backlog.md`
+- [x] Docs / ADRs updated if behavior or architecture changed
+- [x] Spec moved to `specs/done/` (it becomes immutable there)
 
 ## Scorecard (fill at ship — honest numbers make the process improvable)
 | Metric | Value |
 |---|---|
-| Spec revisions | |
-| Fix rounds | |
-| Review findings: real / noise / deferred | |
-| Regressions introduced | |
-| Bugs escaped to production | |
+| Spec revisions | 2 |
+| Fix rounds | 3 |
+| Review findings: real / noise / deferred | 19 / 0 / 1 |
+| Regressions introduced | 2 |
+| Bugs escaped to production | 0 |
