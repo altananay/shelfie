@@ -214,6 +214,7 @@ struct LibraryRow: View {
       .accessibilityLabel("\(item.title), \(metadata)")
       .accessibilityAddTraits(.isButton)
       .accessibilityHint("Ayrıntıları açar")
+      .accessibilityAction { onOpen() }
 
       VStack(alignment: .trailing, spacing: 6) {
         ratingView
