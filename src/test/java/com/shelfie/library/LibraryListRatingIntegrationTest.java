@@ -45,7 +45,7 @@ class LibraryListRatingIntegrationTest extends AuthIntegrationTestSupport {
         jdbc.queryForObject(
             "SELECT id FROM users WHERE username = 'alice'",
             (rs, rowNum) -> rs.getObject(1, UUID.class));
-    seed(userId, "older-high", "Older high", "2026-01-01T00:00:00Z", 9.0);
+    UUID older = seed(userId, "older-high", "Older high", "2026-01-01T00:00:00Z", 9.0);
     UUID newest = seed(userId, "newer-high", "Newer high", "2026-01-02T00:00:00Z", 9.0);
     seed(userId, "lower", "Lower", "2026-01-03T00:00:00Z", 7.0);
 

@@ -206,42 +206,44 @@ struct LibraryRow: View {
             .lineLimit(2)
         }
 
-        Spacer(minLength: 0)
+        Spacer(minLength: 4)
+        ratingView
       }
       .contentShape(Rectangle())
       .onTapGesture(perform: onOpen)
       .accessibilityElement(children: .combine)
-      .accessibilityLabel("\(item.title), \(metadata)")
+      .accessibilityLabel("\(item.title), \(metadata), \(ratingAccessibility)")
       .accessibilityAddTraits(.isButton)
       .accessibilityHint("Ayrıntıları açar")
       .accessibilityAction { onOpen() }
 
-      VStack(alignment: .trailing, spacing: 6) {
-        ratingView
-        Menu {
-        ForEach(LibraryStatus.allCases, id: \.self) { status in
-          Button(status.label) { onStatus(status) }
-        }
-        } label: {
-          HStack(spacing: 4) {
-            Text(item.status.label)
-            Image(systemName: "chevron.down")
-              .font(.caption2)
-          }
-          .font(.caption.weight(.semibold))
-          .foregroundStyle(AuthTheme.ink)
-          .padding(.horizontal, 10)
-          .padding(.vertical, 6)
-          .background(AuthTheme.field, in: Capsule())
-          .overlay {
-            Capsule().stroke(AuthTheme.border, lineWidth: 1)
-          }
-        }
-        .accessibilityLabel("Durum: \(item.status.label)")
-      }
+      statusMenu
     }
     .padding(10)
     .background(AuthTheme.field, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+  }
+
+  private var statusMenu: some View {
+    Menu {
+      ForEach(LibraryStatus.allCases, id: \.self) { status in
+        Button(status.label) { onStatus(status) }
+      }
+    } label: {
+      HStack(spacing: 4) {
+        Text(item.status.label)
+        Image(systemName: "chevron.down")
+          .font(.caption2)
+      }
+      .font(.caption.weight(.semibold))
+      .foregroundStyle(AuthTheme.ink)
+      .padding(.horizontal, 10)
+      .padding(.vertical, 6)
+      .background(AuthTheme.field, in: Capsule())
+      .overlay {
+        Capsule().stroke(AuthTheme.border, lineWidth: 1)
+      }
+    }
+    .accessibilityLabel("Durum: \(item.status.label)")
   }
 
   private var ratingView: some View {
@@ -256,8 +258,11 @@ struct LibraryRow: View {
           .foregroundStyle(AuthTheme.secondary)
       }
     }
-    .accessibilityLabel(
-      item.rating.map { "Puan: \(String(format: "%.1f", $0))" } ?? "Puan verilmedi")
+    .accessibilityHidden(true)
+  }
+
+  private var ratingAccessibility: String {
+    item.rating.map { "Puan \(String(format: "%.1f", $0))" } ?? "Puan verilmedi"
   }
 
   private var metadata: String {
