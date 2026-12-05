@@ -224,6 +224,8 @@ public struct CatalogClient: CatalogProviding {
         return .validation(problem?.detail ?? "Bu madde zaten ekli.")
       }
       return .server
+    case 404:
+      return .notFound
     case 503:
       return .providerUnavailable
     case 400:

@@ -245,6 +245,7 @@ public enum CatalogError: Error, Sendable, Equatable {
   case duplicate
   case providerUnavailable
   case validation(String)
+  case notFound
   case unreachable
   case server
 }

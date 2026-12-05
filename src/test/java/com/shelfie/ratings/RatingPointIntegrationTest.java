@@ -48,6 +48,9 @@ class RatingPointIntegrationTest extends AuthIntegrationTestSupport {
     assertThatThrownBy(() -> points.add(entryId, RatingPointKind.PRO, " Aynı "))
         .isInstanceOf(RatingPointConflictException.class);
     assertThat(points.findByEntryId(entryId)).hasSize(1);
+
+    RatingPoint padded = points.add(entryId, RatingPointKind.CON, "  " + "x".repeat(200) + "  ");
+    assertThat(padded.text()).hasSize(200);
   }
 
   @Test

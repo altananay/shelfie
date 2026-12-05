@@ -134,6 +134,22 @@ struct CatalogClientTests {
   }
 
   @Test
+  func pointDelete404MapsToNotFound() async {
+    let client = makeClient { _ in
+      Self.response(
+        status: 404,
+        body: "{\"code\":\"NOT_FOUND\",\"detail\":\"Bulunamadı\"}")
+    }
+
+    await #expect(throws: CatalogError.notFound) {
+      try await client.deletePoint(
+        id: UUID(uuidString: "00000000-0000-0000-0000-000000000603")!,
+        pointId: UUID(uuidString: "00000000-0000-0000-0000-000000000701")!,
+        accessToken: "token")
+    }
+  }
+
+  @Test
   func addDuplicateMapsToDuplicateError() async {
     let client = makeClient { _ in
       Self.response(

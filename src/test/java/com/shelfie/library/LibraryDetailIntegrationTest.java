@@ -1,6 +1,7 @@
 package com.shelfie.library;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -13,10 +14,13 @@ import com.shelfie.accounts.auth.AuthIntegrationTestSupport;
 import java.util.UUID;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
 
 @Tag("integration")
 class LibraryDetailIntegrationTest extends AuthIntegrationTestSupport {
+
+  @Autowired LibraryService libraryService;
 
   @Test
   void loadsAndUpdatesStatusRatingAndReview() throws Exception {
@@ -141,6 +145,31 @@ class LibraryDetailIntegrationTest extends AuthIntegrationTestSupport {
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("{\"kind\":\"pro\",\"text\":\"Yok\"}"))
         .andExpect(status().isNotFound());
+  }
+
+  @Test
+  void pointOperationsRejectAnotherUserAndAnotherEntry() throws Exception {
+    TokenResponse tokens = setup();
+    UUID entryId = seedEntry("owner-a", "Dune", "planned");
+    UUID otherEntry = seedEntry("owner-b", "Dune Messiah", "planned");
+    UUID ownerId =
+        jdbc.queryForObject(
+            "SELECT id FROM users WHERE username = 'alice'",
+            (rs, rowNum) -> rs.getObject(1, UUID.class));
+    UUID pointOnOther =
+        libraryService
+            .addPoint(ownerId, otherEntry, com.shelfie.ratings.RatingPointKind.PRO, "Başka")
+            .id();
+
+    assertThatThrownBy(() ->
+            libraryService.addPoint(
+                UUID.randomUUID(), entryId, com.shelfie.ratings.RatingPointKind.PRO, "Sızma"))
+        .isInstanceOf(LibraryNotFoundException.class);
+    assertThatThrownBy(() -> libraryService.deletePoint(UUID.randomUUID(), entryId, pointOnOther))
+        .isInstanceOf(LibraryNotFoundException.class);
+    assertThatThrownBy(() -> libraryService.deletePoint(ownerId, entryId, pointOnOther))
+        .isInstanceOf(LibraryNotFoundException.class);
+    assertThat(tokens.accessToken()).isNotBlank();
   }
 
   @Test
