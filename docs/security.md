@@ -42,7 +42,8 @@
 ## Catalog providers
 - TMDB access token/RAWG anahtarı yalnız backend'in okuduğu `parameters` tablosunda; iOS, log,
   hata yanıtı ve API'de yok. Her çağrıda DB'den dinamik okunur; env kullanılmaz. Open Library
-  anahtarsız; `open_library_user_agent` opsiyonel. Dış çağrılar HTTPS, 4 s timeout; sağlayıcı
+  anahtarsız; `open_library_user_agent` opsiyonel. Dış çağrılar HTTPS, 4 s provider timeout;
+  arama fan-out 1,5 s soft deadline; sağlayıcı
   hatası anahtar/URL sızdırmadan `PROVIDER_UNAVAILABLE`'a eşlenir. Parametre değerleri DB'de düz
   metindir; DB erişimi güven sınırıdır, yedekler/erişimler korunmalıdır.
 - Arama dışında kullanıcı kimliği sağlayıcıya gönderilmez; metadata sunucuda normalize edilir.
