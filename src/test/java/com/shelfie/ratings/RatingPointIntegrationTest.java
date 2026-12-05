@@ -103,6 +103,44 @@ class RatingPointIntegrationTest extends AuthIntegrationTestSupport {
         .isZero();
   }
 
+  @Test
+  void directDatabaseUniqueAndNormalizationAreEnforced() throws Exception {
+    setup();
+    UUID entryId = seedEntry();
+    jdbc.update(
+        "INSERT INTO rating_points (library_entry_id, kind, text)" + " VALUES (?, 'pro', 'DB tek')",
+        entryId);
+
+    assertThatThrownBy(() ->
+            jdbc.update(
+                "INSERT INTO rating_points (library_entry_id, kind, text)"
+                    + " VALUES (?, 'pro', 'DB tek')",
+                entryId))
+        .isInstanceOf(DataIntegrityViolationException.class);
+    assertThatThrownBy(() ->
+            jdbc.update(
+                "INSERT INTO rating_points (library_entry_id, kind, text)"
+                    + " VALUES (?, 'con', ' Ham ')",
+                entryId))
+        .isInstanceOf(DataIntegrityViolationException.class);
+  }
+
+  @Test
+  void deletingTheLibraryEntryCascadesPoints() throws Exception {
+    setup();
+    UUID entryId = seedEntry();
+    points.add(entryId, RatingPointKind.CON, "Silinir");
+
+    jdbc.update("DELETE FROM library_entries WHERE id = ?", entryId);
+
+    assertThat(
+            jdbc.queryForObject(
+                "SELECT count(*) FROM rating_points WHERE library_entry_id = ?",
+                Integer.class,
+                entryId))
+        .isZero();
+  }
+
   private UUID seedEntry() {
     UUID catalogId =
         jdbc.queryForObject(
