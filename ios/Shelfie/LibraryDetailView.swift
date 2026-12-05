@@ -7,8 +7,7 @@ struct LibraryDetailView: View {
 
   @Environment(\.dismiss) private var dismiss
   @FocusState private var reviewFocused: Bool
-  @State private var ratingDraft = 0.0
-  @State private var hasRatingDraft = false
+  @State private var ratingDraft = RatingDraft()
 
   var body: some View {
     ScrollView {
@@ -68,11 +67,9 @@ struct LibraryDetailView: View {
     .task {
       await viewModel.load()
       if let rating = viewModel.rating {
-        ratingDraft = rating
-        hasRatingDraft = true
+        ratingDraft.set(rating)
       } else {
-        ratingDraft = 0
-        hasRatingDraft = false
+        ratingDraft.clear()
       }
     }
   }
@@ -125,8 +122,8 @@ struct LibraryDetailView: View {
           .font(.caption.weight(.semibold))
           .foregroundStyle(AuthTheme.secondary)
         Spacer()
-        if hasRatingDraft {
-          Text(String(format: "%.1f", ratingDraft))
+        if ratingDraft.hasRating {
+          Text(String(format: "%.1f", ratingDraft.value))
             .font(.system(size: 34, weight: .bold, design: .rounded))
             .foregroundStyle(AuthTheme.accent)
           Text("/ 10")
@@ -139,19 +136,22 @@ struct LibraryDetailView: View {
         }
       }
 
-      Slider(value: $ratingDraft, in: 0...10, step: 0.5)
-        .tint(AuthTheme.accent)
-        .accessibilityLabel("Puan")
-        .accessibilityValue(
-          hasRatingDraft ? "\(String(format: "%.1f", ratingDraft)) / 10" : "Puan verilmedi")
-        .onChange(of: ratingDraft) { _, _ in
-          hasRatingDraft = true
-        }
+      Slider(
+        value: Binding(
+          get: { ratingDraft.value },
+          set: { ratingDraft.set($0) }),
+        in: 0...10,
+        step: 0.5)
+      .tint(AuthTheme.accent)
+      .accessibilityLabel("Puan")
+      .accessibilityValue(
+        ratingDraft.hasRating
+          ? "\(String(format: "%.1f", ratingDraft.value)) / 10"
+          : "Puan verilmedi")
 
-      if hasRatingDraft {
+      if ratingDraft.hasRating {
         Button("Puanı kaldır") {
-          hasRatingDraft = false
-          ratingDraft = 0
+          ratingDraft.clear()
         }
         .font(AuthTheme.small)
         .foregroundStyle(AuthTheme.accent)
@@ -192,7 +192,7 @@ struct LibraryDetailView: View {
 
   private var saveButton: some View {
     AuthPrimaryButton(title: "Kaydet", busy: viewModel.isSaving) {
-      viewModel.rating = hasRatingDraft ? ratingDraft : nil
+      viewModel.rating = ratingDraft.payload
       Task {
         if await viewModel.save() {
           await onSaved()
@@ -207,5 +207,25 @@ struct LibraryDetailView: View {
     [detail.mediaType.label, detail.year.map(String.init), detail.creator]
       .compactMap { $0 }
       .joined(separator: " · ")
+  }
+}
+
+
+/// Slider/clear state is kept outside the observable view model so dragging does not mutate
+/// the detail on every frame, and clearing cannot be re-raised as a 0.0 rating.
+struct RatingDraft: Equatable {
+  private(set) var value = 0.0
+  private(set) var hasRating = false
+
+  var payload: Double? { hasRating ? value : nil }
+
+  mutating func set(_ newValue: Double) {
+    value = newValue
+    hasRating = true
+  }
+
+  mutating func clear() {
+    value = 0
+    hasRating = false
   }
 }
