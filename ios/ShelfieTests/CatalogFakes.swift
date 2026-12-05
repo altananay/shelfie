@@ -91,6 +91,12 @@ final class FakeCatalogClient: CatalogProviding, @unchecked Sendable {
   var updateDetailResults: [Result<LibraryDetail, CatalogError>] = [.success(.fixture)]
   var pointResults: [Result<RatingPoint, CatalogError>] = [.success(.fixture)]
   var deletePointFails: CatalogError?
+  var listsOverviewResults: [Result<ListsOverview, CatalogError>] = [
+    .success(
+      ListsOverview(
+        rated: MediaType.allCases.map { ListCount(mediaType: $0, count: 0) },
+        planned: MediaType.allCases.map { ListCount(mediaType: $0, count: 0) }))
+  ]
   var searchThrowsCancellation = false
   var libraryDelays: [Duration?] = []
   var manualLibraryResponses = false
@@ -101,6 +107,7 @@ final class FakeCatalogClient: CatalogProviding, @unchecked Sendable {
   private(set) var lastLibraryType: MediaType?
   private(set) var lastLibraryStatus: LibraryStatus?
   private(set) var lastLibrarySort: LibrarySort?
+  private(set) var lastLibraryRated: Bool?
   private(set) var libraryCalls = 0
   private(set) var addCalls = 0
   private(set) var lastAddStatus: LibraryStatus?
@@ -124,11 +131,12 @@ final class FakeCatalogClient: CatalogProviding, @unchecked Sendable {
   }
 
   func library(
-    type: MediaType?, status: LibraryStatus?, sort: LibrarySort, offset: Int, limit: Int,
-    accessToken: String
+    type: MediaType?, status: LibraryStatus?, rated: Bool?, sort: LibrarySort, offset: Int,
+    limit: Int, accessToken: String
   ) async throws -> LibraryListResponse {
     lastLibraryType = type
     lastLibraryStatus = status
+    lastLibraryRated = rated
     lastLibrarySort = sort
     libraryCalls += 1
     let result = try pop(&libraryResults)
@@ -142,6 +150,10 @@ final class FakeCatalogClient: CatalogProviding, @unchecked Sendable {
       try? await Task.sleep(for: delay)
     }
     return result
+  }
+
+  func listsOverview(accessToken: String) async throws -> ListsOverview {
+    try pop(&listsOverviewResults)
   }
 
   func libraryDetail(id: UUID, accessToken: String) async throws -> LibraryDetail {

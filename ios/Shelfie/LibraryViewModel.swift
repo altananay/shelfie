@@ -37,7 +37,7 @@ final class LibraryViewModel {
     do {
       let response = try await run { token in
         try await client.library(
-          type: typeFilter, status: statusFilter, sort: sort, offset: 0, limit: 50,
+          type: typeFilter, status: statusFilter, rated: nil, sort: sort, offset: 0, limit: 50,
           accessToken: token)
       }
       guard generation == requestGeneration else { return }
@@ -69,8 +69,8 @@ final class LibraryViewModel {
     do {
       let response = try await run { token in
         try await client.library(
-          type: typeFilter, status: statusFilter, sort: sort, offset: nextOffset, limit: 50,
-          accessToken: token)
+          type: typeFilter, status: statusFilter, rated: nil, sort: sort, offset: nextOffset,
+          limit: 50, accessToken: token)
       }
       guard generation == requestGeneration else { return }
       items.append(contentsOf: response.items)

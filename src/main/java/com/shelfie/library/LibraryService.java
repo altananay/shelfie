@@ -18,7 +18,9 @@ import com.shelfie.ratings.RatingPointKind;
 import com.shelfie.ratings.RatingPointService;
 import com.shelfie.ratings.RatingService;
 import java.math.BigDecimal;
+import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -68,26 +70,35 @@ public class LibraryService {
   }
 
   public LibraryListResponse list(
-      UUID userId, String typeValue, String statusValue, String sortValue, int offset, int limit) {
+      UUID userId,
+      String typeValue,
+      String statusValue,
+      Boolean rated,
+      String sortValue,
+      int offset,
+      int limit) {
     if (offset < 0 || limit < 1 || limit > 100) {
       throw new com.shelfie.catalog.CatalogValidationException("Sayfalama geçersiz.");
     }
     CatalogType type = parseType(typeValue);
     LibraryStatus status = parseStatus(statusValue);
     LibrarySort sort = LibrarySort.from(sortValue);
+    boolean ratedOnly = Boolean.TRUE.equals(rated);
 
-    if (sort == LibrarySort.RATING) {
+    if (ratedOnly || sort == LibrarySort.RATING) {
       List<LibraryEntry> all = repository.listAll(userId, type, status);
       Map<UUID, Rating> ratingMap =
           ratings.findByEntryIds(all.stream().map(LibraryEntry::id).toList());
-      List<LibraryEntry> sorted = new java.util.ArrayList<>(all);
-      sorted.sort(
-          Comparator.comparing(
-                  (LibraryEntry entry) ->
-                      ratingMap.containsKey(entry.id()) ? ratingMap.get(entry.id()).score() : null,
-                  Comparator.nullsLast(Comparator.reverseOrder()))
-              .thenComparing(LibraryEntry::addedAt, Comparator.reverseOrder())
-              .thenComparing(LibraryEntry::id));
+      List<LibraryEntry> filtered =
+          ratedOnly
+              ? all.stream()
+                  .filter(entry ->
+                      ratingMap.containsKey(entry.id())
+                          && ratingMap.get(entry.id()).score() != null)
+                  .toList()
+              : all;
+      List<LibraryEntry> sorted = new ArrayList<>(filtered);
+      sorted.sort(order(sort, ratingMap));
       int from = Math.min(offset, sorted.size());
       int to = Math.min(from + limit, sorted.size());
       List<LibraryItem> items =
@@ -103,6 +114,43 @@ public class LibraryService {
     List<LibraryItem> items =
         entries.stream().map(entry -> toItem(entry, ratingMap.get(entry.id()))).toList();
     return new LibraryListResponse(items, offset, limit, repository.count(userId, type, status));
+  }
+
+  public LibraryCounts counts(UUID userId) {
+    Map<CatalogType, Long> rated = new EnumMap<>(CatalogType.class);
+    Map<CatalogType, Long> planned = new EnumMap<>(CatalogType.class);
+    for (CatalogType type : CatalogType.values()) {
+      planned.put(type, repository.count(userId, type, LibraryStatus.PLANNED));
+      List<LibraryEntry> entries = repository.listAll(userId, type, null);
+      Map<UUID, Rating> ratingMap =
+          ratings.findByEntryIds(entries.stream().map(LibraryEntry::id).toList());
+      rated.put(
+          type,
+          entries.stream()
+              .filter(entry ->
+                  ratingMap.containsKey(entry.id()) && ratingMap.get(entry.id()).score() != null)
+              .count());
+    }
+    return new LibraryCounts(toCounts(rated), toCounts(planned));
+  }
+
+  private static List<LibraryCounts.TypeCount> toCounts(Map<CatalogType, Long> counts) {
+    return java.util.Arrays.stream(CatalogType.values())
+        .map(type -> new LibraryCounts.TypeCount(type.value(), counts.getOrDefault(type, 0L)))
+        .toList();
+  }
+
+  private static Comparator<LibraryEntry> order(LibrarySort sort, Map<UUID, Rating> ratingMap) {
+    Comparator<LibraryEntry> added =
+        Comparator.comparing(LibraryEntry::addedAt).reversed().thenComparing(LibraryEntry::id);
+    if (sort != LibrarySort.RATING) {
+      return added;
+    }
+    return Comparator.comparing(
+            (LibraryEntry entry) ->
+                ratingMap.containsKey(entry.id()) ? ratingMap.get(entry.id()).score() : null,
+            Comparator.nullsLast(Comparator.reverseOrder()))
+        .thenComparing(added);
   }
 
   public LibraryDetail detail(UUID userId, UUID entryId) {
