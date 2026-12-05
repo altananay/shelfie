@@ -1,6 +1,6 @@
 # Spec 0007 — Listeler: otomatik listeler
 
-- Status: In progress
+- Status: Shipped
 - Owner: altananay
 - Created: 2026-12-06
 - Design: `docs/design/ios/06-listeler.png` (hub), `04-izlenecek-diziler.png` (liste detayı)
@@ -45,16 +45,16 @@ kayıtlarını türe göre ayrı ekranlarda görmek istiyor. 06/04 tasarımları
 - **R10 — Kapsam:** custom/En İyiler yok; 0008 sınırı korunur.
 
 ## Acceptance criteria (8–10)
-- [ ] AC-1 — Listeler sekmesi dört tür için Puanladıklarım/İzlenecekler sayaçlarını gösterir.
-- [ ] AC-2 — Puanladıklarım listesi yalnız puanlı kayıtları puan azalan sırada getirir.
-- [ ] AC-3 — İzlenecekler listesi yalnız planned kayıtları yeni önce getirir.
-- [ ] AC-4 — Liste detayı sayfalama, satır→detay, geri ve boş/loading/error davranışını sağlar.
-- [ ] AC-5 — Overview/rated API auth, filtre, total ve hata sözleşmesi doğru.
-- [ ] AC-6 — 0004/0005/0006 kütüphane, detay, puan, artı/eksi regresyonsuz.
-- [ ] AC-7 — 06/04 UI, üç sekme, özel liste/+Yeni yok, kaynak etiketi yok.
-- [ ] AC-8 — Backend sayaç/filtre testleri, iOS client/VM testleri, simülatör akışı.
-- [ ] AC-9 — VoiceOver/AX5/Dynamic Type kod düzeyinde; telefon turu B-11.
-- [ ] AC-10 — `scripts/check` yeşil; review/QA; docs/ADR; 0008 sınırı.
+- [x] AC-1 — Listeler sekmesi dört tür için Puanladıklarım/İzlenecekler sayaçlarını gösterir.
+- [x] AC-2 — Puanladıklarım listesi yalnız puanlı kayıtları puan azalan sırada getirir.
+- [x] AC-3 — İzlenecekler listesi yalnız planned kayıtları yeni önce getirir.
+- [x] AC-4 — Liste detayı sayfalama, satır→detay, geri ve boş/loading/error davranışını sağlar; kayıt detayı geri başlığı gerçek liste adıdır.
+- [x] AC-5 — Overview/rated API auth, filtre, total ve hata sözleşmesi doğru.
+- [x] AC-6 — 0004/0005/0006 kütüphane, detay, puan, artı/eksi regresyonsuz.
+- [x] AC-7 — 06/04 UI, üç sekme, özel liste/+Yeni yok, kaynak etiketi yok.
+- [x] AC-8 — Backend sayaç/filtre testleri, iOS client/VM testleri, simülatör akışı.
+- [x] AC-9 — VoiceOver/AX5/Dynamic Type kod düzeyinde (puanlı satır dahil); telefon turu **B-11**’de.
+- [x] AC-10 — `scripts/check` yeşil; review/QA; docs/ADR; 0008 sınırı.
 
 ## Decisions / assumptions
 - **D1 “Puanladıklarım” = score dolu**; yalnız yorum/artı-eksi olan kayıt bu listeye girmez.
