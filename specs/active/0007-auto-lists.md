@@ -29,7 +29,8 @@ kayıtlarını türe göre ayrı ekranlarda görmek istiyor. 06/04 tasarımları
 - **R3 — İzlenecekler:** yalnız `status=planned`; tür başına sayaç; liste **yeni eklenen önce**;
   kart başlığı “İzlenecek Filmler/Diziler”, “Okunacak Kitaplar”, “Oynanacak Oyunlar”.
 - **R4 — Liste detayı:** başlık+alt başlık; satırlarda kapak/başlık/tür/yıl (ve puanlı listede
-  puan); sayfalama; satır mevcut detaya gider; geri “Listeler”; boş/loading/error.
+  puan); sayfalama; satır mevcut detaya gider. Liste ekranında geri “Listeler”; **kayıt detayında
+  geri liste başlığı** (“Puanladığım Filmler” vb.); boş/loading/error.
 - **R5 — API:** `GET /v1/lists/overview` `rated`/`planned` sayaçları; `GET /v1/library`
   `rated=true` puanlı, `rated=false` puansız; ikisi de yoksa filtre yok; sayfalama/total; auth.
   `rated=false&sort=rating` puan null olduğu için added tie-breaker’ına düşer; UI bu kombinasyonu

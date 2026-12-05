@@ -33,6 +33,12 @@ struct ListsView: View {
             .buttonStyle(.borderedProminent)
             .tint(AuthTheme.accent)
           } else {
+            if totalCount == 0 {
+              Text("Henüz puanladığın veya izlenecek bir kaydın yok.")
+                .font(AuthTheme.small)
+                .foregroundStyle(AuthTheme.secondary)
+                .padding(.vertical, 8)
+            }
             section(
               title: "PUANLADIKLARIM",
               kind: .rated,
@@ -57,6 +63,11 @@ struct ListsView: View {
       }
       .toolbar(.hidden, for: .navigationBar)
     }
+  }
+
+  private var totalCount: Int {
+    guard let overview = viewModel.overview else { return 0 }
+    return (overview.rated + overview.planned).reduce(0) { $0 + $1.count }
   }
 
   private enum CardStyle {

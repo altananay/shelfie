@@ -71,7 +71,7 @@ struct AutoListDetailView: View {
           NavigationLink {
             LibraryDetailView(
               viewModel: viewModel.makeDetailViewModel(entryID: item.id),
-              backTitle: "Listeler"
+              backTitle: viewModel.filter.detailTitle
             ) {
               await viewModel.load()
               await onChanged()
@@ -129,7 +129,7 @@ struct AutoListDetailView: View {
     .padding(10)
     .background(AuthTheme.field, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
     .accessibilityElement(children: .combine)
-    .accessibilityLabel("\(item.title), \(metadata(item))")
+    .accessibilityLabel(accessibilityLabel(item))
     .accessibilityAddTraits(.isButton)
   }
 
@@ -137,5 +137,13 @@ struct AutoListDetailView: View {
     [item.mediaType.label, item.year.map(String.init)]
       .compactMap { $0 }
       .joined(separator: " · ")
+  }
+
+  private func accessibilityLabel(_ item: ShelfieKit.LibraryItem) -> String {
+    var parts = [item.title, metadata(item)]
+    if viewModel.filter.kind == .rated, let rating = item.rating {
+      parts.append("Puan \(String(format: "%.1f", rating))")
+    }
+    return parts.joined(separator: ", ")
   }
 }
