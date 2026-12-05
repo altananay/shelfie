@@ -24,13 +24,16 @@ kayıtlarını türe göre ayrı ekranlarda görmek istiyor. 06/04 tasarımları
 - **R1 — Hub:** Listeler sekmesi “PUANLADIKLARIM” ve “İZLENECEKLER” bölümlerinde dört tür için
   sayaç kartı; yükleme/hata/boş durum; auth; 06 paleti; kaynak etiketi yok.
 - **R2 — Puanladıklarım:** yalnız `score IS NOT NULL` kayıtlar; tür başına sayaç; liste
-  **puan azalan** (eşitlikte yeni önce); kart başlığı “Puanladığım Filmler” vb.
+  **puan azalan** (eşitlikte yeni önce, sonra id azalan). Hub kartı tür adı (“Filmler” vb.);
+  liste detayı “Puanladığım Filmler” vb.
 - **R3 — İzlenecekler:** yalnız `status=planned`; tür başına sayaç; liste **yeni eklenen önce**;
   kart başlığı “İzlenecek Filmler/Diziler”, “Okunacak Kitaplar”, “Oynanacak Oyunlar”.
 - **R4 — Liste detayı:** başlık+alt başlık; satırlarda kapak/başlık/tür/yıl (ve puanlı listede
   puan); sayfalama; satır mevcut detaya gider; geri “Listeler”; boş/loading/error.
 - **R5 — API:** `GET /v1/lists/overview` `rated`/`planned` sayaçları; `GET /v1/library`
   `rated=true` puanlı, `rated=false` puansız; ikisi de yoksa filtre yok; sayfalama/total; auth.
+  `rated=false&sort=rating` puan null olduğu için added tie-breaker’ına düşer; UI bu kombinasyonu
+  kullanmaz.
 - **R6 — Tutarlılık:** liste detayı canlı kütüphaneyi yansıtır; detayda puan/durum değişince
   geri dönüşte liste yeniden yüklenir; 0005/0006 akışları bozulmaz.
 - **R7 — UI:** 06 hub kartları, 04 liste; üç sekme; “+ Yeni liste”/“Özel Listelerim” yok;
