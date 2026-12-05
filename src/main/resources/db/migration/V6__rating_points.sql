@@ -7,7 +7,7 @@ CREATE TABLE rating_points (
     created_at timestamptz NOT NULL DEFAULT now(),
     CONSTRAINT rating_points_kind_check CHECK (kind IN ('pro', 'con')),
     CONSTRAINT rating_points_text_check
-        CHECK (text = btrim(text) AND char_length(text) BETWEEN 1 AND 200),
+        CHECK (btrim(text) <> '' AND char_length(text) <= 200),
     CONSTRAINT rating_points_entry_kind_text_key
         UNIQUE (library_entry_id, kind, text)
 );

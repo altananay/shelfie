@@ -45,7 +45,7 @@ class MigrationIntegrationTest {
 
   @Test
   void appliesV1AndCreatesTheUsersTable() {
-    assertThat(flyway.info().applied()).hasSize(6);
+    assertThat(flyway.info().applied()).hasSize(7);
     assertThat(jdbcTemplate.queryForObject("SELECT count(*) FROM users", Integer.class)).isZero();
     assertThat(jdbcTemplate.queryForObject("SELECT to_regclass('catalog_entries')", String.class))
         .isEqualTo("catalog_entries");

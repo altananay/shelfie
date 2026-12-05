@@ -1,6 +1,6 @@
 # Spec 0006 — Detayda artı/eksiler
 
-- Status: Approved
+- Status: In progress
 - Owner: altananay
 - Created: 2026-12-05
 - Design: `docs/design/ios/07-detay-arti-eksi.png` (artı/eksi); mevcut 03 detayı
