@@ -32,10 +32,10 @@ kendi sırasına dizdiği ve listelediği kişisel bir katalogdur. Veri kullanı
 - **BR-6** — Ranked list tek media type kabul eder; hedef boyutu 10, 25 veya 50'dir; üyeleri elle sıralanır.
 - **BR-7** — Collection türleri karıştırabilir, boyutu serbesttir; üyeleri elle sıralanır.
 - **BR-8** — Aynı eser aynı listeye en fazla bir kez girer; farklı listelerde bulunabilir.
-- **BR-9** — Kütüphane kaydı silinince o eserin puanı, yorumu ve tüm liste üyelikleri de silinir.
+- **BR-9** — Kütüphane kaydı silinince o eserin puanı, yorumu, artı/eksi maddeleri ve tüm liste üyelikleri de silinir.
 - **BR-10** — Listeye eklenen eser listenin sonuna girer; sıra değişimi komşuları kaydırır, hiçbir üye düşmez.
-- **BR-11** — Artı/eksi maddeleri puan/yorumdan bağımsızdır; aynı entry+kind+metin tekrar edemez, metin ≤200 ve boş olamaz.
 - **BR-11** — Yorum en fazla 2000 karakter düz metindir; HTML kabul edilmez.
+- **BR-19** — Artı/eksi maddeleri puan/yorumdan bağımsızdır; aynı entry+kind+metin tekrar edemez, metin ≤200 ve boş olamaz.
 - **BR-12** — Metadata sağlayıcısı başarısız olursa kütüphane kaydı oluşmaz; ekleme atomiktir.
 - **BR-13** — Yerel hesap tektir; e-posta ve kullanıcı adı harf duyarsız benzersizdir; giriş her ikisiyle de yapılabilir.
 - **BR-14** — Parola Argon2id ile saklanır; düz metin parola DB'de, logda veya yanıtta bulunmaz.

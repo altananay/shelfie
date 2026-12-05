@@ -66,8 +66,7 @@ public final class LibraryDtos {
 
   public record LibraryPoint(UUID id, RatingPointKind kind, String text, Instant createdAt) {}
 
-  public record AddPointRequest(
-      @NotNull RatingPointKind kind, @NotBlank @Size(max = 200) String text) {}
+  public record AddPointRequest(@NotNull RatingPointKind kind, @NotBlank String text) {}
 
   public record UpdateDetailRequest(
       @NotNull LibraryStatus status,

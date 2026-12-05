@@ -140,6 +140,22 @@ class LibraryDetailIntegrationTest extends AuthIntegrationTestSupport {
 
     mockMvc
         .perform(
+            post("/v1/library/" + entryId + "/points")
+                .header("Authorization", bearer(tokens))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"kind\":\"pro\",\"text\":\"  " + "y".repeat(200) + "  \"}"))
+        .andExpect(status().isOk());
+
+    mockMvc
+        .perform(
+            post("/v1/library/" + entryId + "/points")
+                .header("Authorization", bearer(tokens))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"kind\":\"pro\",\"text\":\"  " + "z".repeat(201) + "  \"}"))
+        .andExpect(status().isBadRequest());
+
+    mockMvc
+        .perform(
             post("/v1/library/00000000-0000-0000-0000-000000000001/points")
                 .header("Authorization", bearer(tokens))
                 .contentType(MediaType.APPLICATION_JSON)
