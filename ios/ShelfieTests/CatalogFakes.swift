@@ -31,6 +31,15 @@ extension LibraryItem {
   )
 }
 
+extension RatingPoint {
+  static let fixture = RatingPoint(
+    id: UUID(uuidString: "00000000-0000-0000-0000-000000000701")!,
+    kind: .pro,
+    text: "Güçlü",
+    createdAt: "2026-01-01T00:00:00Z"
+  )
+}
+
 extension LibraryDetail {
   static let fixture = LibraryDetail(
     id: UUID(uuidString: "00000000-0000-0000-0000-000000000603")!,
@@ -80,6 +89,8 @@ final class FakeCatalogClient: CatalogProviding, @unchecked Sendable {
   var updateResults: [Result<LibraryItem, CatalogError>] = [.success(.fixture)]
   var detailResults: [Result<LibraryDetail, CatalogError>] = [.success(.fixture)]
   var updateDetailResults: [Result<LibraryDetail, CatalogError>] = [.success(.fixture)]
+  var pointResults: [Result<RatingPoint, CatalogError>] = [.success(.fixture)]
+  var deletePointFails: CatalogError?
   var searchThrowsCancellation = false
   var libraryDelays: [Duration?] = []
   var manualLibraryResponses = false
@@ -97,6 +108,9 @@ final class FakeCatalogClient: CatalogProviding, @unchecked Sendable {
   private(set) var lastDetailStatus: LibraryStatus?
   private(set) var lastDetailRating: Double?
   private(set) var lastDetailReview: String?
+  private(set) var lastPointKind: RatingPointKind?
+  private(set) var lastPointText: String?
+  private(set) var deletedPointIDs: [UUID] = []
 
   func search(
     query: String, type: MediaType?, limit: Int, accessToken: String
@@ -156,6 +170,21 @@ final class FakeCatalogClient: CatalogProviding, @unchecked Sendable {
       addedAt: item.addedAt,
       updatedAt: item.updatedAt
     )
+  }
+
+  func addPoint(
+    id: UUID, kind: RatingPointKind, text: String, accessToken: String
+  ) async throws -> RatingPoint {
+    lastPointKind = kind
+    lastPointText = text
+    return try pop(&pointResults)
+  }
+
+  func deletePoint(id: UUID, pointId: UUID, accessToken: String) async throws {
+    if let deletePointFails {
+      throw deletePointFails
+    }
+    deletedPointIDs.append(pointId)
   }
 
   func add(

@@ -89,6 +89,39 @@ public struct SearchResponse: Codable, Sendable {
   }
 }
 
+public enum RatingPointKind: String, Codable, CaseIterable, Sendable {
+  case pro
+  case con
+
+  public var label: String {
+    switch self {
+    case .pro: "Artı"
+    case .con: "Eksi"
+    }
+  }
+
+  public var placeholder: String {
+    switch self {
+    case .pro: "Artı ekle"
+    case .con: "Eksi ekle"
+    }
+  }
+}
+
+public struct RatingPoint: Codable, Identifiable, Sendable, Equatable {
+  public let id: UUID
+  public let kind: RatingPointKind
+  public let text: String
+  public let createdAt: String
+
+  public init(id: UUID, kind: RatingPointKind, text: String, createdAt: String) {
+    self.id = id
+    self.kind = kind
+    self.text = text
+    self.createdAt = createdAt
+  }
+}
+
 public enum LibrarySort: String, CaseIterable, Sendable {
   case added
   case rating
@@ -155,6 +188,7 @@ public struct LibraryDetail: Codable, Identifiable, Sendable, Equatable {
   public let coverUrl: String?
   public let rating: Double?
   public let review: String?
+  public let points: [RatingPoint]
   public let status: LibraryStatus
   public let addedAt: String
   public let updatedAt: String
@@ -170,6 +204,7 @@ public struct LibraryDetail: Codable, Identifiable, Sendable, Equatable {
     coverUrl: String?,
     rating: Double?,
     review: String?,
+    points: [RatingPoint] = [],
     status: LibraryStatus,
     addedAt: String,
     updatedAt: String
@@ -184,6 +219,7 @@ public struct LibraryDetail: Codable, Identifiable, Sendable, Equatable {
     self.coverUrl = coverUrl
     self.rating = rating
     self.review = review
+    self.points = points
     self.status = status
     self.addedAt = addedAt
     self.updatedAt = updatedAt

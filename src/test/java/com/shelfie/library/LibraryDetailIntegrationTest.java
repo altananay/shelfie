@@ -3,6 +3,7 @@ package com.shelfie.library;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -45,6 +46,101 @@ class LibraryDetailIntegrationTest extends AuthIntegrationTestSupport {
         .andExpect(status().isOk())
         .andExpect(jsonPath("$.rating").value(8.5))
         .andExpect(jsonPath("$.review").value("Çok iyi"));
+  }
+
+  @Test
+  void addsAndDeletesProsAndConsWithTheDetail() throws Exception {
+    TokenResponse tokens = setup();
+    UUID entryId = seedEntry("points-detail", "Dune", "planned");
+
+    mockMvc
+        .perform(
+            post("/v1/library/" + entryId + "/points")
+                .header("Authorization", bearer(tokens))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"kind\":\"pro\",\"text\":\"  Güçlü  \"}"))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.kind").value("pro"))
+        .andExpect(jsonPath("$.text").value("Güçlü"));
+
+    String pointId =
+        objectMapper
+            .readTree(
+                mockMvc
+                    .perform(
+                        post("/v1/library/" + entryId + "/points")
+                            .header("Authorization", bearer(tokens))
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content("{\"kind\":\"con\",\"text\":\"Kısa\"}"))
+                    .andExpect(status().isOk())
+                    .andReturn()
+                    .getResponse()
+                    .getContentAsString())
+            .get("id")
+            .asText();
+
+    mockMvc
+        .perform(get("/v1/library/" + entryId).header("Authorization", bearer(tokens)))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.points.length()").value(2))
+        .andExpect(jsonPath("$.points[0].kind").value("pro"));
+
+    mockMvc
+        .perform(
+            delete("/v1/library/" + entryId + "/points/" + pointId)
+                .header("Authorization", bearer(tokens)))
+        .andExpect(status().isNoContent());
+
+    mockMvc
+        .perform(get("/v1/library/" + entryId).header("Authorization", bearer(tokens)))
+        .andExpect(jsonPath("$.points.length()").value(1))
+        .andExpect(jsonPath("$.points[0].kind").value("pro"));
+  }
+
+  @Test
+  void rejectsDuplicateAndInvalidPoints() throws Exception {
+    TokenResponse tokens = setup();
+    UUID entryId = seedEntry("point-validation", "Dune", "planned");
+
+    mockMvc
+        .perform(
+            post("/v1/library/" + entryId + "/points")
+                .header("Authorization", bearer(tokens))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"kind\":\"pro\",\"text\":\"Aynı\"}"))
+        .andExpect(status().isOk());
+
+    mockMvc
+        .perform(
+            post("/v1/library/" + entryId + "/points")
+                .header("Authorization", bearer(tokens))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"kind\":\"pro\",\"text\":\" Aynı \"}"))
+        .andExpect(status().isConflict());
+
+    mockMvc
+        .perform(
+            post("/v1/library/" + entryId + "/points")
+                .header("Authorization", bearer(tokens))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"kind\":\"pro\",\"text\":\"   \"}"))
+        .andExpect(status().isBadRequest());
+
+    mockMvc
+        .perform(
+            post("/v1/library/" + entryId + "/points")
+                .header("Authorization", bearer(tokens))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"kind\":\"pro\",\"text\":\"" + "x".repeat(201) + "\"}"))
+        .andExpect(status().isBadRequest());
+
+    mockMvc
+        .perform(
+            post("/v1/library/00000000-0000-0000-0000-000000000001/points")
+                .header("Authorization", bearer(tokens))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"kind\":\"pro\",\"text\":\"Yok\"}"))
+        .andExpect(status().isNotFound());
   }
 
   @Test

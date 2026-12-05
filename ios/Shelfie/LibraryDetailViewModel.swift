@@ -13,6 +13,8 @@ final class LibraryDetailViewModel {
   private(set) var detail: LibraryDetail?
   private(set) var isLoading = false
   private(set) var isSaving = false
+  private(set) var isMutatingPoint = false
+  private(set) var points: [RatingPoint] = []
   private(set) var error: CatalogError?
 
   var status: LibraryStatus = .planned
@@ -43,6 +45,7 @@ final class LibraryDetailViewModel {
       status = loaded.status
       rating = loaded.rating
       review = loaded.review ?? ""
+      points = loaded.points
     } catch let catalogError as CatalogError {
       error = catalogError
     } catch {
@@ -78,6 +81,55 @@ final class LibraryDetailViewModel {
 
   func clearRating() {
     rating = nil
+  }
+
+  func addPoint(kind: RatingPointKind, text: String) async -> Bool {
+    let normalized = text.trimmingCharacters(in: .whitespacesAndNewlines)
+    guard !normalized.isEmpty else {
+      error = .validation("Metin boş olamaz.")
+      return false
+    }
+    guard normalized.count <= 200 else {
+      error = .validation("Metin en fazla 200 karakter olabilir.")
+      return false
+    }
+    isMutatingPoint = true
+    error = nil
+    defer { isMutatingPoint = false }
+    do {
+      let point = try await run { token in
+        try await client.addPoint(
+          id: entryID, kind: kind, text: normalized, accessToken: token)
+      }
+      points.append(point)
+      return true
+    } catch let catalogError as CatalogError {
+      error = catalogError
+      return false
+    } catch {
+      self.error = .server
+      return false
+    }
+  }
+
+  func deletePoint(_ point: RatingPoint) async -> Bool {
+    isMutatingPoint = true
+    error = nil
+    defer { isMutatingPoint = false }
+    do {
+      try await run { token in
+        try await client.deletePoint(
+          id: entryID, pointId: point.id, accessToken: token)
+      }
+      points.removeAll { $0.id == point.id }
+      return true
+    } catch let catalogError as CatalogError {
+      error = catalogError
+      return false
+    } catch {
+      self.error = .server
+      return false
+    }
   }
 
   private func run<T>(_ operation: (String) async throws -> T) async throws -> T {

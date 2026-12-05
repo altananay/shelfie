@@ -108,6 +108,42 @@ struct LibraryDetailViewModelTests {
   }
 
   @Test
+  func addsAndDeletesPoints() async {
+    let client = FakeCatalogClient()
+    client.pointResults = [.success(.fixture)]
+    let viewModel = LibraryDetailViewModel(
+      client: client,
+      accessToken: "token",
+      entryID: UUID(uuidString: "00000000-0000-0000-0000-000000000603")!)
+
+    let added = await viewModel.addPoint(kind: .pro, text: "  Güçlü  ")
+    #expect(added)
+    #expect(client.lastPointKind == .pro)
+    #expect(client.lastPointText == "Güçlü")
+    #expect(viewModel.points.count == 1)
+
+    let deleted = await viewModel.deletePoint(.fixture)
+    #expect(deleted)
+    #expect(client.deletedPointIDs == [RatingPoint.fixture.id])
+    #expect(viewModel.points.isEmpty)
+  }
+
+  @Test
+  func rejectsEmptyPointBeforeCallingTheClient() async {
+    let client = FakeCatalogClient()
+    let viewModel = LibraryDetailViewModel(
+      client: client,
+      accessToken: "token",
+      entryID: UUID(uuidString: "00000000-0000-0000-0000-000000000603")!)
+
+    let added = await viewModel.addPoint(kind: .con, text: "   ")
+
+    #expect(added == false)
+    #expect(viewModel.error == .validation("Metin boş olamaz."))
+    #expect(client.lastPointKind == nil)
+  }
+
+  @Test
   func clearsRatingBeforeSave() async {
     let client = FakeCatalogClient()
     client.updateDetailResults = [.success(.fixture)]

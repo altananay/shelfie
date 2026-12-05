@@ -8,6 +8,9 @@ struct LibraryDetailView: View {
   @Environment(\.dismiss) private var dismiss
   @FocusState private var reviewFocused: Bool
   @State private var ratingDraft = RatingDraft()
+  @State private var proText = ""
+  @State private var conText = ""
+  @FocusState private var pointFocus: RatingPointKind?
 
   var body: some View {
     ScrollView {
@@ -43,6 +46,7 @@ struct LibraryDetailView: View {
           statusSection
           ratingSection
           reviewSection
+          pointsSection
           if let error = viewModel.error {
             AuthErrorText(message: error.message)
           }
@@ -60,8 +64,11 @@ struct LibraryDetailView: View {
     .toolbar {
       ToolbarItemGroup(placement: .keyboard) {
         Spacer()
-        Button("Bitti") { reviewFocused = false }
-          .font(.subheadline.weight(.semibold))
+        Button("Bitti") {
+          reviewFocused = false
+          pointFocus = nil
+        }
+        .font(.subheadline.weight(.semibold))
       }
     }
     .task {
@@ -187,6 +194,106 @@ struct LibraryDetailView: View {
             .stroke(AuthTheme.border, lineWidth: 1)
         }
         .accessibilityLabel("Yorum")
+    }
+  }
+
+  private var pointsSection: some View {
+    VStack(alignment: .leading, spacing: 14) {
+      pointSection(.pro, text: $proText)
+      pointSection(.con, text: $conText)
+      Text("Artı/eksiler anında kaydedilir.")
+        .font(.caption)
+        .foregroundStyle(AuthTheme.secondary)
+    }
+  }
+
+  private func pointSection(
+    _ kind: RatingPointKind, text: Binding<String>
+  ) -> some View {
+    let points = viewModel.points.filter { $0.kind == kind }
+    let tint = kind == .pro
+      ? Color(red: 0.16, green: 0.46, blue: 0.30)
+      : Color(red: 0.72, green: 0.28, blue: 0.16)
+    return VStack(alignment: .leading, spacing: 8) {
+      HStack {
+        Label(
+          kind == .pro ? "ARTILAR" : "EKSİLER",
+          systemImage: kind == .pro ? "plus.circle.fill" : "minus.circle.fill")
+          .font(.caption.weight(.semibold))
+          .foregroundStyle(tint)
+        Spacer()
+        Text("\(points.count)")
+          .font(.caption2)
+          .foregroundStyle(AuthTheme.secondary)
+      }
+
+      if points.isEmpty {
+        Text(kind == .pro ? "Henüz artı yok." : "Henüz eksi yok.")
+          .font(AuthTheme.small)
+          .foregroundStyle(AuthTheme.secondary)
+      } else {
+        ForEach(points) { point in
+          HStack(alignment: .top, spacing: 8) {
+            Image(systemName: kind == .pro ? "plus" : "minus")
+              .font(.caption.weight(.bold))
+              .foregroundStyle(tint)
+              .padding(.top, 3)
+            Text(point.text)
+              .font(AuthTheme.body)
+              .foregroundStyle(AuthTheme.ink)
+              .frame(maxWidth: .infinity, alignment: .leading)
+            Button {
+              Task { await viewModel.deletePoint(point) }
+            } label: {
+              Image(systemName: "xmark")
+                .font(.caption.weight(.bold))
+                .foregroundStyle(AuthTheme.secondary)
+                .padding(6)
+            }
+            .buttonStyle(.plain)
+            .disabled(viewModel.isMutatingPoint)
+            .accessibilityLabel("\(kind.label) maddesini sil")
+          }
+          .padding(.vertical, 3)
+        }
+      }
+
+      HStack(spacing: 8) {
+        TextField(
+          kind.placeholder,
+          text: Binding(
+            get: { text.wrappedValue },
+            set: { if $0.count <= 200 { text.wrappedValue = $0 } }))
+          .focused($pointFocus, equals: kind)
+          .font(AuthTheme.body)
+          .padding(.horizontal, 10)
+          .padding(.vertical, 9)
+          .background(AuthTheme.background, in: Capsule())
+          .overlay { Capsule().stroke(AuthTheme.border, lineWidth: 1) }
+          .submitLabel(.done)
+          .onSubmit { Task { await addPoint(kind, text: text) } }
+          .accessibilityLabel(kind.placeholder)
+        Button("Ekle") {
+          Task { await addPoint(kind, text: text) }
+        }
+        .font(.caption.weight(.bold))
+        .foregroundStyle(.white)
+        .padding(.horizontal, 12)
+        .padding(.vertical, 9)
+        .background(tint, in: Capsule())
+        .buttonStyle(.plain)
+        .disabled(
+          text.wrappedValue.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+            || viewModel.isMutatingPoint)
+        .accessibilityLabel("\(kind.label) ekle")
+      }
+    }
+  }
+
+  private func addPoint(_ kind: RatingPointKind, text: Binding<String>) async {
+    if await viewModel.addPoint(kind: kind, text: text.wrappedValue) {
+      text.wrappedValue = ""
+      pointFocus = nil
     }
   }
 

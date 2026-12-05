@@ -12,6 +12,10 @@ public protocol CatalogProviding: Sendable {
   func updateDetail(
     id: UUID, status: LibraryStatus, rating: Double?, review: String?, accessToken: String
   ) async throws -> LibraryDetail
+  func addPoint(
+    id: UUID, kind: RatingPointKind, text: String, accessToken: String
+  ) async throws -> RatingPoint
+  func deletePoint(id: UUID, pointId: UUID, accessToken: String) async throws
   func add(
     provider: MetadataProvider, mediaType: MediaType, externalId: String,
     status: LibraryStatus?, accessToken: String
@@ -42,6 +46,11 @@ public struct CatalogClient: CatalogProviding {
     let status: LibraryStatus
     let rating: Double?
     let review: String?
+  }
+
+  private struct PointBody: Encodable {
+    let kind: RatingPointKind
+    let text: String
   }
 
   private let baseURL: URL
@@ -118,6 +127,27 @@ public struct CatalogClient: CatalogProviding {
     }
   }
 
+  public func addPoint(
+    id: UUID, kind: RatingPointKind, text: String, accessToken: String
+  ) async throws -> RatingPoint {
+    let body = try JSONEncoder().encode(PointBody(kind: kind, text: text))
+    let (data, _) = try await send(
+      url: baseURL.appending(path: "v1/library/\(id.uuidString)/points"),
+      method: "POST", body: body, accessToken: accessToken)
+    do {
+      return try JSONDecoder().decode(RatingPoint.self, from: data)
+    } catch {
+      throw CatalogError.server
+    }
+  }
+
+  public func deletePoint(id: UUID, pointId: UUID, accessToken: String) async throws {
+    _ = try await send(
+      url: baseURL.appending(
+        path: "v1/library/\(id.uuidString)/points/\(pointId.uuidString)"),
+      method: "DELETE", accessToken: accessToken)
+  }
+
   public func add(
     provider: MetadataProvider, mediaType: MediaType, externalId: String,
     status: LibraryStatus?, accessToken: String
@@ -187,7 +217,13 @@ public struct CatalogClient: CatalogProviding {
     case 401, 403:
       return .unauthorized
     case 409:
-      return problem?.code == "LIBRARY_ENTRY_EXISTS" ? .duplicate : .server
+      if problem?.code == "LIBRARY_ENTRY_EXISTS" {
+        return .duplicate
+      }
+      if problem?.code == "RATING_POINT_EXISTS" {
+        return .validation(problem?.detail ?? "Bu madde zaten ekli.")
+      }
+      return .server
     case 503:
       return .providerUnavailable
     case 400:

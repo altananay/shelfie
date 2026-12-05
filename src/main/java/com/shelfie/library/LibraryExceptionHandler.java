@@ -4,6 +4,8 @@ import com.shelfie.catalog.CatalogValidationException;
 import com.shelfie.catalog.ProviderException;
 import com.shelfie.catalog.ProviderNotFoundException;
 import com.shelfie.catalog.ProviderUnavailableException;
+import com.shelfie.ratings.RatingPointConflictException;
+import com.shelfie.ratings.RatingPointValidationException;
 import com.shelfie.ratings.RatingValidationException;
 import jakarta.validation.ConstraintViolationException;
 import org.springframework.http.HttpStatus;
@@ -36,6 +38,16 @@ public class LibraryExceptionHandler {
   @ExceptionHandler(RatingValidationException.class)
   public ResponseEntity<ProblemDetail> ratingValidation(RatingValidationException exception) {
     return problem(HttpStatus.BAD_REQUEST, "VALIDATION_FAILED", exception.getMessage());
+  }
+
+  @ExceptionHandler(RatingPointValidationException.class)
+  public ResponseEntity<ProblemDetail> pointValidation(RatingPointValidationException exception) {
+    return problem(HttpStatus.BAD_REQUEST, "VALIDATION_FAILED", exception.getMessage());
+  }
+
+  @ExceptionHandler(RatingPointConflictException.class)
+  public ResponseEntity<ProblemDetail> pointConflict(RatingPointConflictException exception) {
+    return problem(HttpStatus.CONFLICT, "RATING_POINT_EXISTS", exception.getMessage());
   }
 
   @ExceptionHandler(CatalogValidationException.class)
