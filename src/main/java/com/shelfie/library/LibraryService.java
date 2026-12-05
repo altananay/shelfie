@@ -83,18 +83,21 @@ public class LibraryService {
     CatalogType type = parseType(typeValue);
     LibraryStatus status = parseStatus(statusValue);
     LibrarySort sort = LibrarySort.from(sortValue);
+    boolean ratedFilter = rated != null;
     boolean ratedOnly = Boolean.TRUE.equals(rated);
 
-    if (ratedOnly || sort == LibrarySort.RATING) {
+    if (ratedFilter || sort == LibrarySort.RATING) {
       List<LibraryEntry> all = repository.listAll(userId, type, status);
       Map<UUID, Rating> ratingMap =
           ratings.findByEntryIds(all.stream().map(LibraryEntry::id).toList());
       List<LibraryEntry> filtered =
-          ratedOnly
+          ratedFilter
               ? all.stream()
-                  .filter(entry ->
-                      ratingMap.containsKey(entry.id())
-                          && ratingMap.get(entry.id()).score() != null)
+                  .filter(entry -> {
+                    Rating rating = ratingMap.get(entry.id());
+                    boolean hasScore = rating != null && rating.score() != null;
+                    return ratedOnly ? hasScore : !hasScore;
+                  })
                   .toList()
               : all;
       List<LibraryEntry> sorted = new ArrayList<>(filtered);
@@ -142,7 +145,9 @@ public class LibraryService {
 
   private static Comparator<LibraryEntry> order(LibrarySort sort, Map<UUID, Rating> ratingMap) {
     Comparator<LibraryEntry> added =
-        Comparator.comparing(LibraryEntry::addedAt).reversed().thenComparing(LibraryEntry::id);
+        Comparator.comparing(LibraryEntry::addedAt)
+            .reversed()
+            .thenComparing(LibraryEntry::id, Comparator.reverseOrder());
     if (sort != LibrarySort.RATING) {
       return added;
     }

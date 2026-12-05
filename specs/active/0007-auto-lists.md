@@ -1,6 +1,6 @@
 # Spec 0007 — Listeler: otomatik listeler
 
-- Status: Approved
+- Status: In progress
 - Owner: altananay
 - Created: 2026-12-06
 - Design: `docs/design/ios/06-listeler.png` (hub), `04-izlenecek-diziler.png` (liste detayı)
@@ -11,7 +11,7 @@ Kütüphane tek akışta büyüyor; kullanıcı **puanladıklarını** ve **izle
 kayıtlarını türe göre ayrı ekranlarda görmek istiyor. 06/04 tasarımları bu listeleri gösteriyor.
 
 ## Scope
-- Dördüncü sekme **Listeler** (Kütüphane/Ara/Listeler; En İyiler 0008).
+- Üçüncü sekme **Listeler** (Kütüphane/Ara/Listeler; En İyiler 0008).
 - **Puanladıklarım:** puanı olan kayıtların türe göre sayaçları ve listeleri.
 - **İzlenecekler:** durumu `planned` olan kayıtların türe göre sayaçları ve listeleri.
 - Otomatik liste detayı: başlık, alt başlık, satırlar, sayfalama, satır→mevcut detay, geri.
@@ -30,7 +30,7 @@ kayıtlarını türe göre ayrı ekranlarda görmek istiyor. 06/04 tasarımları
 - **R4 — Liste detayı:** başlık+alt başlık; satırlarda kapak/başlık/tür/yıl (ve puanlı listede
   puan); sayfalama; satır mevcut detaya gider; geri “Listeler”; boş/loading/error.
 - **R5 — API:** `GET /v1/lists/overview` `rated`/`planned` sayaçları; `GET /v1/library`
-  `rated=true|false` filtresi; sayfalama/total; auth; başka kullanıcı 401/404.
+  `rated=true` puanlı, `rated=false` puansız; ikisi de yoksa filtre yok; sayfalama/total; auth.
 - **R6 — Tutarlılık:** liste detayı canlı kütüphaneyi yansıtır; detayda puan/durum değişince
   geri dönüşte liste yeniden yüklenir; 0005/0006 akışları bozulmaz.
 - **R7 — UI:** 06 hub kartları, 04 liste; üç sekme; “+ Yeni liste”/“Özel Listelerim” yok;

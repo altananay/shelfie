@@ -29,7 +29,7 @@ kendi sırasına dizdiği ve listelediği kişisel bir katalogdur. Veri kullanı
 - **BR-2** — Puan 0–10 arasındadır ve 0,5 adımıyla verilir; veritabanında `numeric(3,1)` saklanır. Library entry başına tek puan vardır; yeni değer eskisinin üzerine yazar (last-write-wins).
 - **BR-3** — Puan ve yorum opsiyoneldir; ikisi de durumdan bağımsızdır ve birbirini gerektirmez.
 - **BR-4** — Durum `planned` · `in_progress` · `completed` · `dropped` değerlerinden biridir; mevcut UI dili Planlandı/Devam ediyor/Bitirdim/Bıraktım. Şema/API değişmez.
-- **BR-5** — Kütüphane varsayılan sırası `added_at DESC`, sonra `id`; kullanıcı `sort=rating` seçerse puan azalan, puanı olmayanlar sonda, eşitlikte yeni eklenen önce.
+- **BR-5** — Kütüphane varsayılan sırası `added_at DESC`, sonra `id`; kullanıcı `sort=rating` seçerse puan azalan, puanı olmayanlar sonda, eşitlikte yeni eklenen önce, sonra id azalan.
 - **BR-6** — Ranked list tek media type kabul eder; hedef boyutu 10, 25 veya 50'dir; üyeleri elle sıralanır.
 - **BR-7** — Collection türleri karıştırabilir, boyutu serbesttir; üyeleri elle sıralanır.
 - **BR-8** — Aynı eser aynı listeye en fazla bir kez girer; farklı listelerde bulunabilir.

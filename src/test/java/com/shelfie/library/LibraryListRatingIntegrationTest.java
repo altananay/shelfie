@@ -91,6 +91,40 @@ class LibraryListRatingIntegrationTest extends AuthIntegrationTestSupport {
   }
 
   @Test
+  void ratingTieUsesIdDescending() throws Exception {
+    TokenResponse tokens = setup();
+    UUID userId =
+        jdbc.queryForObject(
+            "SELECT id FROM users WHERE username = 'alice'",
+            (rs, rowNum) -> rs.getObject(1, UUID.class));
+    UUID first = seed(userId, "tie-a", "Tie A", "2026-01-01T00:00:00Z", 9.0);
+    UUID second = seed(userId, "tie-b", "Tie B", "2026-01-01T00:00:00Z", 9.0);
+    UUID expected = first.compareTo(second) > 0 ? first : second;
+
+    mockMvc
+        .perform(get("/v1/library?rated=true&sort=rating").header("Authorization", bearer(tokens)))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.items[0].id").value(expected.toString()));
+  }
+
+  @Test
+  void ratedFalseReturnsOnlyUnscoredEntries() throws Exception {
+    TokenResponse tokens = setup();
+    UUID userId =
+        jdbc.queryForObject(
+            "SELECT id FROM users WHERE username = 'alice'",
+            (rs, rowNum) -> rs.getObject(1, UUID.class));
+    seed(userId, "rated-false-high", "High", "2026-01-01T00:00:00Z", 9.0);
+    UUID unrated = seed(userId, "rated-false-none", "Unrated", "2026-01-02T00:00:00Z", null);
+
+    mockMvc
+        .perform(get("/v1/library?rated=false").header("Authorization", bearer(tokens)))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.total").value(1))
+        .andExpect(jsonPath("$.items[0].id").value(unrated.toString()));
+  }
+
+  @Test
   void rejectsAnUnknownSortValue() throws Exception {
     TokenResponse tokens = setup();
     mockMvc

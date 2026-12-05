@@ -26,6 +26,9 @@ class ListsIntegrationTest extends AuthIntegrationTestSupport {
     seed(userId, "t1", "tv", "planned", null);
     seed(userId, "t2", "tv", "planned", null);
     seed(userId, "b1", "book", "completed", 9.0);
+    UUID reviewOnly = seed(userId, "r1", "book", "completed", null);
+    jdbc.update(
+        "INSERT INTO ratings (library_entry_id, review) VALUES (?, 'Sadece yorum')", reviewOnly);
 
     mockMvc
         .perform(get("/v1/lists/overview").header("Authorization", bearer(tokens)))
