@@ -1,6 +1,6 @@
 # Spec 0006 — Detayda artı/eksiler
 
-- Status: In progress
+- Status: Shipped
 - Owner: altananay
 - Created: 2026-12-05
 - Design: `docs/design/ios/07-detay-arti-eksi.png` (artı/eksi); mevcut 03 detayı
@@ -39,16 +39,16 @@ güçlü/zayıf yanlarını hızlıca işaretleyemiyor. 07 tasarımı detay ekra
 - **R9 — Hata:** 400 doğrulama, 404 sahiplik/yok, 401 auth; kısmi yazım yok; Türkçe mesaj.
 
 ## Acceptance criteria (8–10)
-- [ ] AC-1 — Detay GET point’leri kind/sıra ile döner; UI iki bölümde gösterir.
-- [ ] AC-2 — Artı/eksi ekleme trim/≤200/boş/kind doğrulamasıyla anında çalışır; duplicate engellenir.
-- [ ] AC-3 — × silme 204; başka kullanıcı/entry point’i 404; UI’dan kaldırılır.
-- [ ] AC-4 — V6 tablo/CHECK/unique/cascade; migration testi.
-- [ ] AC-5 — Auth/ownership; tüm hatalar 400/401/404 ve Türkçe.
-- [ ] AC-6 — 0005 durum/puan/yorum Kaydet, clear ve sort regresyonsuz.
-- [ ] AC-7 — 07 UI: iki bölüm, inline ekleme, ×, boş/loading/error, klavye “Bitti”, kaynak etiketi yok.
-- [ ] AC-8 — iOS client/VM testleri; simülatörde ekle→görün→sil→kalıcı; telefon manuel.
-- [ ] AC-9 — VoiceOver/AX5/Dynamic Type kod düzeyinde; telefon turu B-11’de.
-- [ ] AC-10 — `scripts/check` yeşil; review/QA; docs/ADR; 0007/0008 kapsamı ayrı.
+- [x] AC-1 — Detay GET point’leri kind/sıra ile döner; UI iki bölümde gösterir.
+- [x] AC-2 — Artı/eksi ekleme trim/≤200/boş/kind doğrulamasıyla anında çalışır; duplicate engellenir.
+- [x] AC-3 — × silme 204; başka kullanıcı/entry point’i 404; UI’dan kaldırılır.
+- [x] AC-4 — V6 tablo/CHECK/unique/cascade; migration testi.
+- [x] AC-5 — Auth/ownership; 400/401/404/409 ve Türkçe. Gerçek ikinci hesap testi yok (tek hesap Info).
+- [x] AC-6 — 0005 durum/puan/yorum Kaydet, clear ve sort regresyonsuz.
+- [x] AC-7 — 07 UI: iki bölüm, inline ekleme, ×, boş/loading/error, klavye “Bitti”, kaynak etiketi yok.
+- [x] AC-8 — iOS client/VM testleri; simülatörde ekle→görün→sil→kalıcı; telefon manuel.
+- [x] AC-9 — VoiceOver/AX5/Dynamic Type kod düzeyinde; telefon turu **B-11**’de.
+- [x] AC-10 — `scripts/check` yeşil; review/QA; docs/ADR; 0007/0008 kapsamı ayrı.
 
 ## Decisions / assumptions
 - **D1 Anında CRUD:** 07’de Kaydet yok; maddeler ekle/sil ile anında kalıcı. Detayın mevcut Kaydet’i
