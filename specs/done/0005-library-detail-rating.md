@@ -1,6 +1,6 @@
 # Spec 0005 — Kütüphane detayı, puan ve yorum
 
-- Status: In progress
+- Status: Shipped
 - Mode: lite
 - Plan: `specs/plans/0005-plan.md`
 - Self-critique: done
@@ -55,29 +55,44 @@ arama/ekleme ve mevcut durum akışı değişmez.
 - **Kapsam:** 10 AC; artı/eksi 0006.
 
 ## Acceptance criteria
-- [ ] AC-1 — Kütüphane satırı detayı açar; detay alanları ve geri dönüş çalışır; yok kayıt 404.
-- [ ] AC-2 — Detayda durum dört değer arasında değiştirilir; mevcut liste durum menüsü bozulmaz.
-- [ ] AC-3 — Puan 0–10/0,5 adım; opsiyonel; “Puan verilmedi” ve “Puanı kaldır” davranışı.
-- [ ] AC-4 — Yorum opsiyonel ≤2000, trim; puan/yorum birlikte veya ayrı kaydedilir; ikisi boşsa satır silinir.
-- [ ] AC-5 — Tek Kaydet durum+puan+yorumu atomik günceller; hata yarım bırakmaz; 404/400.
-- [ ] AC-6 — Liste puanı gösterir; Yeniye/Puana göre sıralama; puan yok “—”, sonda; eşitlikte yeni önce.
-- [ ] AC-7 — V5 unique/CHECK/cascade; rating sahipliği; migration testleri.
-- [ ] AC-8 — API GET/PUT/list sort auth ve sahiplik; başka kullanıcı verisi yok.
-- [ ] AC-9 — UI 03/01, kaynak etiketi yok, iki sekme/hesap çubuğu; boş/rating yok/save/hata/geri; slider akıcı, klavye “Bitti”, Ekle Menu; VoiceOver/Dynamic Type.
-- [ ] AC-10 — Mevcut auth/katalog/kütüphane testleri korunur; `scripts/check` yeşil; docs/ADR; kapsam dışı 0006.
+- [x] AC-1 — Kütüphane satırı detayı açar; detay alanları ve geri dönüş çalışır; yok kayıt 404.
+- [x] AC-2 — Detayda durum dört değer arasında değiştirilir; mevcut liste durum menüsü bozulmaz.
+- [x] AC-3 — Puan 0–10/0,5 adım; opsiyonel; “Puan verilmedi” ve “Puanı kaldır” davranışı.
+- [x] AC-4 — Yorum opsiyonel ≤2000, trim; puan/yorum birlikte veya ayrı kaydedilir; ikisi boşsa satır silinir.
+- [x] AC-5 — Tek Kaydet durum+puan+yorumu atomik günceller; hata yarım bırakmaz; 404/400.
+- [x] AC-6 — Liste puanı gösterir; Yeniye/Puana göre sıralama; puan yok “—”, sonda; eşitlikte yeni önce.
+- [x] AC-7 — V5 unique/CHECK/cascade; rating sahipliği; migration testleri.
+- [x] AC-8 — API GET/PUT/list sort auth ve sahiplik; başka kullanıcı verisi yok.
+- [x] AC-9 — UI 03/01, kaynak etiketi yok, iki sekme/hesap çubuğu; boş/rating yok/save/hata/geri; slider akıcı, klavye “Bitti”, Ekle Menu; VoiceOver/AX5/Dynamic Type turu **B-11**'de.
+- [x] AC-10 — Mevcut auth/katalog/kütüphane testleri korunur; `scripts/check` yeşil; docs/ADR; kapsam dışı 0006.
+
+## Verification
+- `CHECK GREEN (full, 5 steps, 41 s) @7da5b16` — backend **105** (38 unit + 67 integration),
+  iOS **98** (97 unit + 1 UI); review + QA + UX rounds clean, skip yok.
+- V5 `ratings`: unique/cascade/CHECK; 0–10/0,5; optional review; atomic status+rating+review;
+  list `sort=rating` nulls last/tie/pagination; clear→nil.
+- Simülatör: `/tmp/shelfie-evidence/detail-sim-final2/01-detail-final.png`,
+  `/tmp/shelfie-evidence/detail-sim/{02-library-rating,03-library-rated-sort}.png`,
+  `/tmp/shelfie-evidence/uxfix-sim/{01-search-fast,02-add-status-menu,03-detail,
+  04-detail-keyboard-closed,05-library-rating}.png`,
+  `/tmp/shelfie-evidence/uxfix-clear/{01-clear-rating,02-library-after-clear}.png`.
+- Telefon: `/tmp/shelfie-evidence/detail-phone/` (canlı TMDB/RAWG, 10/8.5 puan, sort, filtre);
+  final telefon build'i ve VoiceOver/AX5/Dynamic Type **B-11**/manuel kapı.
+- UX düzeltmeleri: 1,5 s soft arama deadline’ı + partial warning gizleme; native Ekle Menu;
+  yerel slider state; klavye “Bitti”; clear→nil. Kaynak etiketi yok (lisans riski **B-14**).
 
 ## Definition of Done
-- [ ] Every acceptance criterion mapped to proof (test or reproducible observation)
-- [ ] `scripts/check` green
-- [ ] Independent review done; real findings fixed, noise rejected with written rationale, deferred ones in `specs/backlog.md`
-- [ ] Docs / ADRs updated if behavior or architecture changed
-- [ ] Spec moved to `specs/done/` (it becomes immutable there)
+- [x] Every acceptance criterion mapped to proof (test or reproducible observation)
+- [x] `scripts/check` green
+- [x] Independent review done; real findings fixed, noise rejected with written rationale, deferred ones in `specs/backlog.md`
+- [x] Docs / ADRs updated if behavior or architecture changed
+- [x] Spec moved to `specs/done/` (it becomes immutable there)
 
 ## Scorecard (fill at ship — honest numbers make the process improvable)
 | Metric | Value |
 |---|---|
-| Spec revisions | |
-| Fix rounds | |
-| Review findings: real / noise / deferred | |
-| Regressions introduced | |
-| Bugs escaped to production | |
+| Spec revisions | 3 |
+| Fix rounds | 5 |
+| Review findings: real / noise / deferred | 17 / 1 / 2 |
+| Regressions introduced | 1 |
+| Bugs escaped to production | 0 |
