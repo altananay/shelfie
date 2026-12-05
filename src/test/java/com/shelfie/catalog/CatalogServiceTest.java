@@ -38,6 +38,25 @@ class CatalogServiceTest {
   }
 
   @Test
+  void returnsFastProviderResultsAtTheSoftDeadline() {
+    CatalogService service =
+        new CatalogService(
+            List.of(
+                new FakeProvider(Provider.TMDB, Set.of(CatalogType.MOVIE), "The Matrix", false),
+                new SlowProvider()),
+            repository,
+            clock);
+
+    long started = System.nanoTime();
+    CatalogSearchResult result = service.search("dune", null, 20);
+    long elapsedMillis = (System.nanoTime() - started) / 1_000_000;
+
+    assertThat(result.items()).extracting(CatalogItem::title).contains("The Matrix");
+    assertThat(result.warnings()).isNotEmpty();
+    assertThat(elapsedMillis).isLessThan(3_000);
+  }
+
+  @Test
   void failsWhenEveryProviderFails() {
     CatalogService service =
         new CatalogService(
@@ -151,6 +170,33 @@ class CatalogServiceTest {
     @Override
     public ProviderDetails details(CatalogType ignored, String externalId) {
       return new ProviderDetails(item, "{\"title\":\"Dune\"}");
+    }
+  }
+
+  private static final class SlowProvider implements CatalogProvider {
+    @Override
+    public Provider provider() {
+      return Provider.OPEN_LIBRARY;
+    }
+
+    @Override
+    public Set<CatalogType> supportedTypes() {
+      return Set.of(CatalogType.BOOK);
+    }
+
+    @Override
+    public List<CatalogItem> search(String query, CatalogType type, int limit) {
+      try {
+        Thread.sleep(5_000);
+      } catch (InterruptedException exception) {
+        Thread.currentThread().interrupt();
+      }
+      return List.of();
+    }
+
+    @Override
+    public ProviderDetails details(CatalogType type, String externalId) {
+      throw new ProviderException("not expected");
     }
   }
 

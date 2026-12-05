@@ -89,6 +89,18 @@ public struct SearchResponse: Codable, Sendable {
   }
 }
 
+public enum LibrarySort: String, CaseIterable, Sendable {
+  case added
+  case rating
+
+  public var label: String {
+    switch self {
+    case .added: "Yeniye göre"
+    case .rating: "Puana göre"
+    }
+  }
+}
+
 public struct LibraryItem: Codable, Identifiable, Sendable, Equatable {
   public let id: UUID
   public let provider: MetadataProvider
@@ -98,6 +110,7 @@ public struct LibraryItem: Codable, Identifiable, Sendable, Equatable {
   public let year: Int?
   public let creator: String?
   public let coverUrl: String?
+  public let rating: Double?
   public let status: LibraryStatus
   public let addedAt: String
   public let updatedAt: String
@@ -111,6 +124,7 @@ public struct LibraryItem: Codable, Identifiable, Sendable, Equatable {
     year: Int?,
     creator: String?,
     coverUrl: String?,
+    rating: Double?,
     status: LibraryStatus,
     addedAt: String,
     updatedAt: String
@@ -123,6 +137,53 @@ public struct LibraryItem: Codable, Identifiable, Sendable, Equatable {
     self.year = year
     self.creator = creator
     self.coverUrl = coverUrl
+    self.rating = rating
+    self.status = status
+    self.addedAt = addedAt
+    self.updatedAt = updatedAt
+  }
+}
+
+public struct LibraryDetail: Codable, Identifiable, Sendable, Equatable {
+  public let id: UUID
+  public let provider: MetadataProvider
+  public let mediaType: MediaType
+  public let externalId: String
+  public let title: String
+  public let year: Int?
+  public let creator: String?
+  public let coverUrl: String?
+  public let rating: Double?
+  public let review: String?
+  public let status: LibraryStatus
+  public let addedAt: String
+  public let updatedAt: String
+
+  public init(
+    id: UUID,
+    provider: MetadataProvider,
+    mediaType: MediaType,
+    externalId: String,
+    title: String,
+    year: Int?,
+    creator: String?,
+    coverUrl: String?,
+    rating: Double?,
+    review: String?,
+    status: LibraryStatus,
+    addedAt: String,
+    updatedAt: String
+  ) {
+    self.id = id
+    self.provider = provider
+    self.mediaType = mediaType
+    self.externalId = externalId
+    self.title = title
+    self.year = year
+    self.creator = creator
+    self.coverUrl = coverUrl
+    self.rating = rating
+    self.review = review
     self.status = status
     self.addedAt = addedAt
     self.updatedAt = updatedAt

@@ -18,7 +18,7 @@ ve tek puan kuralı senkron ve deterministik kalmalıdır.
 | `accounts` | Yerel hesap, parola doğrulaması, oturumlar, token üretimi/iptali, hesap silme | `users`, `sessions`; JWT üretimi |
 | `catalog` | TMDB/Open Library/RAWG arama/çözme, normalize eser snapshot'ı | `catalog_entries`, provider adapters |
 | `library` | Kullanıcı-eser kaydı, durum, arama kompozisyonu, ekleme/listeleme | `library_entries`; `catalog`'a bağımlı |
-| `ratings` | Puan ve yorum | `ratings` |
+| `ratings` | Puan/yorum; entry başına tek, 0,5 adım | `ratings`; `library` tarafından kompoze edilir |
 | `lists` | Ranked/collection listeler, sıralama | `lists`, `list_items` |
 | `shared` | Ortak tipler/altyapı: kimlik tipleri, `MediaType`, `Clock`, hata kodları, DB parametreleri | `parameters` |
 

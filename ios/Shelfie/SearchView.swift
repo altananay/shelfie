@@ -18,7 +18,7 @@ struct SearchView: View {
         searchField
         typeChips
 
-        if !viewModel.warnings.isEmpty {
+        if viewModel.items.isEmpty && !viewModel.warnings.isEmpty {
           ForEach(viewModel.warnings, id: \.self) { warning in
             Text(warning)
               .font(AuthTheme.small)
@@ -175,8 +175,10 @@ struct SearchRow: View {
       .accessibilityElement(children: .combine)
       .accessibilityLabel("\(item.title), \(metadata)")
 
-      Button {
-        onAdd(nil)
+      Menu {
+        ForEach(LibraryStatus.allCases, id: \.self) { status in
+          Button(status.label) { onAdd(status) }
+        }
       } label: {
         Group {
           if isAdding {
@@ -187,15 +189,13 @@ struct SearchRow: View {
           }
         }
         .frame(minWidth: 76, minHeight: 38)
+      } primaryAction: {
+        onAdd(nil)
       }
+      .menuIndicator(.hidden)
       .buttonStyle(.plain)
       .foregroundStyle(item.inLibrary ? AuthTheme.secondary : .white)
       .background(item.inLibrary ? AuthTheme.divider : AuthTheme.accent, in: Capsule())
-      .contextMenu {
-        ForEach(LibraryStatus.allCases, id: \.self) { status in
-          Button(status.label) { onAdd(status) }
-        }
-      }
       .disabled(item.inLibrary || isAdding)
       .accessibilityLabel(item.inLibrary ? "Kütüphanede" : "Kütüphaneye ekle")
       .accessibilityHint(

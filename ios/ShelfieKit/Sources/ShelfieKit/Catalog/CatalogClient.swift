@@ -5,8 +5,13 @@ public protocol CatalogProviding: Sendable {
     query: String, type: MediaType?, limit: Int, accessToken: String
   ) async throws -> SearchResponse
   func library(
-    type: MediaType?, status: LibraryStatus?, offset: Int, limit: Int, accessToken: String
+    type: MediaType?, status: LibraryStatus?, sort: LibrarySort, offset: Int, limit: Int,
+    accessToken: String
   ) async throws -> LibraryListResponse
+  func libraryDetail(id: UUID, accessToken: String) async throws -> LibraryDetail
+  func updateDetail(
+    id: UUID, status: LibraryStatus, rating: Double?, review: String?, accessToken: String
+  ) async throws -> LibraryDetail
   func add(
     provider: MetadataProvider, mediaType: MediaType, externalId: String,
     status: LibraryStatus?, accessToken: String
@@ -31,6 +36,12 @@ public struct CatalogClient: CatalogProviding {
 
   private struct StatusBody: Encodable {
     let status: LibraryStatus
+  }
+
+  private struct DetailBody: Encodable {
+    let status: LibraryStatus
+    let rating: Double?
+    let review: String?
   }
 
   private let baseURL: URL
@@ -60,14 +71,15 @@ public struct CatalogClient: CatalogProviding {
   }
 
   public func library(
-    type: MediaType?, status: LibraryStatus?, offset: Int = 0, limit: Int = 50,
-    accessToken: String
+    type: MediaType?, status: LibraryStatus?, sort: LibrarySort = .added, offset: Int = 0,
+    limit: Int = 50, accessToken: String
   ) async throws -> LibraryListResponse {
     var components = URLComponents(
       url: baseURL.appending(path: "v1/library"), resolvingAgainstBaseURL: false)!
     var items = [
       URLQueryItem(name: "offset", value: String(offset)),
       URLQueryItem(name: "limit", value: String(limit)),
+      URLQueryItem(name: "sort", value: sort.rawValue),
     ]
     if let type { items.append(URLQueryItem(name: "type", value: type.rawValue)) }
     if let status { items.append(URLQueryItem(name: "status", value: status.rawValue)) }
@@ -75,6 +87,32 @@ public struct CatalogClient: CatalogProviding {
     let (data, _) = try await send(url: components.url!, accessToken: accessToken)
     do {
       return try JSONDecoder().decode(LibraryListResponse.self, from: data)
+    } catch {
+      throw CatalogError.server
+    }
+  }
+
+  public func libraryDetail(id: UUID, accessToken: String) async throws -> LibraryDetail {
+    let (data, _) = try await send(
+      url: baseURL.appending(path: "v1/library/\(id.uuidString)"),
+      accessToken: accessToken)
+    do {
+      return try JSONDecoder().decode(LibraryDetail.self, from: data)
+    } catch {
+      throw CatalogError.server
+    }
+  }
+
+  public func updateDetail(
+    id: UUID, status: LibraryStatus, rating: Double?, review: String?, accessToken: String
+  ) async throws -> LibraryDetail {
+    let body = try JSONEncoder().encode(
+      DetailBody(status: status, rating: rating, review: review))
+    let (data, _) = try await send(
+      url: baseURL.appending(path: "v1/library/\(id.uuidString)"),
+      method: "PUT", body: body, accessToken: accessToken)
+    do {
+      return try JSONDecoder().decode(LibraryDetail.self, from: data)
     } catch {
       throw CatalogError.server
     }

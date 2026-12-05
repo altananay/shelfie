@@ -9,10 +9,10 @@ kendi sırasına dizdiği ve listelediği kişisel bir katalogdur. Veri kullanı
 |---|---|
 | Eser (item) | Film, dizi, kitap veya oyun. |
 | Media type | `film` · `series` · `book` · `game`. Şemada dört değer; ekran etiketleri iOS'ta türe göre çevrilir. |
-| Catalog entry | Dış sağlayıcıdaki eserin bizdeki kimliği: (`source`, `external_id`) + metadata snapshot'ı. |
+| Catalog entry | Dış sağlayıcıdaki eserin bizdeki kimliği: (`provider`, `media_type`, `external_id`) + metadata snapshot'ı. |
 | Library entry | Kullanıcının kütüphanesindeki eser: catalog entry + durum + puan + yorum. |
-| Durum (status) | `planned` · `in_progress` · `finished` · `dropped`. |
-| Puan (rating) | 0–10 arası, 0,1 adımlı değer; veritabanında 0..100 tamsayı. |
+| Durum (status) | `planned` · `in_progress` · `completed` · `dropped`. |
+| Puan (rating) | 0–10 arası, 0,5 adımlı değer; veritabanında `numeric(3,1)`; library entry başına tek. |
 | Yorum (review) | Opsiyonel düz metin; puanla veya tek başına. |
 | Ranked list | "En İyiler" listesi: tek tür, sabit hedef boyut, elle sıralı. |
 | Collection | "Özel liste": tür serbest, boyut serbest, elle sıralı. |
@@ -23,11 +23,11 @@ kendi sırasına dizdiği ve listelediği kişisel bir katalogdur. Veri kullanı
 | Face ID kilidi | Cihazdaki refresh'i `biometryCurrentSet` Keychain ile açan biyometrik kapı; ilk giriş parolalıdır. |
 
 ## Rules
-- **BR-1** — Bir eser bir kullanıcının kütüphanesine en fazla bir kez girer; kimlik `(user_id, source, external_id)` üçlüsüdür.
-- **BR-2** — Puan 0–10 arasındadır ve 0,1 adımıyla verilir; veritabanında 0..100 tamsayı saklanır. Kayıt başına tek puan vardır; yeni değer eskisinin üzerine yazar.
+- **BR-1** — Bir eser bir kullanıcının kütüphanesine en fazla bir kez girer; katalog kimliği `(provider, media_type, external_id)`, kütüphane tekilliği `(user_id, catalog_id)`dir.
+- **BR-2** — Puan 0–10 arasındadır ve 0,5 adımıyla verilir; veritabanında `numeric(3,1)` saklanır. Library entry başına tek puan vardır; yeni değer eskisinin üzerine yazar (last-write-wins).
 - **BR-3** — Puan ve yorum opsiyoneldir; ikisi de durumdan bağımsızdır ve birbirini gerektirmez.
-- **BR-4** — Durum dört değerden biridir; ekran etiketi türe göre değişir (dizi: İzliyorum, kitap: Okuyorum, oyun: Oynuyorum), şema ve API değişmez.
-- **BR-5** — Kütüphane varsayılan sırası: puan azalan, puanı olmayanlar sonda; eşitlikte `created_at` artan, sonra `id`.
+- **BR-4** — Durum `planned` · `in_progress` · `completed` · `dropped` değerlerinden biridir; mevcut UI dili Planlandı/Devam ediyor/Bitirdim/Bıraktım. Şema/API değişmez.
+- **BR-5** — Kütüphane varsayılan sırası `added_at DESC`, sonra `id`; kullanıcı `sort=rating` seçerse puan azalan, puanı olmayanlar sonda, eşitlikte yeni eklenen önce.
 - **BR-6** — Ranked list tek media type kabul eder; hedef boyutu 10, 25 veya 50'dir; üyeleri elle sıralanır.
 - **BR-7** — Collection türleri karıştırabilir, boyutu serbesttir; üyeleri elle sıralanır.
 - **BR-8** — Aynı eser aynı listeye en fazla bir kez girer; farklı listelerde bulunabilir.

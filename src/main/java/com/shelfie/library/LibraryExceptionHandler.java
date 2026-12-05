@@ -4,6 +4,7 @@ import com.shelfie.catalog.CatalogValidationException;
 import com.shelfie.catalog.ProviderException;
 import com.shelfie.catalog.ProviderNotFoundException;
 import com.shelfie.catalog.ProviderUnavailableException;
+import com.shelfie.ratings.RatingValidationException;
 import jakarta.validation.ConstraintViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
@@ -30,6 +31,11 @@ public class LibraryExceptionHandler {
   public ResponseEntity<ProblemDetail> providerFailure(ProviderException exception) {
     return problem(
         HttpStatus.SERVICE_UNAVAILABLE, "PROVIDER_UNAVAILABLE", "Sağlayıcıya ulaşılamadı.");
+  }
+
+  @ExceptionHandler(RatingValidationException.class)
+  public ResponseEntity<ProblemDetail> ratingValidation(RatingValidationException exception) {
+    return problem(HttpStatus.BAD_REQUEST, "VALIDATION_FAILED", exception.getMessage());
   }
 
   @ExceptionHandler(CatalogValidationException.class)

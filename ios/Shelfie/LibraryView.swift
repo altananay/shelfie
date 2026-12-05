@@ -5,40 +5,73 @@ struct LibraryView: View {
   let viewModel: LibraryViewModel
   let onSearch: () -> Void
 
+  @State private var path: [UUID] = []
+
   var body: some View {
-    ScrollView {
-      VStack(alignment: .leading, spacing: 18) {
-        Text("Kütüphane")
-          .font(AuthTheme.title)
-          .foregroundStyle(AuthTheme.ink)
-          .padding(.top, 18)
+    NavigationStack(path: $path) {
+      ScrollView {
+        VStack(alignment: .leading, spacing: 18) {
+          Text("Kütüphane")
+            .font(AuthTheme.title)
+            .foregroundStyle(AuthTheme.ink)
+            .padding(.top, 18)
 
-        filterChips
+          filterChips
 
-        HStack {
-          Text("\(viewModel.total) kayıt")
-            .font(AuthTheme.small)
-            .foregroundStyle(AuthTheme.secondary)
-          Spacer()
-          statusMenu
+          HStack(spacing: 8) {
+            Text("\(viewModel.total) kayıt")
+              .font(AuthTheme.small)
+              .foregroundStyle(AuthTheme.secondary)
+            Spacer()
+            sortMenu
+            statusMenu
+          }
+
+          content
         }
-
-        content
+        .padding(.horizontal, 20)
+        .padding(.bottom, 24)
+        .frame(maxWidth: .infinity, alignment: .leading)
       }
-      .padding(.horizontal, 20)
-      .padding(.bottom, 24)
-      .frame(maxWidth: .infinity, alignment: .leading)
+      .scrollIndicators(.hidden)
+      .background(AuthTheme.background.ignoresSafeArea())
+      .refreshable { await viewModel.load() }
+      .task { await viewModel.load() }
+      .onChange(of: viewModel.typeFilter) { _, _ in
+        Task { await viewModel.load() }
+      }
+      .onChange(of: viewModel.statusFilter) { _, _ in
+        Task { await viewModel.load() }
+      }
+      .onChange(of: viewModel.sort) { _, _ in
+        Task { await viewModel.load() }
+      }
+      .navigationDestination(for: UUID.self) { entryID in
+        LibraryDetailView(viewModel: viewModel.makeDetailViewModel(entryID: entryID)) {
+          await viewModel.load()
+        }
+      }
     }
-    .scrollIndicators(.hidden)
-    .background(AuthTheme.background.ignoresSafeArea())
-    .refreshable { await viewModel.load() }
-    .task { await viewModel.load() }
-    .onChange(of: viewModel.typeFilter) { _, _ in
-      Task { await viewModel.load() }
+  }
+
+  private var sortMenu: some View {
+    Menu {
+      ForEach(LibrarySort.allCases, id: \.self) { sort in
+        Button(sort.label) { viewModel.sort = sort }
+      }
+    } label: {
+      HStack(spacing: 4) {
+        Text(viewModel.sort.label)
+        Image(systemName: "arrow.up.arrow.down")
+          .font(.caption2)
+      }
+      .font(.subheadline.weight(.semibold))
+      .foregroundStyle(AuthTheme.ink)
+      .padding(.horizontal, 10)
+      .padding(.vertical, 8)
+      .background(AuthTheme.field, in: Capsule())
     }
-    .onChange(of: viewModel.statusFilter) { _, _ in
-      Task { await viewModel.load() }
-    }
+    .accessibilityLabel("Sıralama")
   }
 
   private var filterChips: some View {
@@ -112,7 +145,7 @@ struct LibraryView: View {
     } else {
       LazyVStack(spacing: 10) {
         ForEach(viewModel.items) { item in
-          LibraryRow(item: item) { status in
+          LibraryRow(item: item, onOpen: { path.append(item.id) }) { status in
             Task { await viewModel.updateStatus(item, to: status) }
           }
         }
@@ -154,6 +187,7 @@ struct LibraryView: View {
 
 struct LibraryRow: View {
   let item: ShelfieKit.LibraryItem
+  let onOpen: () -> Void
   let onStatus: (LibraryStatus) -> Void
 
   var body: some View {
@@ -172,34 +206,63 @@ struct LibraryRow: View {
             .lineLimit(2)
         }
 
-        Spacer(minLength: 0)
+        Spacer(minLength: 4)
+        ratingView
       }
+      .contentShape(Rectangle())
+      .onTapGesture(perform: onOpen)
       .accessibilityElement(children: .combine)
-      .accessibilityLabel("\(item.title), \(metadata)")
+      .accessibilityLabel("\(item.title), \(metadata), \(ratingAccessibility)")
+      .accessibilityAddTraits(.isButton)
+      .accessibilityHint("Ayrıntıları açar")
+      .accessibilityAction { onOpen() }
 
-      Menu {
-        ForEach(LibraryStatus.allCases, id: \.self) { status in
-          Button(status.label) { onStatus(status) }
-        }
-      } label: {
-        HStack(spacing: 4) {
-          Text(item.status.label)
-          Image(systemName: "chevron.down")
-            .font(.caption2)
-        }
-        .font(.caption.weight(.semibold))
-        .foregroundStyle(AuthTheme.ink)
-        .padding(.horizontal, 10)
-        .padding(.vertical, 6)
-        .background(AuthTheme.field, in: Capsule())
-        .overlay {
-          Capsule().stroke(AuthTheme.border, lineWidth: 1)
-        }
-      }
-      .accessibilityLabel("Durum: \(item.status.label)")
+      statusMenu
     }
     .padding(10)
     .background(AuthTheme.field, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+  }
+
+  private var statusMenu: some View {
+    Menu {
+      ForEach(LibraryStatus.allCases, id: \.self) { status in
+        Button(status.label) { onStatus(status) }
+      }
+    } label: {
+      HStack(spacing: 4) {
+        Text(item.status.label)
+        Image(systemName: "chevron.down")
+          .font(.caption2)
+      }
+      .font(.caption.weight(.semibold))
+      .foregroundStyle(AuthTheme.ink)
+      .padding(.horizontal, 10)
+      .padding(.vertical, 6)
+      .background(AuthTheme.field, in: Capsule())
+      .overlay {
+        Capsule().stroke(AuthTheme.border, lineWidth: 1)
+      }
+    }
+    .accessibilityLabel("Durum: \(item.status.label)")
+  }
+
+  private var ratingView: some View {
+    Group {
+      if let rating = item.rating {
+        Text(String(format: "%.1f", rating))
+          .font(.headline)
+          .foregroundStyle(AuthTheme.accent)
+      } else {
+        Text("—")
+          .font(.subheadline)
+          .foregroundStyle(AuthTheme.secondary)
+      }
+    }
+    .accessibilityHidden(true)
+  }
+
+  private var ratingAccessibility: String {
+    item.rating.map { "Puan \(String(format: "%.1f", $0))" } ?? "Puan verilmedi"
   }
 
   private var metadata: String {

@@ -1,8 +1,10 @@
 package com.shelfie.library;
 
 import com.shelfie.library.LibraryDtos.AddRequest;
+import com.shelfie.library.LibraryDtos.LibraryDetail;
 import com.shelfie.library.LibraryDtos.LibraryItem;
 import com.shelfie.library.LibraryDtos.LibraryListResponse;
+import com.shelfie.library.LibraryDtos.UpdateDetailRequest;
 import com.shelfie.library.LibraryDtos.UpdateStatusRequest;
 import jakarta.validation.Valid;
 import java.util.UUID;
@@ -14,6 +16,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -41,9 +44,24 @@ public class LibraryController {
       @AuthenticationPrincipal Jwt jwt,
       @RequestParam(required = false) String type,
       @RequestParam(required = false) String status,
+      @RequestParam(defaultValue = "added") String sort,
       @RequestParam(defaultValue = "0") int offset,
       @RequestParam(defaultValue = "50") int limit) {
-    return libraryService.list(LibraryService.userId(jwt), type, status, offset, limit);
+    return libraryService.list(LibraryService.userId(jwt), type, status, sort, offset, limit);
+  }
+
+  @GetMapping("/{id}")
+  public LibraryDetail detail(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID id) {
+    return libraryService.detail(LibraryService.userId(jwt), id);
+  }
+
+  @PutMapping("/{id}")
+  public LibraryDetail updateDetail(
+      @AuthenticationPrincipal Jwt jwt,
+      @PathVariable UUID id,
+      @Valid @RequestBody UpdateDetailRequest request) {
+    return libraryService.updateDetail(
+        LibraryService.userId(jwt), id, request.status(), request.rating(), request.review());
   }
 
   @PatchMapping("/{id}")

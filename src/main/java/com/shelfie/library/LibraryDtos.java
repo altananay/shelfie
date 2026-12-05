@@ -42,9 +42,32 @@ public final class LibraryDtos {
       Integer year,
       String creator,
       String coverUrl,
+      java.math.BigDecimal rating,
       LibraryStatus status,
       Instant addedAt,
       Instant updatedAt) {}
+
+  public record LibraryDetail(
+      UUID id,
+      Provider provider,
+      CatalogType mediaType,
+      String externalId,
+      String title,
+      Integer year,
+      String creator,
+      String coverUrl,
+      java.math.BigDecimal rating,
+      String review,
+      LibraryStatus status,
+      Instant addedAt,
+      Instant updatedAt) {}
+
+  public record UpdateDetailRequest(
+      @NotNull LibraryStatus status,
+      @jakarta.validation.constraints.DecimalMin("0.0")
+          @jakarta.validation.constraints.DecimalMax("10.0")
+          java.math.BigDecimal rating,
+      @Size(max = 2000) String review) {}
 
   public record LibraryListResponse(List<LibraryItem> items, int offset, int limit, long total) {}
 }
