@@ -2,6 +2,7 @@ package com.shelfie.library;
 
 import com.shelfie.catalog.CatalogType;
 import com.shelfie.catalog.Provider;
+import com.shelfie.ratings.RatingPointKind;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
@@ -58,9 +59,14 @@ public final class LibraryDtos {
       String coverUrl,
       java.math.BigDecimal rating,
       String review,
+      List<LibraryPoint> points,
       LibraryStatus status,
       Instant addedAt,
       Instant updatedAt) {}
+
+  public record LibraryPoint(UUID id, RatingPointKind kind, String text, Instant createdAt) {}
+
+  public record AddPointRequest(@NotNull RatingPointKind kind, @NotBlank String text) {}
 
   public record UpdateDetailRequest(
       @NotNull LibraryStatus status,

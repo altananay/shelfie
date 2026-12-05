@@ -9,9 +9,13 @@ import com.shelfie.library.LibraryDtos.AddRequest;
 import com.shelfie.library.LibraryDtos.LibraryDetail;
 import com.shelfie.library.LibraryDtos.LibraryItem;
 import com.shelfie.library.LibraryDtos.LibraryListResponse;
+import com.shelfie.library.LibraryDtos.LibraryPoint;
 import com.shelfie.library.LibraryDtos.SearchItem;
 import com.shelfie.library.LibraryDtos.SearchResponse;
 import com.shelfie.ratings.Rating;
+import com.shelfie.ratings.RatingPoint;
+import com.shelfie.ratings.RatingPointKind;
+import com.shelfie.ratings.RatingPointService;
 import com.shelfie.ratings.RatingService;
 import java.math.BigDecimal;
 import java.util.Comparator;
@@ -29,18 +33,21 @@ public class LibraryService {
   private final LibraryWriter writer;
   private final LibraryDetailWriter detailWriter;
   private final RatingService ratings;
+  private final RatingPointService points;
 
   public LibraryService(
       CatalogService catalog,
       LibraryRepository repository,
       LibraryWriter writer,
       LibraryDetailWriter detailWriter,
-      RatingService ratings) {
+      RatingService ratings,
+      RatingPointService points) {
     this.catalog = catalog;
     this.repository = repository;
     this.writer = writer;
     this.detailWriter = detailWriter;
     this.ratings = ratings;
+    this.points = points;
   }
 
   public LibraryItem add(UUID userId, AddRequest request) {
@@ -102,13 +109,27 @@ public class LibraryService {
     LibraryEntry entry =
         repository.findById(userId, entryId).orElseThrow(LibraryNotFoundException::new);
     Rating rating = ratings.find(entryId).orElse(null);
-    return toDetail(entry, rating);
+    List<LibraryPoint> pointList =
+        points.findByEntryId(entryId).stream().map(LibraryService::toPoint).toList();
+    return toDetail(entry, rating, pointList);
   }
 
   public LibraryDetail updateDetail(
       UUID userId, UUID entryId, LibraryStatus status, BigDecimal rating, String review) {
     detailWriter.update(userId, entryId, status, rating, review);
     return detail(userId, entryId);
+  }
+
+  public LibraryPoint addPoint(UUID userId, UUID entryId, RatingPointKind kind, String text) {
+    repository.findById(userId, entryId).orElseThrow(LibraryNotFoundException::new);
+    return toPoint(points.add(entryId, kind, text));
+  }
+
+  public void deletePoint(UUID userId, UUID entryId, UUID pointId) {
+    repository.findById(userId, entryId).orElseThrow(LibraryNotFoundException::new);
+    if (!points.delete(entryId, pointId)) {
+      throw new LibraryNotFoundException();
+    }
   }
 
   public LibraryItem updateStatus(UUID userId, UUID entryId, LibraryStatus status) {
@@ -172,7 +193,11 @@ public class LibraryService {
         entry.updatedAt());
   }
 
-  static LibraryDetail toDetail(LibraryEntry entry, Rating rating) {
+  static LibraryPoint toPoint(RatingPoint point) {
+    return new LibraryPoint(point.id(), point.kind(), point.text(), point.createdAt());
+  }
+
+  static LibraryDetail toDetail(LibraryEntry entry, Rating rating, List<LibraryPoint> points) {
     CatalogItem item = entry.item();
     return new LibraryDetail(
         entry.id(),
@@ -185,6 +210,7 @@ public class LibraryService {
         item.coverUrl(),
         rating == null ? null : rating.score(),
         rating == null ? null : rating.review(),
+        points,
         entry.status(),
         entry.addedAt(),
         entry.updatedAt());

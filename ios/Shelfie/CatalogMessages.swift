@@ -12,6 +12,8 @@ extension CatalogError {
       return "Katalog sağlayıcısına ulaşılamıyor."
     case .validation(let detail):
       return detail
+    case .notFound:
+      return "Kayıt bulunamadı."
     case .unreachable:
       return "Sunucuya ulaşılamıyor. Mac'te backend çalışıyor mu?"
     case .server:

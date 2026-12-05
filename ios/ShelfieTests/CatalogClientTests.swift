@@ -63,7 +63,7 @@ struct CatalogClientTests {
           {"id":"00000000-0000-0000-0000-000000000603","provider":"tmdb",
           "mediaType":"movie","externalId":"603","title":"The Matrix","year":1999,
           "creator":"Lana Wachowski","coverUrl":null,"rating":8.5,"review":"Çok iyi",
-          "status":"completed","addedAt":"2026-01-01T00:00:00Z",
+          "points":[],"status":"completed","addedAt":"2026-01-01T00:00:00Z",
           "updatedAt":"2026-01-01T00:00:00Z"}
           """)
     }
@@ -85,7 +85,7 @@ struct CatalogClientTests {
           {"id":"00000000-0000-0000-0000-000000000603","provider":"tmdb",
           "mediaType":"movie","externalId":"603","title":"The Matrix","year":1999,
           "creator":null,"coverUrl":null,"rating":9.0,"review":"Harika",
-          "status":"completed","addedAt":"2026-01-01T00:00:00Z",
+          "points":[],"status":"completed","addedAt":"2026-01-01T00:00:00Z",
           "updatedAt":"2026-01-01T00:00:00Z"}
           """)
     }
@@ -95,6 +95,58 @@ struct CatalogClientTests {
       status: .completed, rating: 9.0, review: "Harika", accessToken: "token")
     #expect(detail.status == .completed)
     #expect(detail.rating == 9.0)
+  }
+
+  @Test
+  func addPointPostsAndDecodesThePoint() async throws {
+    let client = makeClient { request in
+      #expect(request.httpMethod == "POST")
+      #expect(request.url?.path == "/v1/library/00000000-0000-0000-0000-000000000603/points")
+      return Self.response(
+        status: 200,
+        body: """
+          {"id":"00000000-0000-0000-0000-000000000701","kind":"pro",
+          "text":"Güçlü","createdAt":"2026-01-01T00:00:00Z"}
+          """)
+    }
+
+    let point = try await client.addPoint(
+      id: UUID(uuidString: "00000000-0000-0000-0000-000000000603")!,
+      kind: .pro, text: "Güçlü", accessToken: "token")
+    #expect(point.kind == .pro)
+    #expect(point.text == "Güçlü")
+  }
+
+  @Test
+  func deletePointSendsDelete() async throws {
+    let client = makeClient { request in
+      #expect(request.httpMethod == "DELETE")
+      #expect(
+        request.url?.path
+          == "/v1/library/00000000-0000-0000-0000-000000000603/points/00000000-0000-0000-0000-000000000701")
+      return Self.response(status: 204, body: "")
+    }
+
+    try await client.deletePoint(
+      id: UUID(uuidString: "00000000-0000-0000-0000-000000000603")!,
+      pointId: UUID(uuidString: "00000000-0000-0000-0000-000000000701")!,
+      accessToken: "token")
+  }
+
+  @Test
+  func pointDelete404MapsToNotFound() async {
+    let client = makeClient { _ in
+      Self.response(
+        status: 404,
+        body: "{\"code\":\"NOT_FOUND\",\"detail\":\"Bulunamadı\"}")
+    }
+
+    await #expect(throws: CatalogError.notFound) {
+      try await client.deletePoint(
+        id: UUID(uuidString: "00000000-0000-0000-0000-000000000603")!,
+        pointId: UUID(uuidString: "00000000-0000-0000-0000-000000000701")!,
+        accessToken: "token")
+    }
   }
 
   @Test
