@@ -32,6 +32,8 @@ arama/ekleme ve mevcut durum akışı değişmez.
   `PATCH` durum ucu korunur; liste `sort=added|rating` alır; tümü auth.
 - R9 — UI: 03/01 paleti, kaynak etiketi yok, iki sekme/üst hesap çubuğu korunur; boş/rating yok,
   kaydetme, hata, geri; VoiceOver etiketleri ve Dynamic Type; satır içeriği tek öğe.
+  Detayda puan slider’ı yerel state ile akıcı; yorum klavyesinde “Bitti”; Ekle durum seçimi
+  native Menu (kısa dokunuş Planlandı, uzun basış seçim).
 
 ## User experience
 - Flow: Kütüphane → satıra dokun → Detay → durum/puan/yorum → Kaydet → geri.
@@ -61,7 +63,7 @@ arama/ekleme ve mevcut durum akışı değişmez.
 - [ ] AC-6 — Liste puanı gösterir; Yeniye/Puana göre sıralama; puan yok “—”, sonda; eşitlikte yeni önce.
 - [ ] AC-7 — V5 unique/CHECK/cascade; rating sahipliği; migration testleri.
 - [ ] AC-8 — API GET/PUT/list sort auth ve sahiplik; başka kullanıcı verisi yok.
-- [ ] AC-9 — UI 03/01, kaynak etiketi yok, iki sekme/hesap çubuğu; boş/rating yok/save/hata/geri; VoiceOver/Dynamic Type.
+- [ ] AC-9 — UI 03/01, kaynak etiketi yok, iki sekme/hesap çubuğu; boş/rating yok/save/hata/geri; slider akıcı, klavye “Bitti”, Ekle Menu; VoiceOver/Dynamic Type.
 - [ ] AC-10 — Mevcut auth/katalog/kütüphane testleri korunur; `scripts/check` yeşil; docs/ADR; kapsam dışı 0006.
 
 ## Definition of Done

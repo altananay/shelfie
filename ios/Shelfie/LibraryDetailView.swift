@@ -7,6 +7,8 @@ struct LibraryDetailView: View {
 
   @Environment(\.dismiss) private var dismiss
   @FocusState private var reviewFocused: Bool
+  @State private var ratingDraft = 0.0
+  @State private var hasRatingDraft = false
 
   var body: some View {
     ScrollView {
@@ -56,7 +58,23 @@ struct LibraryDetailView: View {
     .background(AuthTheme.background.ignoresSafeArea())
     .navigationBarBackButtonHidden(true)
     .toolbar(.hidden, for: .navigationBar)
-    .task { await viewModel.load() }
+    .toolbar {
+      ToolbarItemGroup(placement: .keyboard) {
+        Spacer()
+        Button("Bitti") { reviewFocused = false }
+          .font(.subheadline.weight(.semibold))
+      }
+    }
+    .task {
+      await viewModel.load()
+      if let rating = viewModel.rating {
+        ratingDraft = rating
+        hasRatingDraft = true
+      } else {
+        ratingDraft = 0
+        hasRatingDraft = false
+      }
+    }
   }
 
   private func header(_ detail: LibraryDetail) -> some View {
@@ -107,8 +125,8 @@ struct LibraryDetailView: View {
           .font(.caption.weight(.semibold))
           .foregroundStyle(AuthTheme.secondary)
         Spacer()
-        if let rating = viewModel.rating {
-          Text(String(format: "%.1f", rating))
+        if hasRatingDraft {
+          Text(String(format: "%.1f", ratingDraft))
             .font(.system(size: 34, weight: .bold, design: .rounded))
             .foregroundStyle(AuthTheme.accent)
           Text("/ 10")
@@ -121,20 +139,19 @@ struct LibraryDetailView: View {
         }
       }
 
-      Slider(
-        value: Binding(
-          get: { viewModel.rating ?? 0 },
-          set: { viewModel.rating = $0 }),
-        in: 0...10,
-        step: 0.5)
-      .tint(AuthTheme.accent)
-      .accessibilityLabel("Puan")
-      .accessibilityValue(
-        viewModel.rating.map { "\(String(format: "%.1f", $0)) / 10" } ?? "Puan verilmedi")
+      Slider(value: $ratingDraft, in: 0...10, step: 0.5)
+        .tint(AuthTheme.accent)
+        .accessibilityLabel("Puan")
+        .accessibilityValue(
+          hasRatingDraft ? "\(String(format: "%.1f", ratingDraft)) / 10" : "Puan verilmedi")
+        .onChange(of: ratingDraft) { _, _ in
+          hasRatingDraft = true
+        }
 
-      if viewModel.rating != nil {
+      if hasRatingDraft {
         Button("Puanı kaldır") {
-          viewModel.clearRating()
+          hasRatingDraft = false
+          ratingDraft = 0
         }
         .font(AuthTheme.small)
         .foregroundStyle(AuthTheme.accent)
@@ -175,6 +192,7 @@ struct LibraryDetailView: View {
 
   private var saveButton: some View {
     AuthPrimaryButton(title: "Kaydet", busy: viewModel.isSaving) {
+      viewModel.rating = hasRatingDraft ? ratingDraft : nil
       Task {
         if await viewModel.save() {
           await onSaved()

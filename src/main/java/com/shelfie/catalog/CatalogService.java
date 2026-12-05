@@ -18,7 +18,7 @@ import org.springframework.stereotype.Service;
 public class CatalogService {
 
   private static final int MAX_LIMIT = 50;
-  private static final long SEARCH_DEADLINE_NANOS = java.time.Duration.ofSeconds(4).toNanos();
+  private static final long SEARCH_DEADLINE_NANOS = java.time.Duration.ofMillis(1500).toNanos();
 
   private final List<CatalogProvider> providers;
   private final CatalogRepository repository;
