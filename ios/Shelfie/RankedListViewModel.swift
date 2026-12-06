@@ -85,7 +85,7 @@ final class RankedListViewModel {
   }
 
   func saveOrder() async {
-    guard !entries.isEmpty, !isMutating else { return }
+    guard !entries.isEmpty, !isMutating, !isSaving else { return }
     isSaving = true
     error = nil
     defer { isSaving = false }
