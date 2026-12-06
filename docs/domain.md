@@ -16,7 +16,7 @@ kendi sırasına dizdiği ve listelediği kişisel bir katalogdur. Veri kullanı
 | Yorum (review) | Opsiyonel düz metin; puanla veya tek başına. |
 | Artı/eksi | Detaya bağlı kısa (≤200) pro/con maddeleri; anında eklenir/silinir. |
 | Otomatik liste | Kalıcı olmayan görünüm: puanladıklarım (score dolu) veya izlenecekler (planned), türe göre. |
-| Ranked list | "En İyiler" listesi: tek tür, sabit hedef boyut, elle sıralı. |
+| Ranked list | "En İyiler" listesi: tek tür, 0008’de sabit 10 kayıt, elle sıralı. |
 | Collection | "Özel liste": tür serbest, boyut serbest, elle sıralı. |
 | Position | Liste içindeki sıra: 0..n-1, liste başına benzersiz. |
 | Sağlayıcı (provider) | Metadata kaynağı: TMDB (film/dizi), Open Library (kitap), RAWG (oyun). |

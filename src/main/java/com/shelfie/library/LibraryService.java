@@ -158,6 +158,13 @@ public class LibraryService {
         .thenComparing(added);
   }
 
+  public LibraryItem findItem(UUID userId, UUID entryId) {
+    LibraryEntry entry =
+        repository.findById(userId, entryId).orElseThrow(LibraryNotFoundException::new);
+    Rating rating = ratings.find(entryId).orElse(null);
+    return toItem(entry, rating);
+  }
+
   public LibraryDetail detail(UUID userId, UUID entryId) {
     LibraryEntry entry =
         repository.findById(userId, entryId).orElseThrow(LibraryNotFoundException::new);

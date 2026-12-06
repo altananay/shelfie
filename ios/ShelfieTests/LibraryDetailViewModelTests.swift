@@ -42,6 +42,23 @@ struct LibraryDetailViewModelTests {
   }
 
   @Test
+  func addsTheEntryToItsRankedList() async {
+    let client = FakeCatalogClient()
+    let viewModel = LibraryDetailViewModel(
+      client: client,
+      accessToken: "token",
+      entryID: UUID(uuidString: "00000000-0000-0000-0000-000000000603")!)
+    client.detailResults = [.success(.fixture)]
+    await viewModel.load()
+
+    await viewModel.addToRanked()
+
+    #expect(viewModel.rankedAdded)
+    #expect(client.lastRankedType == .movie)
+    #expect(client.lastRankedEntryID == viewModel.entryID)
+  }
+
+  @Test
   func savesStatusRatingAndReview() async {
     let client = FakeCatalogClient()
     client.updateDetailResults = [.success(.fixture)]

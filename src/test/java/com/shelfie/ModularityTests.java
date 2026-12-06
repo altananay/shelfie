@@ -30,7 +30,7 @@ class ModularityTests {
     assertThat(allowed("catalog")).containsExactly("shared");
     assertThat(allowed("library")).containsExactly("catalog", "ratings", "shared");
     assertThat(allowed("ratings")).containsExactly("shared");
-    assertThat(allowed("lists")).containsExactly("library", "shared");
+    assertThat(allowed("lists")).containsExactly("catalog", "library", "shared");
     assertThat(allowed("shared")).isEmpty();
   }
 

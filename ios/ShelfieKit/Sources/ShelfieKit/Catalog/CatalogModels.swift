@@ -238,6 +238,30 @@ public struct ListCount: Codable, Identifiable, Sendable, Equatable {
   }
 }
 
+public struct RankedEntry: Codable, Identifiable, Sendable, Equatable {
+  public let position: Int
+  public let item: LibraryItem
+
+  public var id: UUID { item.id }
+
+  public init(position: Int, item: LibraryItem) {
+    self.position = position
+    self.item = item
+  }
+}
+
+public struct RankedList: Codable, Sendable, Equatable {
+  public let mediaType: MediaType
+  public let capacity: Int
+  public let entries: [RankedEntry]
+
+  public init(mediaType: MediaType, capacity: Int, entries: [RankedEntry]) {
+    self.mediaType = mediaType
+    self.capacity = capacity
+    self.entries = entries
+  }
+}
+
 public struct ListsOverview: Codable, Sendable, Equatable {
   public let rated: [ListCount]
   public let planned: [ListCount]

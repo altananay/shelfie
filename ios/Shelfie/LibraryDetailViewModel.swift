@@ -14,6 +14,8 @@ final class LibraryDetailViewModel {
   private(set) var isLoading = false
   private(set) var isSaving = false
   private(set) var isMutatingPoint = false
+  private(set) var isAddingToRanked = false
+  private(set) var rankedAdded = false
   private(set) var points: [RatingPoint] = []
   private(set) var error: CatalogError?
 
@@ -81,6 +83,24 @@ final class LibraryDetailViewModel {
 
   func clearRating() {
     rating = nil
+  }
+
+  func addToRanked() async {
+    guard let detail, !rankedAdded else { return }
+    isAddingToRanked = true
+    error = nil
+    defer { isAddingToRanked = false }
+    do {
+      _ = try await run { token in
+        try await client.addRankedEntry(
+          mediaType: detail.mediaType, libraryEntryID: entryID, accessToken: token)
+      }
+      rankedAdded = true
+    } catch let catalogError as CatalogError {
+      error = catalogError
+    } catch {
+      self.error = .server
+    }
   }
 
   func addPoint(kind: RatingPointKind, text: String) async -> Bool {

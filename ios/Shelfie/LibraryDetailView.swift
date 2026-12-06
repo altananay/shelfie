@@ -55,6 +55,7 @@ struct LibraryDetailView: View {
           .tint(AuthTheme.accent)
         } else if let detail = viewModel.detail {
           header(detail)
+          rankedButton
           statusSection
           ratingSection
           reviewSection
@@ -109,6 +110,25 @@ struct LibraryDetailView: View {
       Spacer(minLength: 0)
     }
     .padding(.top, 12)
+  }
+
+  private var rankedButton: some View {
+    Button {
+      Task { await viewModel.addToRanked() }
+    } label: {
+      Label(
+        viewModel.rankedAdded ? "En İyiler’de" : "En İyiler’e ekle",
+        systemImage: viewModel.rankedAdded ? "star.fill" : "star")
+        .font(.subheadline.weight(.semibold))
+    }
+    .foregroundStyle(viewModel.rankedAdded ? AuthTheme.secondary : AuthTheme.accent)
+    .padding(.horizontal, 12)
+    .padding(.vertical, 8)
+    .background(AuthTheme.field, in: Capsule())
+    .overlay { Capsule().stroke(AuthTheme.border, lineWidth: 1) }
+    .buttonStyle(.plain)
+    .disabled(viewModel.isAddingToRanked || viewModel.rankedAdded)
+    .accessibilityHint("Bu kaydı türünün En İyiler listesine ekler")
   }
 
   private var statusSection: some View {

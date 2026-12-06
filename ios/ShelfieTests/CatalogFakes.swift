@@ -91,6 +91,9 @@ final class FakeCatalogClient: CatalogProviding, @unchecked Sendable {
   var updateDetailResults: [Result<LibraryDetail, CatalogError>] = [.success(.fixture)]
   var pointResults: [Result<RatingPoint, CatalogError>] = [.success(.fixture)]
   var deletePointFails: CatalogError?
+  var rankedResults: [Result<RankedList, CatalogError>] = [
+    .success(RankedList(mediaType: .movie, capacity: 10, entries: []))
+  ]
   var listsOverviewResults: [Result<ListsOverview, CatalogError>] = [
     .success(
       ListsOverview(
@@ -118,6 +121,9 @@ final class FakeCatalogClient: CatalogProviding, @unchecked Sendable {
   private(set) var lastPointKind: RatingPointKind?
   private(set) var lastPointText: String?
   private(set) var deletedPointIDs: [UUID] = []
+  private(set) var lastRankedType: MediaType?
+  private(set) var lastRankedEntryID: UUID?
+  private(set) var lastRankedOrder: [UUID] = []
 
   func search(
     query: String, type: MediaType?, limit: Int, accessToken: String
@@ -154,6 +160,35 @@ final class FakeCatalogClient: CatalogProviding, @unchecked Sendable {
 
   func listsOverview(accessToken: String) async throws -> ListsOverview {
     try pop(&listsOverviewResults)
+  }
+
+  func rankedList(mediaType: MediaType, accessToken: String) async throws -> RankedList {
+    lastRankedType = mediaType
+    return try pop(&rankedResults)
+  }
+
+  func addRankedEntry(
+    mediaType: MediaType, libraryEntryID: UUID, accessToken: String
+  ) async throws -> RankedList {
+    lastRankedType = mediaType
+    lastRankedEntryID = libraryEntryID
+    return try pop(&rankedResults)
+  }
+
+  func removeRankedEntry(
+    mediaType: MediaType, libraryEntryID: UUID, accessToken: String
+  ) async throws -> RankedList {
+    lastRankedType = mediaType
+    lastRankedEntryID = libraryEntryID
+    return try pop(&rankedResults)
+  }
+
+  func reorderRankedEntries(
+    mediaType: MediaType, entryIDs: [UUID], accessToken: String
+  ) async throws -> RankedList {
+    lastRankedType = mediaType
+    lastRankedOrder = entryIDs
+    return try pop(&rankedResults)
   }
 
   func libraryDetail(id: UUID, accessToken: String) async throws -> LibraryDetail {

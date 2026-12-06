@@ -9,6 +9,16 @@ public protocol CatalogProviding: Sendable {
     limit: Int, accessToken: String
   ) async throws -> LibraryListResponse
   func listsOverview(accessToken: String) async throws -> ListsOverview
+  func rankedList(mediaType: MediaType, accessToken: String) async throws -> RankedList
+  func addRankedEntry(
+    mediaType: MediaType, libraryEntryID: UUID, accessToken: String
+  ) async throws -> RankedList
+  func removeRankedEntry(
+    mediaType: MediaType, libraryEntryID: UUID, accessToken: String
+  ) async throws -> RankedList
+  func reorderRankedEntries(
+    mediaType: MediaType, entryIDs: [UUID], accessToken: String
+  ) async throws -> RankedList
   func libraryDetail(id: UUID, accessToken: String) async throws -> LibraryDetail
   func updateDetail(
     id: UUID, status: LibraryStatus, rating: Double?, review: String?, accessToken: String
@@ -52,6 +62,10 @@ public struct CatalogClient: CatalogProviding {
   private struct PointBody: Encodable {
     let kind: RatingPointKind
     let text: String
+  }
+
+  private struct RankedOrderBody: Encodable {
+    let entryIds: [UUID]
   }
 
   private let baseURL: URL
@@ -108,6 +122,53 @@ public struct CatalogClient: CatalogProviding {
       url: baseURL.appending(path: "v1/lists/overview"), accessToken: accessToken)
     do {
       return try JSONDecoder().decode(ListsOverview.self, from: data)
+    } catch {
+      throw CatalogError.server
+    }
+  }
+
+  public func rankedList(
+    mediaType: MediaType, accessToken: String
+  ) async throws -> RankedList {
+    let (data, _) = try await send(
+      url: baseURL.appending(path: "v1/lists/ranked/\(mediaType.rawValue)"),
+      accessToken: accessToken)
+    return try decodeRanked(data)
+  }
+
+  public func addRankedEntry(
+    mediaType: MediaType, libraryEntryID: UUID, accessToken: String
+  ) async throws -> RankedList {
+    let (data, _) = try await send(
+      url: baseURL.appending(
+        path: "v1/lists/ranked/\(mediaType.rawValue)/entries/\(libraryEntryID.uuidString)"),
+      method: "POST", accessToken: accessToken)
+    return try decodeRanked(data)
+  }
+
+  public func removeRankedEntry(
+    mediaType: MediaType, libraryEntryID: UUID, accessToken: String
+  ) async throws -> RankedList {
+    let (data, _) = try await send(
+      url: baseURL.appending(
+        path: "v1/lists/ranked/\(mediaType.rawValue)/entries/\(libraryEntryID.uuidString)"),
+      method: "DELETE", accessToken: accessToken)
+    return try decodeRanked(data)
+  }
+
+  public func reorderRankedEntries(
+    mediaType: MediaType, entryIDs: [UUID], accessToken: String
+  ) async throws -> RankedList {
+    let body = try JSONEncoder().encode(RankedOrderBody(entryIds: entryIDs))
+    let (data, _) = try await send(
+      url: baseURL.appending(path: "v1/lists/ranked/\(mediaType.rawValue)/order"),
+      method: "PUT", body: body, accessToken: accessToken)
+    return try decodeRanked(data)
+  }
+
+  private func decodeRanked(_ data: Data) throws -> RankedList {
+    do {
+      return try JSONDecoder().decode(RankedList.self, from: data)
     } catch {
       throw CatalogError.server
     }
@@ -234,6 +295,9 @@ public struct CatalogClient: CatalogProviding {
       }
       if problem?.code == "RATING_POINT_EXISTS" {
         return .validation(problem?.detail ?? "Bu madde zaten ekli.")
+      }
+      if problem?.code == "RANKED_LIST_CONFLICT" {
+        return .validation(problem?.detail ?? "En İyiler listesi güncellenemedi.")
       }
       return .server
     case 404:

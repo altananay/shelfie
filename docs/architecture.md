@@ -19,7 +19,7 @@ ve tek puan kuralı senkron ve deterministik kalmalıdır.
 | `catalog` | TMDB/Open Library/RAWG arama/çözme, normalize eser snapshot'ı | `catalog_entries`, provider adapters |
 | `library` | Kullanıcı-eser kaydı, durum, arama kompozisyonu, ekleme/listeleme | `library_entries`; `catalog`'a bağımlı |
 | `ratings` | Puan/yorum + artı/eksi; puan entry başına tek, 0,5 adım | `ratings`; `library` tarafından kompoze edilir |
-| `lists` | Otomatik liste sayaçları; özel listeler sonraki dilim | `lists`; `library`e bağımlı |
+| `lists` | Otomatik sayaçlar + En İyiler ranked entries | `lists`; `catalog`+`library`e bağımlı |
 | `shared` | Ortak tipler/altyapı: kimlik tipleri, `MediaType`, `Clock`, hata kodları, DB parametreleri | `parameters` |
 
 İzinli bağımlılıklar:
@@ -28,7 +28,7 @@ ve tek puan kuralı senkron ve deterministik kalmalıdır.
 - `catalog` → `shared`
 - `library` → `catalog`, `shared`
 - `ratings` → `library`, `shared`
-- `lists` → `library`, `shared`
+- `lists` → `catalog`, `library`, `shared`
 - `shared` → hiçbiri
 
 ## Boundaries

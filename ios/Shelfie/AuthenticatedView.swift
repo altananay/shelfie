@@ -10,11 +10,13 @@ struct AuthenticatedView: View {
   @State private var libraryViewModel: LibraryViewModel
   @State private var searchViewModel: SearchViewModel
   @State private var listsViewModel: ListsViewModel
+  @State private var rankedListViewModel: RankedListViewModel
 
   private enum AppTab: Hashable {
     case library
     case search
     case lists
+    case ranked
   }
 
   init(account: Account, viewModel: AuthViewModel) {
@@ -28,6 +30,8 @@ struct AuthenticatedView: View {
       initialValue: SearchViewModel(client: CatalogClient(), accessToken: token, refresh: refresh))
     _listsViewModel = State(
       initialValue: ListsViewModel(client: CatalogClient(), accessToken: token, refresh: refresh))
+    _rankedListViewModel = State(
+      initialValue: RankedListViewModel(client: CatalogClient(), accessToken: token, refresh: refresh))
   }
 
   var body: some View {
@@ -59,6 +63,12 @@ struct AuthenticatedView: View {
             Label("Listeler", systemImage: "line.3.horizontal")
           }
           .tag(AppTab.lists)
+
+        RankedListsView(viewModel: rankedListViewModel)
+          .tabItem {
+            Label("En İyi", systemImage: "star")
+          }
+          .tag(AppTab.ranked)
       }
       .tint(AuthTheme.accent)
     }

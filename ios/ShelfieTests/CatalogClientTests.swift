@@ -73,6 +73,43 @@ struct CatalogClientTests {
   }
 
   @Test
+  func rankedListDecodesEntries() async throws {
+    let client = makeClient { request in
+      #expect(request.url?.path == "/v1/lists/ranked/movie")
+      return Self.response(
+        status: 200,
+        body: """
+          {"mediaType":"movie","capacity":10,"entries":[
+          {"position":0,"item":{"id":"00000000-0000-0000-0000-000000000603",
+          "provider":"tmdb","mediaType":"movie","externalId":"603","title":"The Matrix",
+          "year":1999,"creator":null,"coverUrl":null,"rating":8.5,"status":"completed",
+          "addedAt":"2026-01-01T00:00:00Z","updatedAt":"2026-01-01T00:00:00Z"}}]}
+          """)
+    }
+
+    let list = try await client.rankedList(mediaType: .movie, accessToken: "token")
+    #expect(list.capacity == 10)
+    #expect(list.entries[0].item.title == "The Matrix")
+    #expect(list.entries[0].position == 0)
+  }
+
+  @Test
+  func rankedOrderSendsTheEntryIDs() async throws {
+    let client = makeClient { request in
+      #expect(request.httpMethod == "PUT")
+      #expect(request.url?.path == "/v1/lists/ranked/movie/order")
+      return Self.response(
+        status: 200,
+        body: #"{"mediaType":"movie","capacity":10,"entries":[]}"#)
+    }
+
+    _ = try await client.reorderRankedEntries(
+      mediaType: .movie,
+      entryIDs: [UUID(uuidString: "00000000-0000-0000-0000-000000000603")!],
+      accessToken: "token")
+  }
+
+  @Test
   func libraryRatedFilterIsSent() async throws {
     let client = makeClient { request in
       #expect(request.url?.query?.contains("rated=true") == true)
