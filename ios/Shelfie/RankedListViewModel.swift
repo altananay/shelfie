@@ -45,6 +45,11 @@ final class RankedListViewModel {
       guard generation == requestGeneration else { return }
       entries = response.entries
       capacity = response.capacity
+    } catch is CancellationError {
+      if generation == requestGeneration {
+        isLoading = false
+      }
+      return
     } catch let catalogError as CatalogError {
       guard generation == requestGeneration else { return }
       error = catalogError
