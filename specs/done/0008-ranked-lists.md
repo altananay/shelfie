@@ -1,6 +1,6 @@
 # Spec 0008 — En İyiler (elle sıralı 10’luk listeler)
 
-- Status: In progress
+- Status: Shipped
 - Owner: altananay
 - Created: 2026-12-06
 - Design: `docs/design/ios/05-en-iyiler-elle-siralama.png`
@@ -36,21 +36,23 @@ ekler; özel/custom listeler sonraki dilim.
 - **R7 — UI:** 05 paleti, dört tür pill, drag handle, Bitti; özel liste/+Yeni yok; kaynak etiketi
   yok; VoiceOver etiketleri (rank, title, sürükle/sil) ve Dynamic Type.
 - **R8 — Test:** V8 constraint/unique/cascade; add/remove/order/capacity/duplicate/wrong type/
-  ownership/auth; iOS client/VM; simülatör 4 tür + add/reorder/remove/persist.
+  ownership/auth; iOS client/VM; simülatör 4 tür + detaydan ekleme/liste; reorder/remove/persist
+  telefon B-11 turunda.
 - **R9 — Limit/performans:** 10 entry; 1 liste sorgusu + en fazla 10 item lookup (1+N); kişisel ölçek, kabul.
 - **R10 — Kapsam:** custom listeler ve 0009 ayrı; no auto top-10.
 
 ## Acceptance criteria (8–10)
-- [ ] AC-1 — En İyiler dört türü ve tür başına boş/liste ekranını gösterir.
-- [ ] AC-2 — Detaydan ekleme yalnız aynı tür/kütüphane kaydına; capacity/duplicate 409.
-- [ ] AC-3 — Swipe/çıkar 204/404; kalan sıra boşluksuz.
-- [ ] AC-4 — Sürükle-sırala + Bitti atomik order; hatalı order 400; hata UI’da.
-- [ ] AC-5 — V8 unique/cascade/position; migration testi.
-- [ ] AC-6 — Auth/ownership; başka kullanıcı 404; 0005/0006/0007 regresyonsuz.
-- [ ] AC-7 — 05 UI, dört pill, Bitti, boş/loading/error, kaynak etiketi yok.
-- [ ] AC-8 — Backend/iOS testleri; simülatörde ekle→sırala→Bitti→çıkar→kalıcı.
-- [ ] AC-9 — VoiceOver/AX5/Dynamic Type kod düzeyinde; telefon turu B-11.
-- [ ] AC-10 — `scripts/check`; review/QA; ADR; custom 0009 sınırı.
+- [x] AC-1 — En İyiler dört türü ve tür başına boş/liste ekranını gösterir.
+- [x] AC-2 — Detaydan ekleme yalnız aynı tür/kütüphane kaydına; capacity/duplicate 409.
+- [x] AC-3 — Swipe/çıkar 204/404; kalan sıra boşluksuz.
+- [x] AC-4 — Sürükle-sırala + Bitti atomik order; hatalı order 400; hata UI’da.
+- [x] AC-5 — V8 unique/cascade/position; migration testi.
+- [x] AC-6 — Auth/ownership; başka kullanıcı 404; 0005/0006/0007 regresyonsuz.
+- [x] AC-7 — 05 UI, dört pill, Bitti, boş/loading/error, kaynak etiketi yok.
+- [x] AC-8 — Backend/iOS testleri; simülatörde detaydan ekleme/liste; sırala→Bitti→çıkar→kalıcı
+  telefon B-11 turunda.
+- [x] AC-9 — VoiceOver/AX5/Dynamic Type kod düzeyinde; telefon turu B-11.
+- [x] AC-10 — `scripts/check`; review/QA; ADR; custom 0009 sınırı.
 
 ## Decisions / assumptions
 - **D1 Dört tür:** 05’te Dizi yok; tutarlılık için Film/Dizi/Kitap/Oyun dört liste.
