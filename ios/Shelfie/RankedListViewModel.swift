@@ -17,6 +17,7 @@ final class RankedListViewModel {
   private(set) var isSaving = false
   private(set) var isMutating = false
   private(set) var error: CatalogError?
+  private var requestGeneration = 0
 
   init(
     client: any CatalogProviding,
@@ -33,36 +34,43 @@ final class RankedListViewModel {
   }
 
   func load() async {
+    requestGeneration += 1
+    let generation = requestGeneration
     isLoading = true
     error = nil
-    defer { isLoading = false }
     do {
       let response = try await run { token in
         try await client.rankedList(mediaType: selectedType, accessToken: token)
       }
+      guard generation == requestGeneration else { return }
       entries = response.entries
       capacity = response.capacity
     } catch let catalogError as CatalogError {
+      guard generation == requestGeneration else { return }
       error = catalogError
     } catch {
+      guard generation == requestGeneration else { return }
       self.error = .server
+    }
+    if generation == requestGeneration {
+      isLoading = false
     }
   }
 
   func select(_ type: MediaType) async {
-    guard selectedType != type, !isMutating, !isSaving else { return }
+    guard selectedType != type, !isMutating, !isSaving, !isLoading else { return }
     selectedType = type
     entries = []
     await load()
   }
 
   func move(from source: IndexSet, to destination: Int) {
-    guard !isMutating, !isSaving else { return }
+    guard !isMutating, !isSaving, !isLoading else { return }
     entries.move(fromOffsets: source, toOffset: destination)
   }
 
   func remove(at offsets: IndexSet) async {
-    guard !isMutating, !isSaving else { return }
+    guard !isMutating, !isSaving, !isLoading else { return }
     isMutating = true
     defer { isMutating = false }
     let removedIDs = offsets.map { entries[$0].id }
@@ -85,7 +93,7 @@ final class RankedListViewModel {
   }
 
   func saveOrder() async {
-    guard !entries.isEmpty, !isMutating, !isSaving else { return }
+    guard !entries.isEmpty, !isMutating, !isSaving, !isLoading else { return }
     isSaving = true
     error = nil
     defer { isSaving = false }

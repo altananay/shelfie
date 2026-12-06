@@ -1,5 +1,7 @@
 package com.shelfie.lists;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -19,6 +21,7 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.MediaType;
 
 @Tag("integration")
@@ -188,6 +191,65 @@ class RankedListIntegrationTest extends AuthIntegrationTestSupport {
         .perform(get("/v1/lists/ranked/movie").header("Authorization", bearer(tokens)))
         .andExpect(status().isOk())
         .andExpect(jsonPath("$.entries.length()").value(0));
+  }
+
+  @Test
+  void databaseConstraintsAndUserCascadeAreEnforced() throws Exception {
+    setup();
+    UUID userId = userId();
+    UUID first = seed(userId, "db-first", "movie");
+    UUID second = seed(userId, "db-second", "movie");
+    jdbc.update(
+        "INSERT INTO ranked_list_entries (user_id, media_type, library_entry_id, position)"
+            + " VALUES (?, 'movie', ?, 0)",
+        userId,
+        first);
+
+    assertThatThrownBy(() ->
+            jdbc.update(
+                "INSERT INTO ranked_list_entries"
+                    + " (user_id, media_type, library_entry_id, position)"
+                    + " VALUES (?, 'movie', ?, 1)",
+                userId,
+                first))
+        .isInstanceOf(DataIntegrityViolationException.class);
+    assertThatThrownBy(() ->
+            jdbc.update(
+                "INSERT INTO ranked_list_entries"
+                    + " (user_id, media_type, library_entry_id, position)"
+                    + " VALUES (?, 'movie', ?, 0)",
+                userId,
+                second))
+        .isInstanceOf(DataIntegrityViolationException.class);
+    assertThatThrownBy(() ->
+            jdbc.update(
+                "INSERT INTO ranked_list_entries"
+                    + " (user_id, media_type, library_entry_id, position)"
+                    + " VALUES (?, 'movie', ?, 10)",
+                userId,
+                second))
+        .isInstanceOf(DataIntegrityViolationException.class);
+    assertThatThrownBy(() ->
+            jdbc.update(
+                "INSERT INTO ranked_list_entries"
+                    + " (user_id, media_type, library_entry_id, position)"
+                    + " VALUES (?, 'maybe', ?, 2)",
+                userId,
+                second))
+        .isInstanceOf(DataIntegrityViolationException.class);
+
+    jdbc.update(
+        "INSERT INTO ranked_list_entries (user_id, media_type, library_entry_id, position)"
+            + " VALUES (?, 'movie', ?, 1)",
+        userId,
+        second);
+    jdbc.update("DELETE FROM users WHERE id = ?", userId);
+    assertThat(
+            jdbc.queryForObject(
+                "SELECT count(*) FROM ranked_list_entries WHERE user_id = ?",
+                Integer.class,
+                userId))
+        .isZero();
   }
 
   private void add(TokenResponse tokens, String mediaType, UUID entryId) throws Exception {

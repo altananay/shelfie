@@ -8,7 +8,10 @@ struct RankedListsView: View {
     VStack(alignment: .leading, spacing: 12) {
       HStack(alignment: .firstTextBaseline) {
         VStack(alignment: .leading, spacing: 3) {
-          Text("En iyiler")
+          Text("EN İYİLER")
+            .font(.caption.weight(.semibold))
+            .foregroundStyle(AuthTheme.secondary)
+          Text(viewModel.title)
             .font(AuthTheme.title)
             .foregroundStyle(AuthTheme.ink)
           Text("Elle sıralama · tutup sürükle")
@@ -31,7 +34,7 @@ struct RankedListsView: View {
         .padding(.vertical, 10)
         .background(AuthTheme.accent, in: Capsule())
         .buttonStyle(.plain)
-        .disabled(viewModel.isSaving || viewModel.isMutating || viewModel.entries.isEmpty)
+        .disabled(viewModel.isSaving || viewModel.isMutating || viewModel.isLoading || viewModel.entries.isEmpty)
         .accessibilityLabel("Sırayı kaydet")
       }
       .padding(.top, 18)
@@ -81,7 +84,7 @@ struct RankedListsView: View {
           .background(selected ? AuthTheme.ink : AuthTheme.field, in: Capsule())
           .buttonStyle(.plain)
           .accessibilityAddTraits(selected ? .isSelected : [])
-          .disabled(viewModel.isMutating || viewModel.isSaving)
+          .disabled(viewModel.isMutating || viewModel.isSaving || viewModel.isLoading)
         }
       }
     }
@@ -134,7 +137,7 @@ struct RankedListsView: View {
     }
     .listStyle(.plain)
     .scrollContentBackground(.hidden)
-    .disabled(viewModel.isSaving || viewModel.isMutating)
+    .disabled(viewModel.isSaving || viewModel.isMutating || viewModel.isLoading)
     .environment(\.editMode, .constant(.active))
     .accessibilityLabel("En İyiler sıralı listesi")
   }

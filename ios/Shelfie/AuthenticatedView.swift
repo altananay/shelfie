@@ -66,7 +66,7 @@ struct AuthenticatedView: View {
 
         RankedListsView(viewModel: rankedListViewModel)
           .tabItem {
-            Label("En İyi", systemImage: "star")
+            Label("En İyiler", systemImage: "star")
           }
           .tag(AppTab.ranked)
       }
