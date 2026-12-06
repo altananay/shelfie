@@ -11,6 +11,8 @@ yok; custom listeler/25/50 ayrı dilim.
 - Dört tür (movie/tv/book/game) için **tek liste**, sabit kapasite **10**.
 - `ranked_list_entries`: user+media+entry+position; user/entry FK cascade, position 0–9,
   unique(user,media,entry/position). `lists` modülü sahiplenir; `library` entry sahipliği/türü.
+- Detay “En İyiler’e ekle” aksiyonu üyeliği göstermek için detay yüklenirken bir kez
+  `GET /v1/lists/ranked/{mediaType}` çağırır (1 ek istek; sonraki cache/projection 0009+).
 - Detayda “En İyiler’e ekle” (`POST`); listede swipe/çıkar (`DELETE`) ve `.onMove` sırası;
   **Bitti** tam sırayı atomik `PUT order` ile kaydeder. Ekleme listede değil, detayda.
 - Sıra değişiminde replace-all transaction; aynı kullanıcı için `users FOR UPDATE` kilidi

@@ -57,12 +57,12 @@ final class RankedListViewModel {
   }
 
   func move(from source: IndexSet, to destination: Int) {
-    guard !isMutating else { return }
+    guard !isMutating, !isSaving else { return }
     entries.move(fromOffsets: source, toOffset: destination)
   }
 
   func remove(at offsets: IndexSet) async {
-    guard !isMutating else { return }
+    guard !isMutating, !isSaving else { return }
     isMutating = true
     defer { isMutating = false }
     let removedIDs = offsets.map { entries[$0].id }

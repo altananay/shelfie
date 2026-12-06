@@ -134,6 +134,7 @@ struct RankedListsView: View {
     }
     .listStyle(.plain)
     .scrollContentBackground(.hidden)
+    .disabled(viewModel.isSaving || viewModel.isMutating)
     .environment(\.editMode, .constant(.active))
     .accessibilityLabel("En İyiler sıralı listesi")
   }
