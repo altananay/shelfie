@@ -41,12 +41,38 @@ if [ -z "${UDID:-}" ]; then
 fi
 
 DERIVED="$ROOT/.build/ios"
+LOG="$ROOT/.build/ios-test.log"
 mkdir -p "$DERIVED"
 
-exec xcodebuild \
-  -project Shelfie.xcodeproj \
-  -scheme Shelfie \
-  -destination "id=$UDID" \
-  -derivedDataPath "$DERIVED" \
-  CODE_SIGNING_ALLOWED=NO \
-  test
+run_tests() {
+  xcodebuild \
+    -project Shelfie.xcodeproj \
+    -scheme Shelfie \
+    -destination "id=$UDID" \
+    -derivedDataPath "$DERIVED" \
+    CODE_SIGNING_ALLOWED=NO \
+    test >"$LOG" 2>&1
+  status=$?
+  cat "$LOG"
+  return "$status"
+}
+
+if run_tests; then
+  exit 0
+fi
+
+# B-15: the macOS runner intermittently reports "Application failed preflight checks /
+# Busy". Restart the simulator once and retry only that known infrastructure failure.
+if grep -Eiq 'preflight checks|Application failed preflight|SBMainWorkspace.*Busy|Simulator device failed to launch' "$LOG"; then
+  echo "ios-test: simulator preflight failure; restarting the simulator and retrying once" >&2
+  xcrun simctl shutdown all >/dev/null 2>&1 || true
+  xcrun simctl boot "$UDID" >/dev/null 2>&1 || true
+  xcrun simctl bootstatus "$UDID" -b >/dev/null 2>&1 || true
+  if run_tests; then
+    exit 0
+  fi
+fi
+
+echo "ios-test: failed; see $LOG" >&2
+tail -80 "$LOG" >&2
+exit 1

@@ -47,10 +47,12 @@ public class LibraryController {
       @AuthenticationPrincipal Jwt jwt,
       @RequestParam(required = false) String type,
       @RequestParam(required = false) String status,
+      @RequestParam(required = false) Boolean rated,
       @RequestParam(defaultValue = "added") String sort,
       @RequestParam(defaultValue = "0") int offset,
       @RequestParam(defaultValue = "50") int limit) {
-    return libraryService.list(LibraryService.userId(jwt), type, status, sort, offset, limit);
+    return libraryService.list(
+        LibraryService.userId(jwt), type, status, rated, sort, offset, limit);
   }
 
   @GetMapping("/{id}")

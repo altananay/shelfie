@@ -9,10 +9,12 @@ struct AuthenticatedView: View {
   @State private var selectedTab: AppTab = .library
   @State private var libraryViewModel: LibraryViewModel
   @State private var searchViewModel: SearchViewModel
+  @State private var listsViewModel: ListsViewModel
 
   private enum AppTab: Hashable {
     case library
     case search
+    case lists
   }
 
   init(account: Account, viewModel: AuthViewModel) {
@@ -24,6 +26,8 @@ struct AuthenticatedView: View {
       initialValue: LibraryViewModel(client: CatalogClient(), accessToken: token, refresh: refresh))
     _searchViewModel = State(
       initialValue: SearchViewModel(client: CatalogClient(), accessToken: token, refresh: refresh))
+    _listsViewModel = State(
+      initialValue: ListsViewModel(client: CatalogClient(), accessToken: token, refresh: refresh))
   }
 
   var body: some View {
@@ -49,6 +53,12 @@ struct AuthenticatedView: View {
           Label("Ara", systemImage: "magnifyingglass")
         }
         .tag(AppTab.search)
+
+        ListsView(viewModel: listsViewModel)
+          .tabItem {
+            Label("Listeler", systemImage: "line.3.horizontal")
+          }
+          .tag(AppTab.lists)
       }
       .tint(AuthTheme.accent)
     }

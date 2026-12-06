@@ -5,9 +5,10 @@ public protocol CatalogProviding: Sendable {
     query: String, type: MediaType?, limit: Int, accessToken: String
   ) async throws -> SearchResponse
   func library(
-    type: MediaType?, status: LibraryStatus?, sort: LibrarySort, offset: Int, limit: Int,
-    accessToken: String
+    type: MediaType?, status: LibraryStatus?, rated: Bool?, sort: LibrarySort, offset: Int,
+    limit: Int, accessToken: String
   ) async throws -> LibraryListResponse
+  func listsOverview(accessToken: String) async throws -> ListsOverview
   func libraryDetail(id: UUID, accessToken: String) async throws -> LibraryDetail
   func updateDetail(
     id: UUID, status: LibraryStatus, rating: Double?, review: String?, accessToken: String
@@ -80,8 +81,8 @@ public struct CatalogClient: CatalogProviding {
   }
 
   public func library(
-    type: MediaType?, status: LibraryStatus?, sort: LibrarySort = .added, offset: Int = 0,
-    limit: Int = 50, accessToken: String
+    type: MediaType?, status: LibraryStatus?, rated: Bool? = nil, sort: LibrarySort = .added,
+    offset: Int = 0, limit: Int = 50, accessToken: String
   ) async throws -> LibraryListResponse {
     var components = URLComponents(
       url: baseURL.appending(path: "v1/library"), resolvingAgainstBaseURL: false)!
@@ -92,10 +93,21 @@ public struct CatalogClient: CatalogProviding {
     ]
     if let type { items.append(URLQueryItem(name: "type", value: type.rawValue)) }
     if let status { items.append(URLQueryItem(name: "status", value: status.rawValue)) }
+    if let rated { items.append(URLQueryItem(name: "rated", value: String(rated))) }
     components.queryItems = items
     let (data, _) = try await send(url: components.url!, accessToken: accessToken)
     do {
       return try JSONDecoder().decode(LibraryListResponse.self, from: data)
+    } catch {
+      throw CatalogError.server
+    }
+  }
+
+  public func listsOverview(accessToken: String) async throws -> ListsOverview {
+    let (data, _) = try await send(
+      url: baseURL.appending(path: "v1/lists/overview"), accessToken: accessToken)
+    do {
+      return try JSONDecoder().decode(ListsOverview.self, from: data)
     } catch {
       throw CatalogError.server
     }

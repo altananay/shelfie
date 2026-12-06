@@ -7,6 +7,13 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		A1B2C3D4E5F60718293A6104 /* AutoListViewModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F60718293A6103 /* AutoListViewModelTests.swift */; };
+		A1B2C3D4E5F60718293A6102 /* ListsViewModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F60718293A6101 /* ListsViewModelTests.swift */; };
+		A1B2C3D4E5F60718293A6010 /* AutoListDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F60718293A6009 /* AutoListDetailView.swift */; };
+		A1B2C3D4E5F60718293A6008 /* ListsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F60718293A6007 /* ListsView.swift */; };
+		A1B2C3D4E5F60718293A6006 /* AutoListViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F60718293A6005 /* AutoListViewModel.swift */; };
+		A1B2C3D4E5F60718293A6004 /* ListsViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F60718293A6003 /* ListsViewModel.swift */; };
+		A1B2C3D4E5F60718293A6002 /* AutoListModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F60718293A6001 /* AutoListModels.swift */; };
 		A1B2C3D4E5F60718293A5002 /* RatingDraftTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F60718293A5001 /* RatingDraftTests.swift */; };
 		A1B2C3D4E5F60718293A4F02 /* LibraryDetailViewModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F60718293A4F01 /* LibraryDetailViewModelTests.swift */; };
 		A1B2C3D4E5F60718293A4E02 /* LibraryDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F60718293A4E01 /* LibraryDetailView.swift */; };
@@ -59,6 +66,13 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
+		A1B2C3D4E5F60718293A6103 /* AutoListViewModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AutoListViewModelTests.swift; sourceTree = "<group>"; };
+		A1B2C3D4E5F60718293A6101 /* ListsViewModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ListsViewModelTests.swift; sourceTree = "<group>"; };
+		A1B2C3D4E5F60718293A6009 /* AutoListDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AutoListDetailView.swift; sourceTree = "<group>"; };
+		A1B2C3D4E5F60718293A6007 /* ListsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ListsView.swift; sourceTree = "<group>"; };
+		A1B2C3D4E5F60718293A6005 /* AutoListViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AutoListViewModel.swift; sourceTree = "<group>"; };
+		A1B2C3D4E5F60718293A6003 /* ListsViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ListsViewModel.swift; sourceTree = "<group>"; };
+		A1B2C3D4E5F60718293A6001 /* AutoListModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AutoListModels.swift; sourceTree = "<group>"; };
 		A1B2C3D4E5F60718293A5001 /* RatingDraftTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RatingDraftTests.swift; sourceTree = "<group>"; };
 		A1B2C3D4E5F60718293A4F01 /* LibraryDetailViewModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LibraryDetailViewModelTests.swift; sourceTree = "<group>"; };
 		A1B2C3D4E5F60718293A4E01 /* LibraryDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LibraryDetailView.swift; sourceTree = "<group>"; };
@@ -143,6 +157,11 @@
 				FB3C1207994CC8DBEAEA0FD2 /* AuthMessages.swift */,
 				A1B2C3D4E5F60718293A4C01 /* CatalogMessages.swift */,
 				A1B2C3D4E5F60718293A4C03 /* LibraryView.swift */,
+				A1B2C3D4E5F60718293A6001 /* AutoListModels.swift */,
+				A1B2C3D4E5F60718293A6003 /* ListsViewModel.swift */,
+				A1B2C3D4E5F60718293A6005 /* AutoListViewModel.swift */,
+				A1B2C3D4E5F60718293A6007 /* ListsView.swift */,
+				A1B2C3D4E5F60718293A6009 /* AutoListDetailView.swift */,
 				A1B2C3D4E5F60718293A4E01 /* LibraryDetailView.swift */,
 				A1B2C3D4E5F60718293A4E03 /* LibraryDetailViewModel.swift */,
 				A1B2C3D4E5F60718293A4C05 /* SearchView.swift */,
@@ -173,6 +192,8 @@
 				A1B2C3D4E5F60718293A4D03 /* CatalogClientTests.swift */,
 				A1B2C3D4E5F60718293A4D05 /* CatalogViewModelTests.swift */,
 				A1B2C3D4E5F60718293A4F01 /* LibraryDetailViewModelTests.swift */,
+				A1B2C3D4E5F60718293A6101 /* ListsViewModelTests.swift */,
+				A1B2C3D4E5F60718293A6103 /* AutoListViewModelTests.swift */,
 				A1B2C3D4E5F60718293A5001 /* RatingDraftTests.swift */,
 				2557E944D06AB2D831CD2ECE /* Fakes.swift */,
 				B115B831867C9A0C9899E8DF /* HealthClientTests.swift */,
@@ -305,6 +326,8 @@
 				A1B2C3D4E5F60718293A4D04 /* CatalogClientTests.swift in Sources */,
 				A1B2C3D4E5F60718293A4D06 /* CatalogViewModelTests.swift in Sources */,
 				A1B2C3D4E5F60718293A4F02 /* LibraryDetailViewModelTests.swift in Sources */,
+				A1B2C3D4E5F60718293A6102 /* ListsViewModelTests.swift in Sources */,
+				A1B2C3D4E5F60718293A6104 /* AutoListViewModelTests.swift in Sources */,
 				A1B2C3D4E5F60718293A5002 /* RatingDraftTests.swift in Sources */,
 				EE2ABC3BE703323488F4E49A /* AuthClientRequestTests.swift in Sources */,
 				08E294B535884E80C004A01C /* AuthClientTests.swift in Sources */,
@@ -322,6 +345,11 @@
 				E6829B9BD4099721D0B528AA /* AuthMessages.swift in Sources */,
 				A1B2C3D4E5F60718293A4C02 /* CatalogMessages.swift in Sources */,
 				A1B2C3D4E5F60718293A4C04 /* LibraryView.swift in Sources */,
+				A1B2C3D4E5F60718293A6002 /* AutoListModels.swift in Sources */,
+				A1B2C3D4E5F60718293A6004 /* ListsViewModel.swift in Sources */,
+				A1B2C3D4E5F60718293A6006 /* AutoListViewModel.swift in Sources */,
+				A1B2C3D4E5F60718293A6008 /* ListsView.swift in Sources */,
+				A1B2C3D4E5F60718293A6010 /* AutoListDetailView.swift in Sources */,
 				A1B2C3D4E5F60718293A4E02 /* LibraryDetailView.swift in Sources */,
 				A1B2C3D4E5F60718293A4E04 /* LibraryDetailViewModel.swift in Sources */,
 				A1B2C3D4E5F60718293A4C06 /* SearchView.swift in Sources */,

@@ -46,11 +46,50 @@ struct CatalogClientTests {
     }
 
     let response = try await client.library(
-      type: nil, status: .planned, sort: .rating, accessToken: "token")
+      type: nil, status: .planned, rated: nil, sort: .rating, accessToken: "token")
     #expect(response.items[0].title == "The Matrix")
     #expect(response.items[0].status == .planned)
     #expect(
       CatalogStubURLProtocol.lastRequest?.url?.query?.contains("sort=rating") == true)
+  }
+
+  @Test
+  func listsOverviewDecodesCounts() async throws {
+    let client = makeClient { request in
+      #expect(request.url?.path == "/v1/lists/overview")
+      return Self.response(
+        status: 200,
+        body: """
+          {"rated":[{"mediaType":"movie","count":4},{"mediaType":"tv","count":1},
+          {"mediaType":"book","count":2},{"mediaType":"game","count":0}],
+          "planned":[{"mediaType":"movie","count":0},{"mediaType":"tv","count":3},
+          {"mediaType":"book","count":1},{"mediaType":"game","count":2}]}
+          """)
+    }
+
+    let overview = try await client.listsOverview(accessToken: "token")
+    #expect(overview.rated[0].count == 4)
+    #expect(overview.planned[1].count == 3)
+  }
+
+  @Test
+  func libraryRatedFilterIsSent() async throws {
+    let client = makeClient { request in
+      #expect(request.url?.query?.contains("rated=true") == true)
+      return Self.response(
+        status: 200,
+        body: """
+          {"items":[{"id":"00000000-0000-0000-0000-000000000603",
+          "provider":"tmdb","mediaType":"movie","externalId":"603","title":"The Matrix",
+          "year":1999,"creator":null,"coverUrl":null,"rating":8.5,"status":"completed",
+          "addedAt":"2026-01-01T00:00:00Z","updatedAt":"2026-01-01T00:00:00Z"}],
+          "offset":0,"limit":1,"total":1}
+          """)
+    }
+
+    _ = try await client.library(
+      type: .movie, status: nil, rated: true, sort: .rating, offset: 0, limit: 1,
+      accessToken: "token")
   }
 
   @Test

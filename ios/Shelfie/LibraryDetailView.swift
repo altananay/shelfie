@@ -3,7 +3,18 @@ import SwiftUI
 
 struct LibraryDetailView: View {
   let viewModel: LibraryDetailViewModel
+  let backTitle: String
   let onSaved: @MainActor () async -> Void
+
+  init(
+    viewModel: LibraryDetailViewModel,
+    backTitle: String = "Kütüphane",
+    onSaved: @escaping @MainActor () async -> Void
+  ) {
+    self.viewModel = viewModel
+    self.backTitle = backTitle
+    self.onSaved = onSaved
+  }
 
   @Environment(\.dismiss) private var dismiss
   @FocusState private var reviewFocused: Bool
@@ -20,13 +31,14 @@ struct LibraryDetailView: View {
         } label: {
           HStack(spacing: 4) {
             Image(systemName: "chevron.left")
-            Text("Kütüphane")
+            Text(backTitle)
           }
           .font(.subheadline.weight(.semibold))
         }
         .buttonStyle(.plain)
         .foregroundStyle(AuthTheme.accent)
         .padding(.top, 8)
+        .accessibilityIdentifier("library-detail-back")
 
         if viewModel.isLoading && viewModel.detail == nil {
           ProgressView("Yükleniyor…")

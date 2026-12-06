@@ -226,6 +226,28 @@ public struct LibraryDetail: Codable, Identifiable, Sendable, Equatable {
   }
 }
 
+public struct ListCount: Codable, Identifiable, Sendable, Equatable {
+  public let mediaType: MediaType
+  public let count: Int
+
+  public var id: MediaType { mediaType }
+
+  public init(mediaType: MediaType, count: Int) {
+    self.mediaType = mediaType
+    self.count = count
+  }
+}
+
+public struct ListsOverview: Codable, Sendable, Equatable {
+  public let rated: [ListCount]
+  public let planned: [ListCount]
+
+  public init(rated: [ListCount], planned: [ListCount]) {
+    self.rated = rated
+    self.planned = planned
+  }
+}
+
 public struct LibraryListResponse: Codable, Sendable {
   public let items: [LibraryItem]
   public let offset: Int
