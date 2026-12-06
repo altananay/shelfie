@@ -20,6 +20,10 @@ public class RankedListRepository {
     this.jdbc = jdbc;
   }
 
+  public void lockUser(UUID userId) {
+    jdbc.queryForObject("SELECT id FROM users WHERE id = ? FOR UPDATE", UUID.class, userId);
+  }
+
   public List<RankedListEntry> find(UUID userId, CatalogType mediaType) {
     return jdbc.query(
         """

@@ -49,7 +49,9 @@ struct LibraryDetailViewModelTests {
       accessToken: "token",
       entryID: UUID(uuidString: "00000000-0000-0000-0000-000000000603")!)
     client.detailResults = [.success(.fixture)]
+    client.rankedResults = [.success(RankedList(mediaType: .movie, capacity: 10, entries: []))]
     await viewModel.load()
+    client.rankedResults = [.success(RankedList(mediaType: .movie, capacity: 10, entries: []))]
 
     await viewModel.addToRanked()
 

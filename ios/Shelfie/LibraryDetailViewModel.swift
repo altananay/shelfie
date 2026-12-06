@@ -48,6 +48,12 @@ final class LibraryDetailViewModel {
       rating = loaded.rating
       review = loaded.review ?? ""
       points = loaded.points
+      rankedAdded = false
+      if let ranked = try? await run({ token in
+        try await client.rankedList(mediaType: loaded.mediaType, accessToken: token)
+      }) {
+        rankedAdded = ranked.entries.contains { $0.id == entryID }
+      }
     } catch let catalogError as CatalogError {
       error = catalogError
     } catch {

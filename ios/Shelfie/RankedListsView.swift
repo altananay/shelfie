@@ -31,7 +31,7 @@ struct RankedListsView: View {
         .padding(.vertical, 10)
         .background(AuthTheme.accent, in: Capsule())
         .buttonStyle(.plain)
-        .disabled(viewModel.isSaving || viewModel.entries.isEmpty)
+        .disabled(viewModel.isSaving || viewModel.isMutating || viewModel.entries.isEmpty)
         .accessibilityLabel("Sırayı kaydet")
       }
       .padding(.top, 18)
@@ -81,6 +81,7 @@ struct RankedListsView: View {
           .background(selected ? AuthTheme.ink : AuthTheme.field, in: Capsule())
           .buttonStyle(.plain)
           .accessibilityAddTraits(selected ? .isSelected : [])
+          .disabled(viewModel.isMutating || viewModel.isSaving)
         }
       }
     }
@@ -112,6 +113,17 @@ struct RankedListsView: View {
         .listRowBackground(AuthTheme.background)
         .accessibilityElement(children: .combine)
         .accessibilityLabel("\(index + 1). \(entry.item.title), \(entry.item.mediaType.label)")
+        .accessibilityAction(named: "Yukarı taşı") {
+          guard index > 0 else { return }
+          viewModel.move(from: IndexSet(integer: index), to: index - 1)
+        }
+        .accessibilityAction(named: "Aşağı taşı") {
+          guard index < viewModel.entries.count - 1 else { return }
+          viewModel.move(from: IndexSet(integer: index), to: index + 2)
+        }
+        .accessibilityAction(named: "Sil") {
+          Task { await viewModel.remove(at: IndexSet(integer: index)) }
+        }
       }
       .onMove { source, destination in
         viewModel.move(from: source, to: destination)

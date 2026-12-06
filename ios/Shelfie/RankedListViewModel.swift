@@ -15,6 +15,7 @@ final class RankedListViewModel {
   private(set) var capacity = 10
   private(set) var isLoading = false
   private(set) var isSaving = false
+  private(set) var isMutating = false
   private(set) var error: CatalogError?
 
   init(
@@ -49,17 +50,21 @@ final class RankedListViewModel {
   }
 
   func select(_ type: MediaType) async {
-    guard selectedType != type else { return }
+    guard selectedType != type, !isMutating, !isSaving else { return }
     selectedType = type
     entries = []
     await load()
   }
 
   func move(from source: IndexSet, to destination: Int) {
+    guard !isMutating else { return }
     entries.move(fromOffsets: source, toOffset: destination)
   }
 
   func remove(at offsets: IndexSet) async {
+    guard !isMutating else { return }
+    isMutating = true
+    defer { isMutating = false }
     let removedIDs = offsets.map { entries[$0].id }
     entries.remove(atOffsets: offsets)
     do {
@@ -80,7 +85,7 @@ final class RankedListViewModel {
   }
 
   func saveOrder() async {
-    guard !entries.isEmpty else { return }
+    guard !entries.isEmpty, !isMutating else { return }
     isSaving = true
     error = nil
     defer { isSaving = false }

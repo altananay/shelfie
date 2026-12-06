@@ -1,6 +1,6 @@
 # Spec 0008 — En İyiler (elle sıralı 10’luk listeler)
 
-- Status: Approved
+- Status: In progress
 - Owner: altananay
 - Created: 2026-12-06
 - Design: `docs/design/ios/05-en-iyiler-elle-siralama.png`
@@ -37,7 +37,7 @@ ekler; özel/custom listeler sonraki dilim.
   yok; VoiceOver etiketleri (rank, title, sürükle/sil) ve Dynamic Type.
 - **R8 — Test:** V8 constraint/unique/cascade; add/remove/order/capacity/duplicate/wrong type/
   ownership/auth; iOS client/VM; simülatör 4 tür + add/reorder/remove/persist.
-- **R9 — Limit/performans:** 10 entry; liste join’i tek sorgu + 10 item; kabul.
+- **R9 — Limit/performans:** 10 entry; 1 liste sorgusu + en fazla 10 item lookup (1+N); kişisel ölçek, kabul.
 - **R10 — Kapsam:** custom listeler ve 0009 ayrı; no auto top-10.
 
 ## Acceptance criteria (8–10)

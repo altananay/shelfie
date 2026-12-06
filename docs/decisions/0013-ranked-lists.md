@@ -13,7 +13,8 @@ yok; custom listeler/25/50 ayrı dilim.
   unique(user,media,entry/position). `lists` modülü sahiplenir; `library` entry sahipliği/türü.
 - Detayda “En İyiler’e ekle” (`POST`); listede swipe/çıkar (`DELETE`) ve `.onMove` sırası;
   **Bitti** tam sırayı atomik `PUT order` ile kaydeder. Ekleme listede değil, detayda.
-- Sıra değişiminde replace-all transaction; kapasite/duplicate DB+servis 409.
+- Sıra değişiminde replace-all transaction; aynı kullanıcı için `users FOR UPDATE` kilidi
+  read-modify-write’ı serileştirir; kapasite/duplicate DB+servis 409.
 - `lists` modülü catalog/library/shared bağımlı; ranked DTO media type + LibraryItem taşır.
 
 ## Consequences

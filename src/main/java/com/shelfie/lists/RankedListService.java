@@ -36,6 +36,7 @@ public class RankedListService {
 
   @Transactional
   public RankedList add(UUID userId, CatalogType mediaType, UUID entryId) {
+    repository.lockUser(userId);
     LibraryItem item = library.findItem(userId, entryId);
     if (item.mediaType() != mediaType) {
       throw new RankedListValidationException("Kayıt bu listenin türüne uymuyor.");
@@ -49,12 +50,18 @@ public class RankedListService {
     }
     List<UUID> updated = new ArrayList<>(ids);
     updated.add(entryId);
-    repository.replace(userId, mediaType, updated);
+    try {
+      repository.replace(userId, mediaType, updated);
+    } catch (org.springframework.dao.DuplicateKeyException exception) {
+      throw new RankedListConflictException(
+          "En İyiler listesi eşzamanlı değişti; yeniden deneyin.");
+    }
     return get(userId, mediaType);
   }
 
   @Transactional
   public RankedList remove(UUID userId, CatalogType mediaType, UUID entryId) {
+    repository.lockUser(userId);
     List<UUID> ids = ids(userId, mediaType);
     if (!ids.remove(entryId)) {
       throw new RankedListNotFoundException();
@@ -65,6 +72,7 @@ public class RankedListService {
 
   @Transactional
   public RankedList reorder(UUID userId, CatalogType mediaType, List<UUID> entryIds) {
+    repository.lockUser(userId);
     if (entryIds == null) {
       throw new RankedListValidationException("Sıra listesi gerekli.");
     }

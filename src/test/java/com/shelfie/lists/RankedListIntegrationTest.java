@@ -13,12 +13,18 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.UUID;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.MediaType;
 
 @Tag("integration")
 class RankedListIntegrationTest extends AuthIntegrationTestSupport {
+
+  @org.springframework.beans.factory.annotation.Autowired RankedListService rankedLists;
 
   @Test
   void returnsAnEmptyCapacityTenList() throws Exception {
@@ -126,6 +132,46 @@ class RankedListIntegrationTest extends AuthIntegrationTestSupport {
             post("/v1/lists/ranked/movie/entries/" + eleventh)
                 .header("Authorization", bearer(tokens)))
         .andExpect(status().isConflict());
+  }
+
+  @Test
+  void concurrentAddsDoNotLoseEntries() throws Exception {
+    TokenResponse tokens = setup();
+    UUID userId = userId();
+    UUID a = seed(userId, "concurrent-a", "movie");
+    UUID b = seed(userId, "concurrent-b", "movie");
+    CountDownLatch start = new CountDownLatch(1);
+    ExecutorService executor = Executors.newFixedThreadPool(2);
+    try {
+      Future<?> first =
+          executor.submit(() -> {
+            try {
+              start.await();
+              rankedLists.add(userId, com.shelfie.catalog.CatalogType.MOVIE, a);
+            } catch (InterruptedException exception) {
+              Thread.currentThread().interrupt();
+            }
+          });
+      Future<?> second =
+          executor.submit(() -> {
+            try {
+              start.await();
+              rankedLists.add(userId, com.shelfie.catalog.CatalogType.MOVIE, b);
+            } catch (InterruptedException exception) {
+              Thread.currentThread().interrupt();
+            }
+          });
+      start.countDown();
+      first.get();
+      second.get();
+    } finally {
+      executor.shutdownNow();
+    }
+
+    mockMvc
+        .perform(get("/v1/lists/ranked/movie").header("Authorization", bearer(tokens)))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.entries.length()").value(2));
   }
 
   @Test
